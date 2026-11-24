@@ -1,4 +1,4 @@
-const booklyJsVersion="28.8";
+const booklyJsVersion="28.9";
 /*!*/
 var bookly = (function ($) {
 	'use strict';
@@ -19279,7 +19279,8 @@ var bookly = (function ($) {
 	              type: 'POST',
 	              data: $.extend(userInfo, {
 	                action: 'bookly_pro_facebook_login',
-	                form_id: params.form_id
+	                form_id: params.form_id,
+	                access_token: response.authResponse.accessToken
 	              })
 	            }).then(response => {
 	              populateForm(response);
@@ -24310,7 +24311,8 @@ var bookly = (function ($) {
 	            type: 'POST',
 	            data: $.extend(userInfo, {
 	              action: 'bookly_pro_facebook_login',
-	              form_id: options.form_id
+	              form_id: options.form_id,
+	              access_token: response.authResponse.accessToken
 	            })
 	          });
 	        });

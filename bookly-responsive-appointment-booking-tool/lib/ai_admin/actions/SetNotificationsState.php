@@ -128,15 +128,15 @@ class SetNotificationsState implements ActionInterface
             $who = NotificationData::recipients( $after );
             if ( $active ) {
                 if ( $who ) {
-                    $warnings[] = sprintf( __( '%1$s starts sending to %2$s %3$s.', 'bookly-responsive-appointment-booking-tool' ), NotificationData::nameText( $after ), implode( ', ', $who ), NotificationData::whenText( $after ) );
+                    $warnings[] = sprintf( '%1$s starts sending to %2$s %3$s.', NotificationData::nameText( $after ), implode( ', ', $who ), NotificationData::whenText( $after ) );
                 }
             } else {
-                $warnings[] = sprintf( __( '%1$s stops sending: %2$s no longer receive it %3$s.', 'bookly-responsive-appointment-booking-tool' ), NotificationData::nameText( $after ), $who ? implode( ', ', $who ) : '—', NotificationData::whenText( $after ) );
+                $warnings[] = sprintf( '%1$s stops sending: %2$s no longer receive it %3$s.', NotificationData::nameText( $after ), $who ? implode( ', ', $who ) : '—', NotificationData::whenText( $after ) );
             }
             $warnings = array_merge( $warnings, NotificationData::consequences( $before, $after, $state, false ) );
         }
         if ( ! $active ) {
-            $warnings[] = __( 'Messages already sent or queued are not recalled: a disabled notification only stops later ones; the list of what a scheduled one has already sent stays.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'Messages already sent or queued are not recalled: a disabled notification only stops later ones; the list of what a scheduled one has already sent stays.';
         }
 
         return array( 'rows' => $rows, 'warnings' => $warnings );

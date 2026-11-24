@@ -772,7 +772,14 @@ class Ajax extends Lib\Base\Ajax
                 foreach ( $base_prices as $stage_prices ) {
                     $staff_ids = array_merge( $staff_ids, array_keys( $stage_prices ) );
                 }
-                $staff_ids = array_values( array_unique( $staff_ids ) );
+                // "Any staff" is limited to the providers the catalog offers: archived
+                // staff keep their staff_services rows but are not bookable.
+                if ( $staff_ids ) {
+                    $staff_ids = array_map( 'intval', Lib\Entities\Staff::query()
+                        ->whereIn( 'id', array_unique( $staff_ids ) )
+                        ->whereNot( 'visibility', 'archive' )
+                        ->fetchCol( 'id' ) );
+                }
             }
             if ( ! $staff_ids ) {
                 return array( 'days' => array(), 'next_start' => null );
@@ -952,15 +959,16 @@ class Ajax extends Lib\Base\Ajax
             $day_has_available = false;
             /** @var Lib\Slots\Range $slot */
             foreach ( $group_slots as $slot ) {
-                $data = self::serializeSlot( $slot, $service_id, $location_id, $price_map, $units, $extras_price, $flat_service_price, $nop );
-                $alt = array();
+                $variants = array( self::serializeSlot( $slot, $service_id, $location_id, $price_map, $units, $extras_price, $flat_service_price, $nop ) );
                 $s = $slot;
                 $guard = 0;
                 while ( $s->hasAltSlot() && $guard++ < 500 ) {
                     $s = $s->altSlot();
-                    $alt[] = self::serializeSlot( $s, $service_id, $location_id, $price_map, $units, $extras_price, $flat_service_price, $nop );
+                    $variants[] = self::serializeSlot( $s, $service_id, $location_id, $price_map, $units, $extras_price, $flat_service_price, $nop );
                 }
-                $data['alt'] = $alt;
+                $variants = self::uniqueVariants( $variants );
+                $data = array_shift( $variants );
+                $data['alt'] = $variants;
                 $day['slots'][] = $data;
                 if ( ! $data['busy'] ) {
                     $day_has_available = true;
@@ -2727,6 +2735,8 @@ class Ajax extends Lib\Base\Ajax
      */
     private static function resolveLegPrice( array $base_prices, $service_id, $staff_id, $location_id )
     {
+        // A custom service has no ID and no staff price.
+        $service_id = (int) $service_id;
         if ( ! isset( $base_prices[ $service_id ][ $staff_id ] ) ) {
             return 0.0;
         }
@@ -2931,5 +2941,31 @@ class Ajax extends Lib\Base\Ajax
         }
 
         return $data;
+    }
+
+    /**
+     * One variant per staff member (and stages) of a time. The finder may give a staff member
+     * twice: as a booking that is full and as the open waiting list of that booking. The full
+     * one adds nothing, so a variant that can be booked or queued for wins over a busy one;
+     * the order of the chain is kept.
+     *
+     * @param array $variants serialized slot and its alternatives, the slot first
+     * @return array
+     */
+    private static function uniqueVariants( array $variants )
+    {
+        $index = array();
+        $unique = array();
+        foreach ( $variants as $variant ) {
+            $key = $variant['staff_id'] . '|' . ( isset( $variant['legs'] ) ? json_encode( $variant['legs'] ) : '' );
+            if ( ! isset( $index[ $key ] ) ) {
+                $index[ $key ] = count( $unique );
+                $unique[] = $variant;
+            } elseif ( $unique[ $index[ $key ] ]['busy'] && ! $variant['busy'] ) {
+                $unique[ $index[ $key ] ] = $variant;
+            }
+        }
+
+        return $unique;
     }
 }

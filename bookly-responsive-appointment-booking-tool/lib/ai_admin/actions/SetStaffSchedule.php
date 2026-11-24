@@ -4,13 +4,14 @@ namespace Bookly\Lib\AiAdmin\Actions;
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\Access;
 use Bookly\Lib\AiAdmin\Format;
+use Bookly\Lib\AiAdmin\LocationData;
 use Bookly\Lib\AiAdmin\StaffData;
 use Bookly\Lib\AiAdmin\State;
 
 /**
  * set_staff_schedule — working hours (and, when given, the full list of breaks) of one staff
- * member for the given weekdays, the general schedule (location_id NULL) of the Schedule tab
- * (assets/ai-setup/actions/set_staff_schedule.yaml).
+ * member for the given weekdays, Schedule tab: the general schedule, or with location_id the own
+ * schedule of a location (assets/ai-setup/actions/set_staff_schedule.yaml).
  */
 class SetStaffSchedule implements ActionInterface
 {
@@ -26,12 +27,16 @@ class SetStaffSchedule implements ActionInterface
         if ( ! StaffData::exists( $staff_id, $state ) ) {
             return array( 'staff_not_found: ' . wp_json_encode( $staff_id ) );
         }
+        list ( $location_id, $error ) = StaffData::location( $args, $staff_id, 'schedule', $state );
+        if ( $error ) {
+            return array( $error );
+        }
         $days = isset( $args['days'] ) && is_array( $args['days'] ) ? $args['days'] : array();
         if ( ! $days ) {
             return array( 'days: at least one weekday (mon…sun)' );
         }
         $errors   = array();
-        $schedule = StaffData::schedule( $staff_id, $state );
+        $schedule = StaffData::schedule( $staff_id, $state, $location_id );
         foreach ( $days as $key => $day ) {
             if ( ! isset( $schedule[ $key ] ) ) {
                 $errors[] = 'days: unknown weekday ' . $key;
@@ -68,7 +73,7 @@ class SetStaffSchedule implements ActionInterface
             }
             $schedule[ $key ] = StaffData::dayShape( $new['start'], $new['end'], $new['breaks'] );
         }
-        $state->set( 'staff:schedule#' . $staff_id, $schedule );
+        $state->set( StaffData::scheduleRef( $staff_id, $location_id ), $schedule );
 
         return $errors;
     }
@@ -79,7 +84,8 @@ class SetStaffSchedule implements ActionInterface
     public function preview( array $args, State $state )
     {
         $staff_id = $args['staff_id'];
-        $before   = StaffData::schedule( $staff_id, $state );
+        list ( $location_id ) = StaffData::location( $args, $staff_id, 'schedule', $state );
+        $before   = StaffData::schedule( $staff_id, $state, $location_id );
         $after    = self::merge( $before, $args['days'] );
         $rows     = array();
         $removed  = array();
@@ -89,16 +95,16 @@ class SetStaffSchedule implements ActionInterface
                 continue;
             }
             $rows[] = array(
-                'label'  => StaffData::rowLabel( $staff_id, $state, Format::label( $rule, 'Schedule' ), array( 'day' => $key ) ),
+                'label'  => StaffData::rowLabel( $staff_id, $state, self::label( Format::label( $rule, 'Schedule' ), $location_id, $state ), array( 'day' => $key ) ),
                 'before' => StaffData::dayText( $before[ $key ] ),
                 'after'  => StaffData::dayText( $after[ $key ] ),
                 'link'   => Format::link( $rule ),
             );
             $removed = array_merge( $removed, self::removedBreaks( $key, $before[ $key ], $after[ $key ] ) );
         }
-        $warnings = self::notes( $staff_id, $state, $before, $after, $removed, 'schedule' );
+        $warnings = self::notes( $staff_id, $state, $before, $after, $removed, 'schedule', $location_id );
         $warnings = array_merge( $warnings, StaffData::actionWarnings( 'set_staff_schedule', $state ) );
-        $state->set( 'staff:schedule#' . $staff_id, $after );
+        $state->set( StaffData::scheduleRef( $staff_id, $location_id ), $after );
 
         return array( 'rows' => $rows, 'warnings' => array_values( array_unique( $warnings ) ) );
     }
@@ -108,14 +114,28 @@ class SetStaffSchedule implements ActionInterface
      */
     public function apply( array $args )
     {
-        $staff_id = (int) $args['staff_id'];
-        $after    = self::merge( StaffData::schedule( $staff_id ), $args['days'] );
-        $days     = array();
+        $staff_id    = (int) $args['staff_id'];
+        $location_id = isset( $args['location_id'] ) ? (int) $args['location_id'] : null;
+        $after       = self::merge( StaffData::schedule( $staff_id, null, $location_id ), $args['days'] );
+        $days        = array();
         foreach ( array_keys( $args['days'] ) as $key ) {
             $days[ $key ] = $after[ $key ];
         }
 
-        return self::write( $staff_id, $days );
+        return self::write( $staff_id, $days, $location_id );
+    }
+
+    /**
+     * Card label of a schedule row, with the location when it is a location's own schedule.
+     *
+     * @param string   $label
+     * @param int|null $location_id
+     * @param State    $state
+     * @return string
+     */
+    public static function label( $label, $location_id, State $state )
+    {
+        return $location_id ? $label . ' (' . LocationData::name( $location_id, $state ) . ')' : $label;
     }
 
     /**
@@ -154,13 +174,14 @@ class SetStaffSchedule implements ActionInterface
      * Write the given weekdays (full day: hours and all breaks, or "off") of the general schedule
      * with the plugin entities, as the Schedule tab and its break dialog save them.
      *
-     * @param int   $staff_id
-     * @param array $days key => day shape or "off"
+     * @param int      $staff_id
+     * @param array    $days        key => day shape or "off"
+     * @param int|null $location_id a location with its own schedule, null for the general one
      * @return array snapshot for restore()
      */
-    public static function write( $staff_id, array $days )
+    public static function write( $staff_id, array $days, $location_id = null )
     {
-        $rows     = StaffData::scheduleRows( $staff_id );
+        $rows     = StaffData::scheduleRows( $staff_id, $location_id );
         $index    = array_flip( StaffData::days() );
         $snapshot = array( 'staff_id' => $staff_id, 'days' => array() );
         foreach ( $days as $key => $day ) {
@@ -178,7 +199,7 @@ class SetStaffSchedule implements ActionInterface
                 $item = new Lib\Entities\StaffScheduleItem();
                 $item
                     ->setStaffId( $staff_id )
-                    ->setLocationId( null )
+                    ->setLocationId( $location_id ?: null )
                     ->setDayIndex( $day_index );
                 $snapshot['days'][ $key ]['id'] = null;
             }
@@ -280,28 +301,28 @@ class SetStaffSchedule implements ActionInterface
      * @param State  $state
      * @param array  $before
      * @param array  $after
-     * @param array  $removed
-     * @param string $what
+     * @param array    $removed
+     * @param string   $what
+     * @param int|null $location_id the location whose own schedule changes
      * @return string[]
      */
-    public static function notes( $staff_id, State $state, array $before, array $after, array $removed, $what )
+    public static function notes( $staff_id, State $state, array $before, array $after, array $removed, $what, $location_id = null )
     {
         $notes   = array();
         $profile = StaffData::profile( $staff_id, $state );
         if ( ! empty( $profile['time_zone'] ) ) {
-            $notes[] = sprintf( __( 'Hours are in the staff member\'s time zone %s.', 'bookly-responsive-appointment-booking-tool' ), $profile['time_zone'] );
+            $notes[] = sprintf( 'Hours are in the staff member\'s time zone %s.', $profile['time_zone'] );
         }
         if ( $removed ) {
-            $notes[] = sprintf( __( 'Breaks deleted: %s.', 'bookly-responsive-appointment-booking-tool' ), implode( ', ', $removed ) );
+            $notes[] = sprintf( 'Breaks deleted: %s.', implode( ', ', $removed ) );
         }
         if ( ! StaffData::isNew( $staff_id, $state ) ) {
-            $conflicts = StaffData::weeklyConflicts( (int) $staff_id, $before, $after );
+            $conflicts = StaffData::weeklyConflicts( (int) $staff_id, $before, $after, $location_id );
             if ( $conflicts ) {
                 $notes[] = StaffData::conflictsText( $conflicts );
             }
-            $notes = array_merge( $notes, StaffData::notAffected( StaffData::ownLocations( (int) $staff_id, $what ) ) );
         }
 
-        return $notes;
+        return array_merge( $notes, StaffData::locationNotes( $staff_id, $location_id, $what, $state ) );
     }
 }

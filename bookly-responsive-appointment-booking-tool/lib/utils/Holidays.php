@@ -162,6 +162,14 @@ class Holidays
         $existing = self::findOnDates( $days, $staff_id );
         foreach ( $days as $day ) {
             $holiday = isset( $existing[ $day ] ) ? $existing[ $day ] : new Holiday();
+            if ( $parents && $holiday->isLoaded() && ! $holiday->getParentId() &&$holiday->getRepeatEvent() == Holiday::TYPE_ONCE ) {
+                // The staff member's own day off stays theirs, so removing the company day later keeps it.
+                if ( ! $repeat ) {
+                    // It already covers the date, no copy is needed.
+                    continue;
+                }
+                $holiday = new Holiday();
+            }
             $holiday
                 ->setStaffId( $staff_id )
                 ->setDate( $day )

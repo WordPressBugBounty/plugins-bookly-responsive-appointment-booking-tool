@@ -1,7 +1,7 @@
 <?php
 namespace Bookly\Lib\AiAdmin\Actions;
 
-use Bookly\Backend\Components\Dialogs\Service\Edit\Forms;
+use Bookly\Backend\Components\Dialogs\Service\Edit\Model as ServiceModel;
 use Bookly\Backend\Modules\Services\Proxy as ServicesProxy;
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\Access;
@@ -120,12 +120,17 @@ class CreateService extends ServiceAction implements ActionInterface
      */
     public function apply( array $args )
     {
-        $form = new Forms\Service();
-        $form->bind( array( 'title' => $args['title'], 'type' => $args['type'] ) );
-        $form->getObject()->setDuration( Lib\Config::getTimeSlotLength() );
-        $service = $form->save();
-
-        ServicesProxy\Shared::serviceCreated( $service );
+        // The New service dialog saves its general section; the other fields keep the defaults.
+        $draft = ServiceModel::draft( $args['type'] );
+        $draft['general']['title'] = $args['title'];
+        $model = array( 'id' => 0, 'type' => $args['type'], 'general' => $draft['general'] );
+        $errors = ServiceModel::validate( $model );
+        // The service and size of a package come with later items (set_service_sub_services, set_service).
+        unset( $errors['package.service_id'], $errors['package.size'] );
+        if ( $errors ) {
+            return array( 'error' => 'service_model: ' . implode( '; ', $errors ) );
+        }
+        $service = ServiceModel::save( $model, false );
 
         return array( 'created_id' => (int) $service->getId() );
     }

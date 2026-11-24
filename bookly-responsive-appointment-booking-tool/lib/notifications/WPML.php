@@ -5,6 +5,20 @@ abstract class WPML
 {
     /** @var string|null */
     protected static $initial_lang;
+    /** @var string|null Lang that notifications are being sent in */
+    protected static $lang;
+
+    /**
+     * Get lang that notifications are being sent in, null outside switchLang() / restoreLang().
+     * In wp-admin WPML String Translation translates into the admin user's language
+     * regardless of switch_lang(), so this lang has to be passed explicitly.
+     *
+     * @return string|null
+     */
+    public static function getSendingLang()
+    {
+        return self::$lang;
+    }
 
     /**
      * Get current WPML lang.
@@ -42,6 +56,7 @@ abstract class WPML
                 // Does not overload the date translation
                 $GLOBALS['wp_locale'] = new \WP_Locale();
             }
+            self::$lang = $lang;
 
             return $lang;
         }
@@ -74,5 +89,6 @@ abstract class WPML
             self::switchLang( self::$initial_lang );
             self::$initial_lang = null;
         }
+        self::$lang = null;
     }
 }

@@ -187,8 +187,8 @@ class CustomerAppointment extends Lib\Base\Entity
         if ( $appointment->load( $this->getAppointmentId() ) && $appointment->getStartDate() !== null ) {
             $minimum_time_prior_cancel = (int) Lib\Proxy\Pro::getMinimumTimePriorCancel( $appointment->getServiceId() );
             if ( $minimum_time_prior_cancel > 0 ) {
-                $allow_cancel_time = strtotime( $appointment->getStartDate() ) - $minimum_time_prior_cancel;
-                if ( current_time( 'timestamp' ) > $allow_cancel_time ) {
+                $allow_cancel_time = Lib\Utils\DateTime::wpTimestamp( $appointment->getStartDate() ) - $minimum_time_prior_cancel;
+                if ( time() > $allow_cancel_time ) {
                     $allow_cancel = false;
                 }
             }

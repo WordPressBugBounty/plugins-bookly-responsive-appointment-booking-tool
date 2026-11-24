@@ -179,8 +179,9 @@ abstract class Price
         $format = strtr( $format, array( $match[0] => '{price}', '{symbol}' => self::$currencies[ Config::getCurrency() ]['symbol'] ) );
         $decimals = $match[1];
         if ( $wp_locale ) {
-            $decimal_separator = $wp_locale->number_format['decimal_point'];
-            $thousands_separator = $wp_locale->number_format['thousands_sep'];
+            // Some locales keep separators as HTML entities (ru_RU: "&nbsp;"), the options are used as plain text.
+            $decimal_separator = html_entity_decode( $wp_locale->number_format['decimal_point'], ENT_QUOTES, 'UTF-8' );
+            $thousands_separator = html_entity_decode( $wp_locale->number_format['thousands_sep'], ENT_QUOTES, 'UTF-8' );
         } else {
             $decimal_separator = '.';
             $thousands_separator = ',';

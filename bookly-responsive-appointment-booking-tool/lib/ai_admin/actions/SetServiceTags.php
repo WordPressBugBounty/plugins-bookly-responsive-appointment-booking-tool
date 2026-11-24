@@ -243,7 +243,7 @@ class SetServiceTags extends ServiceAction implements ActionInterface
             }
             $unused = self::unused( $removed, $id );
             if ( $unused ) {
-                $warnings[] = sprintf( __( 'No other service has these tags, they are deleted together with their image and info: %s', 'bookly-responsive-appointment-booking-tool' ), implode( ', ', $unused ) );
+                $warnings[] = sprintf( 'No other service has these tags, they are deleted together with their image and info: %s', implode( ', ', $unused ) );
             }
         }
         $this->record( $id, $tags, $state );

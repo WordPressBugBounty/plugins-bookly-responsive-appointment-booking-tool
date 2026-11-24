@@ -110,26 +110,26 @@ class CompletePayment implements ActionInterface
         $warnings = array( __( 'This only marks the payment as paid: no money is charged or moved, the payment method stays as it was, and the status cannot be set back to pending.', 'bookly-responsive-appointment-booking-tool' ) );
         $after = get_option( 'bookly_successful_payment_appointment_status' );
         if ( Lib\Config::eventsActive() || ( $after && $after !== 'disabled' ) ) {
-            $warnings[] = __( 'The "New booking" notifications are sent again to the client, the staff member and the administrators.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The "New booking" notifications are sent again to the client, the staff member and the administrators.';
         } else {
             foreach ( $appointments as $ca ) {
                 if ( $ca['status'] === CustomerAppointment::STATUS_REJECTED ) {
-                    $warnings[] = sprintf( __( 'Appointment #%d stays rejected: with "Status of appointments after payment" disabled, change its status by hand in Appointments.', 'bookly-responsive-appointment-booking-tool' ), $ca['appointment_id'] );
+                    $warnings[] = sprintf( 'Appointment #%d stays rejected: with "Status of appointments after payment" disabled, change its status by hand in Appointments.', $ca['appointment_id'] );
                 }
             }
         }
         $has = PaymentData::orderHas( $payment );
         if ( $has['gift_card_purchase'] && $payment->getType() !== Payment::TYPE_LOCAL ) {
-            $warnings[] = __( 'The gift card bought in this order is not created by marking it paid by hand.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The gift card bought in this order is not created by marking it paid by hand.';
         }
         if ( $has['coupon'] ) {
-            $warnings[] = __( 'The coupon of this order is not counted as used by marking it paid by hand.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The coupon of this order is not counted as used by marking it paid by hand.';
         }
         if ( $has['event_ticket'] ) {
-            $warnings[] = __( 'The event ticket of this order is not issued by marking it paid by hand.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The event ticket of this order is not issued by marking it paid by hand.';
         }
         if ( $has['package'] && get_option( 'bookly_packages_show_with_payments' ) === 'completed' ) {
-            $warnings[] = __( 'The package of this order becomes visible to the client and available for booking.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The package of this order becomes visible to the client and available for booking.';
         }
         $before['status'] = Payment::STATUS_COMPLETED;
         $before['paid']   = $before['total'];

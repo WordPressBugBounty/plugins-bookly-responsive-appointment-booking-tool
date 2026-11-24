@@ -216,12 +216,14 @@ class Ajax extends Lib\Base\Ajax
                 $card         = json_decode( $message->getContent(), true );
                 $item['type'] = 'card';
                 $item['card'] = array(
-                    'status' => $card['status'],
-                    'reason' => $card['reason'],
-                    'items'  => $card['items'],
+                    'status'  => $card['status'],
+                    'reason'  => $card['reason'],
+                    // The model's warning (see Tools\Propose); cards saved before it have none.
+                    'warning' => isset( $card['warning'] ) ? $card['warning'] : '',
+                    'items'   => $card['items'],
                     // Cards saved before the grouping have none: the browser shows the rows then.
-                    'groups' => isset( $card['groups'] ) ? $card['groups'] : null,
-                    'errors' => isset( $card['errors'] ) ? $card['errors'] : array(),
+                    'groups'  => isset( $card['groups'] ) ? $card['groups'] : null,
+                    'errors'  => isset( $card['errors'] ) ? $card['errors'] : array(),
                 );
             } elseif ( $message->getRole() === Lib\Entities\AiMessage::ROLE_TOOL && $message->getToolName() === Tools\OfferChoices::NAME ) {
                 $item['type']    = 'choices';

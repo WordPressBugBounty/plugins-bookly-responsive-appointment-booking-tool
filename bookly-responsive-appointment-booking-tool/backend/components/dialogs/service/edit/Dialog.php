@@ -2,39 +2,290 @@
 namespace Bookly\Backend\Components\Dialogs\Service\Edit;
 
 use Bookly\Lib;
-use Bookly\Backend\Modules\Services\Page;
+use Bookly\Lib\Utils\Advertisement;
 
 class Dialog extends Lib\Base\Component
 {
     /**
-     * Render create service dialog.
+     * Service dialog: create and edit in one window. Mounted by the page script.
      */
     public static function render()
     {
-        self::enqueueStyles( array(
-            'backend' => array( 'css/fontawesome-all.min.css' => array( 'bookly-backend-globals' ), ),
-        ) );
+        global $wp_locale;
 
+        wp_enqueue_media();
         self::enqueueScripts( array(
-            'backend' => array(
-                'js/nav-scrollable.js' => array( 'bookly-backend-globals' ),
-                'js/sortable.min.js' => array( 'bookly-backend-globals' ),
-            ),
-            'module' => array( 'js/service-edit-dialog.js' => array( 'bookly-sortable.min.js' ) ),
+            'module' => array( 'js/service-dialog.js' => array( 'bookly-backend-globals', 'media-views' ) ),
         ) );
 
-        // Allow add-ons to enqueue their assets.
-        Proxy\Shared::enqueueAssetsForServices();
-
-        $staff = array();
-        foreach ( Page::getStaffDropDownData() as $category ) {
-            foreach ( $category['items'] as $employee ) {
-                $staff[ $employee['id'] ] = $employee['full_name'];
-            }
+        $days = array();
+        for ( $i = 0; $i < 7; $i++ ) {
+            // Day index 1 is Sunday.
+            $days[ $i + 1 ] = $wp_locale->get_weekday( $i );
         }
 
-        wp_localize_script( 'bookly-service-edit-dialog.js', 'BooklyServiceEditDialogL10n', compact( 'staff' ) );
-
-        self::renderTemplate( 'dialog' );
+        wp_localize_script( 'bookly-service-dialog.js', 'BooklyL10nServiceDialog', array(
+            'types' => Model::types(),
+            'free_limit_reached' => Model::freeLimitReached(),
+            // Simple service: one page of the main fields or all tabs, as the user left it.
+            'full_form' => (bool) get_user_meta( get_current_user_id(), 'bookly_service_full_form', true ),
+            // Pro offer in the free version, where Time and Advanced have Pro settings.
+            'ads' => Lib\Config::proActive() ? null : array(
+                'time' => Advertisement::data( 'services-modal-time-tab' ),
+                'advanced' => Advertisement::data( 'services-modal-advanced-tab' ),
+            ),
+            'l10n' => array(
+                'new_service' => __( 'New service', 'bookly-responsive-appointment-booking-tool' ),
+                'edit_service' => __( 'Edit service', 'bookly-responsive-appointment-booking-tool' ),
+                'choose_type' => __( 'What kind of service is it?', 'bookly-responsive-appointment-booking-tool' ),
+                'all_settings' => __( 'All settings', 'bookly-responsive-appointment-booking-tool' ),
+                'main_settings' => __( 'Main settings', 'bookly-responsive-appointment-booking-tool' ),
+                'who_provides' => __( 'Who provides it', 'bookly-responsive-appointment-booking-tool' ),
+                'addon' => __( 'Add-on', 'bookly-responsive-appointment-booking-tool' ),
+                'free_limit' => __( 'The free version allows up to 5 services. Upgrade to Pro to add more.', 'bookly-responsive-appointment-booking-tool' ),
+                'upgrade' => __( 'Upgrade', 'bookly-responsive-appointment-booking-tool' ),
+                'upgrade_url' => Lib\Utils\Common::prepareUrlReferrers( 'https://www.booking-wp-plugin.com/pricing', 'services' ),
+                'preview' => array(
+                    // Items opening a dialog get an ellipsis after the original text.
+                    'edit' => __( 'Edit', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'duplicate' => __( 'Duplicate', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'appointments' => __( 'Appointments', 'bookly-responsive-appointment-booking-tool' ),
+                    'delete' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'more' => __( 'More', 'bookly-responsive-appointment-booking-tool' ),
+                    'close' => __( 'Close', 'bookly-responsive-appointment-booking-tool' ),
+                    'private' => __( 'Private', 'bookly-responsive-appointment-booking-tool' ),
+                    'price' => __( 'Price', 'bookly-responsive-appointment-booking-tool' ),
+                    'duration' => __( 'Duration', 'bookly-responsive-appointment-booking-tool' ),
+                    'parts' => __( 'Services', 'bookly-responsive-appointment-booking-tool' ),
+                    'staff' => __( 'Staff', 'bookly-responsive-appointment-booking-tool' ),
+                    'no_staff' => __( 'No staff member provides this service, so it cannot be booked.', 'bookly-responsive-appointment-booking-tool' ),
+                    /* translators: %s: title of a part of a compound or collaborative service */
+                    'part_no_staff' => __( 'No staff member provides %s, so this service cannot be booked.', 'bookly-responsive-appointment-booking-tool' ),
+                    'show_more' => __( 'Show more', 'bookly-responsive-appointment-booking-tool' ),
+                    'vs_previous' => __( 'Compared with the previous 30 days', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'types' => array(
+                    'simple' => array(
+                        'title' => __( 'Simple', 'bookly-responsive-appointment-booking-tool' ),
+                        'description' => __( 'One service with one staff member.', 'bookly-responsive-appointment-booking-tool' ),
+                    ),
+                    'collaborative' => array(
+                        'title' => __( 'Collaborative', 'bookly-responsive-appointment-booking-tool' ),
+                        'description' => __( 'Several services at the same time, each with its own staff member.', 'bookly-responsive-appointment-booking-tool' ),
+                    ),
+                    'compound' => array(
+                        'title' => __( 'Compound', 'bookly-responsive-appointment-booking-tool' ),
+                        'description' => __( 'Several services one after another, booked as one.', 'bookly-responsive-appointment-booking-tool' ),
+                    ),
+                    'package' => array(
+                        'title' => __( 'Package', 'bookly-responsive-appointment-booking-tool' ),
+                        'description' => __( 'A number of visits to one service, paid at once.', 'bookly-responsive-appointment-booking-tool' ),
+                    ),
+                ),
+                'tabs' => array(
+                    'general' => __( 'General', 'bookly-responsive-appointment-booking-tool' ),
+                    'staff' => __( 'Staff', 'bookly-responsive-appointment-booking-tool' ),
+                    'time' => __( 'Time', 'bookly-responsive-appointment-booking-tool' ),
+                    'advanced' => __( 'Advanced', 'bookly-responsive-appointment-booking-tool' ),
+                    'extras' => __( 'Extras', 'bookly-responsive-appointment-booking-tool' ),
+                    'schedule' => __( 'Schedule', 'bookly-responsive-appointment-booking-tool' ),
+                    'special_days' => __( 'Special Days', 'bookly-responsive-appointment-booking-tool' ),
+                    'wc' => 'WooCommerce',
+                ),
+                'has_errors' => __( 'Has errors', 'bookly-responsive-appointment-booking-tool' ),
+                'back' => __( 'Back', 'bookly-responsive-appointment-booking-tool' ),
+                'save' => __( 'Save', 'bookly-responsive-appointment-booking-tool' ),
+                'create' => __( 'Create', 'bookly-responsive-appointment-booking-tool' ),
+                'cancel' => __( 'Cancel', 'bookly-responsive-appointment-booking-tool' ),
+                'apply' => __( 'Apply', 'bookly-responsive-appointment-booking-tool' ),
+                'saved' => __( 'Settings saved.', 'bookly-responsive-appointment-booking-tool' ),
+                'failed' => __( 'Failed to save the service.', 'bookly-responsive-appointment-booking-tool' ),
+                'sync_to_staff' => __( 'Update it in staff settings too', 'bookly-responsive-appointment-booking-tool' ),
+                'drag' => __( 'Drag to reorder', 'bookly-responsive-appointment-booking-tool' ),
+                'remove' => __( 'Remove', 'bookly-responsive-appointment-booking-tool' ),
+                'spare_time' => __( 'Spare time', 'bookly-responsive-appointment-booking-tool' ),
+                'add_service' => __( 'Add simple service', 'bookly-responsive-appointment-booking-tool' ),
+                'start_of_week' => (int) get_option( 'start_of_week' ),
+                'time_format' => Lib\Utils\DateTime::convertFormat( 'time', Lib\Utils\DateTime::FORMAT_MOMENT_JS ),
+                'multiselect' => array(
+                    'all' => __( 'All', 'bookly-responsive-appointment-booking-tool' ),
+                    'selected_n' => __( '%s selected', 'bookly-responsive-appointment-booking-tool' ),
+                    'nothing' => __( 'Nothing selected', 'bookly-responsive-appointment-booking-tool' ),
+                    'select_all' => __( 'Select all', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'code_editor' => Lib\Utils\Codes::editorL10n(),
+                'errors' => array(
+                    'title' => __( 'Enter a title', 'bookly-responsive-appointment-booking-tool' ),
+                    'price' => __( 'Price must be a non-negative number', 'bookly-responsive-appointment-booking-tool' ),
+                    'units_min' => __( 'Min units should be at least 1.', 'bookly-responsive-appointment-booking-tool' ),
+                    'spare_time' => __( 'Spare time must be greater than zero.', 'bookly-responsive-appointment-booking-tool' ),
+                    'duration' => __( 'Duration must be greater than zero', 'bookly-responsive-appointment-booking-tool' ),
+                    'units' => __( 'Min units should not be greater than max units.', 'bookly-responsive-appointment-booking-tool' ),
+                    'capacity_min' => __( 'Min capacity should be at least 1.', 'bookly-responsive-appointment-booking-tool' ),
+                    'capacity' => __( 'Min capacity should not be greater than max capacity.', 'bookly-responsive-appointment-booking-tool' ),
+                    'recurrence' => __( 'You must select at least one repeat option for recurring services.', 'bookly-responsive-appointment-booking-tool' ),
+                    'waiting_list' => __( 'Waiting list capacity should be at least 1.', 'bookly-responsive-appointment-booking-tool' ),
+                    'limit' => __( 'Limit must be a non-negative number', 'bookly-responsive-appointment-booking-tool' ),
+                    'gateways' => __( 'Select at least one payment method', 'bookly-responsive-appointment-booking-tool' ),
+                    'package_service' => __( 'Please select a service', 'bookly-responsive-appointment-booking-tool' ),
+                    'package_size' => __( 'Package size should be at least 1.', 'bookly-responsive-appointment-booking-tool' ),
+                    'sub_services' => __( 'Add at least one service.', 'bookly-responsive-appointment-booking-tool' ),
+                    'extras_quantity' => __( 'Min quantity should not be greater than max quantity', 'bookly-responsive-appointment-booking-tool' ),
+                    'interval' => __( 'The requested interval is not available', 'bookly-responsive-appointment-booking-tool' ),
+                    'date' => __( 'Select a date', 'bookly-responsive-appointment-booking-tool' ),
+                    'duplicate_date' => __( 'Duplicate dates are not permitted.', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'general' => array(
+                    'choose_image' => __( 'Image', 'bookly-responsive-appointment-booking-tool' ),
+                    'remove_image' => __( 'Remove image', 'bookly-responsive-appointment-booking-tool' ),
+                    'title' => __( 'Title', 'bookly-responsive-appointment-booking-tool' ),
+                    'category' => __( 'Category', 'bookly-responsive-appointment-booking-tool' ),
+                    'uncategorized' => __( 'Uncategorized', 'bookly-responsive-appointment-booking-tool' ),
+                    'package_service' => __( 'Service', 'bookly-responsive-appointment-booking-tool' ),
+                    'package_service_help' => __( 'Category, duration and capacity come from this service.', 'bookly-responsive-appointment-booking-tool' ),
+                    'select_service' => __( 'Select service', 'bookly-responsive-appointment-booking-tool' ),
+                    'package_size' => __( 'Quantity', 'bookly-responsive-appointment-booking-tool' ),
+                    'sub_services' => __( 'Services', 'bookly-responsive-appointment-booking-tool' ),
+                    'sub_services_compound_help' => __( 'The client books them one after another, in this order.', 'bookly-responsive-appointment-booking-tool' ),
+                    'sub_services_collaborative_help' => __( 'Staff members provide them at the same time.', 'bookly-responsive-appointment-booking-tool' ),
+                    'equal_duration' => __( 'Equal duration', 'bookly-responsive-appointment-booking-tool' ),
+                    'equal_duration_help' => __( 'Make every service duration equal to the duration of the longest one.', 'bookly-responsive-appointment-booking-tool' ),
+                    'same_staff' => __( 'Same staff member for all sub-services', 'bookly-responsive-appointment-booking-tool' ),
+                    'same_staff_help' => __( 'If this option is enabled and the customer selects a staff member in the first step of the booking form then only this staff will be used for searching available slots for all sub-services.', 'bookly-responsive-appointment-booking-tool' ),
+                    'price' => __( 'Price', 'bookly-responsive-appointment-booking-tool' ),
+                    'unit_price' => __( 'Unit price', 'bookly-responsive-appointment-booking-tool' ),
+                    'deposit' => _x( 'Deposit', 'portion of the payment', 'bookly-responsive-appointment-booking-tool' ),
+                    'deposit_help' => __( 'Amount or percent of the price, e.g. 10 or 50%.', 'bookly-responsive-appointment-booking-tool' ),
+                    'taxes' => __( 'Taxation', 'bookly-responsive-appointment-booking-tool' ),
+                    'color' => __( 'Color', 'bookly-responsive-appointment-booking-tool' ),
+                    'color_help' => __( 'Color of the service in the calendar.', 'bookly-responsive-appointment-booking-tool' ),
+                    'tags' => __( 'Tags', 'bookly-responsive-appointment-booking-tool' ),
+                    'add_tag' => __( 'Add tag', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'visibility' => __( 'Visibility', 'bookly-responsive-appointment-booking-tool' ),
+                    'visibility_help' => __( 'To make service invisible to your customers set the visibility to "Private".', 'bookly-responsive-appointment-booking-tool' ),
+                    'visibility_public' => __( 'Public', 'bookly-responsive-appointment-booking-tool' ),
+                    'visibility_private' => __( 'Private', 'bookly-responsive-appointment-booking-tool' ),
+                    'visibility_group' => __( 'Customer group based', 'bookly-responsive-appointment-booking-tool' ),
+                    'gateways' => __( 'Available payment methods', 'bookly-responsive-appointment-booking-tool' ),
+                    'gateways_default' => __( 'Default', 'bookly-responsive-appointment-booking-tool' ),
+                    'gateways_custom' => __( 'Custom', 'bookly-responsive-appointment-booking-tool' ),
+                    'info' => __( 'Info', 'bookly-responsive-appointment-booking-tool' ),
+                    'info_help' => sprintf( __( 'This text can be inserted into notifications with %s code', 'bookly-responsive-appointment-booking-tool' ), '{service_info}' ),
+                ),
+                'staff' => array(
+                    'providers' => __( 'Providers', 'bookly-responsive-appointment-booking-tool' ),
+                    'preference' => __( 'Providers preference for ANY', 'bookly-responsive-appointment-booking-tool' ),
+                    'preference_help' => __( 'Allows you to define the rule of staff members auto assignment when ANY option is selected', 'bookly-responsive-appointment-booking-tool' ),
+                    'order' => __( 'Order', 'bookly-responsive-appointment-booking-tool' ),
+                    'order_help' => __( 'The first available staff member in this order is picked.', 'bookly-responsive-appointment-booking-tool' ),
+                    'random' => __( 'Pick random staff member in case of uncertainty', 'bookly-responsive-appointment-booking-tool' ),
+                    'random_help' => __( 'Enable this option to pick a random staff member if both meet the criteria chosen in "Providers preference for ANY". Otherwise the selection order is unknown.', 'bookly-responsive-appointment-booking-tool' ),
+                    'period' => __( 'Period (before and after)', 'bookly-responsive-appointment-booking-tool' ),
+                    'period_help' => __( 'Set number of days before and after appointment that will be taken into account when calculating provider\'s occupancy. 0 means the day of booking.', 'bookly-responsive-appointment-booking-tool' ),
+                    'period_before' => __( 'Days before the appointment', 'bookly-responsive-appointment-booking-tool' ),
+                    'period_after' => __( 'Days after the appointment', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'time' => array(
+                    'duration' => __( 'Duration', 'bookly-responsive-appointment-booking-tool' ),
+                    'custom' => __( 'Custom', 'bookly-responsive-appointment-booking-tool' ),
+                    'custom_help' => __( 'Set service duration. If you select Custom, a client, while booking, will have to choose the duration of the service from several time units. In the "Unit Price" field specify the cost of 1 unit, so the total cost of the service will increase linearly with the increase of its duration.', 'bookly-responsive-appointment-booking-tool' ),
+                    'unit_duration' => __( 'Unit duration', 'bookly-responsive-appointment-booking-tool' ),
+                    'units_min' => __( 'Minimum units', 'bookly-responsive-appointment-booking-tool' ),
+                    'units_max' => __( 'Maximum units', 'bookly-responsive-appointment-booking-tool' ),
+                    'start_info' => __( 'Start time to show', 'bookly-responsive-appointment-booking-tool' ),
+                    'end_info' => __( 'End time to show', 'bookly-responsive-appointment-booking-tool' ),
+                    'time_info' => __( 'Start and end times of the appointment', 'bookly-responsive-appointment-booking-tool' ),
+                    'time_info_help' => __( 'Allows to set the start and end times for an appointment for services with the duration of 1 day or longer. This time will be displayed in notifications to customers, backend calendar and codes for booking form.', 'bookly-responsive-appointment-booking-tool' ),
+                    'slot_length' => __( 'Time slot length', 'bookly-responsive-appointment-booking-tool' ),
+                    'slot_length_help' => __( 'The time interval which is used as a step when building all time slots for the service at the Time step. The setting overrides global settings in Settings > General. Use Default to apply global settings.', 'bookly-responsive-appointment-booking-tool' ),
+                    'slot_default' => __( 'Default', 'bookly-responsive-appointment-booking-tool' ),
+                    'slot_as_duration' => __( 'Slot length as service duration', 'bookly-responsive-appointment-booking-tool' ),
+                    'padding_before' => __( 'Padding before', 'bookly-responsive-appointment-booking-tool' ),
+                    'padding_after' => __( 'Padding after', 'bookly-responsive-appointment-booking-tool' ),
+                    'padding' => __( 'Padding time (before and after)', 'bookly-responsive-appointment-booking-tool' ),
+                    'padding_help' => __( 'Set padding time before and/or after an appointment. For example, if you require 15 minutes to prepare for the next appointment then you should set "padding before" to 15 min. If there is an appointment from 8:00 to 9:00 then the next available time slot will be 9:15 rather than 9:00.', 'bookly-responsive-appointment-booking-tool' ),
+                    'requirements' => __( 'Time step settings', 'bookly-responsive-appointment-booking-tool' ),
+                    'requirements_help' => __( 'This setting allows to display the step of selecting an appointment time, hide it and create a task without due time, or display the time step, but allow a customer to skip it.', 'bookly-responsive-appointment-booking-tool' ),
+                    'requirements_required' => __( 'Required', 'bookly-responsive-appointment-booking-tool' ),
+                    'requirements_optional' => __( 'Optional', 'bookly-responsive-appointment-booking-tool' ),
+                    'requirements_off' => __( 'OFF', 'bookly-responsive-appointment-booking-tool' ),
+                    'min_time_booking' => __( 'Minimum time requirement prior to booking', 'bookly-responsive-appointment-booking-tool' ),
+                    'min_time_booking_help' => __( 'Set how late appointments can be booked (for example, require customers to book at least 1 hour before the appointment time).', 'bookly-responsive-appointment-booking-tool' ),
+                    'min_time_cancel' => __( 'Minimum time requirement prior to canceling', 'bookly-responsive-appointment-booking-tool' ),
+                    'min_time_cancel_help' => __( 'Set how late appointments can be cancelled (for example, require customers to cancel at least 1 hour before the appointment time).', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'advanced' => array(
+                    'life_time' => __( 'Life Time', 'bookly-responsive-appointment-booking-tool' ),
+                    'life_time_help' => __( 'The period in days when the customer can use a package of services.', 'bookly-responsive-appointment-booking-tool' ),
+                    'life_time_days' => __( 'Number of days', 'bookly-responsive-appointment-booking-tool' ),
+                    'life_time_first_booking' => __( 'Days from the first booking', 'bookly-responsive-appointment-booking-tool' ),
+                    'life_time_creation_date' => __( 'Days from the creation', 'bookly-responsive-appointment-booking-tool' ),
+                    'unassigned' => __( 'Unassigned', 'bookly-responsive-appointment-booking-tool' ),
+                    'unassigned_help' => __( 'Enable this setting so that the package can be displayed and available for booking when clients have not specified a particular provider.', 'bookly-responsive-appointment-booking-tool' ),
+                    'capacity' => __( 'Capacity (min and max)', 'bookly-responsive-appointment-booking-tool' ),
+                    'capacity_min' => __( 'Minimum capacity', 'bookly-responsive-appointment-booking-tool' ),
+                    'capacity_max' => __( 'Maximum capacity', 'bookly-responsive-appointment-booking-tool' ),
+                    'capacity_help' => __( 'The minimum and maximum number of customers allowed to book the service for the certain time period.', 'bookly-responsive-appointment-booking-tool' ),
+                    'one_booking_per_slot' => __( 'One booking per time slot', 'bookly-responsive-appointment-booking-tool' ),
+                    'one_booking_per_slot_help' => __( 'Enable this option if you want to limit the possibility of booking within the service capacity to one time.', 'bookly-responsive-appointment-booking-tool' ),
+                    'online_meetings' => __( 'Create online meetings', 'bookly-responsive-appointment-booking-tool' ),
+                    'online_meetings_help' => __( 'If this setting is enabled then online meetings will be created for new appointments with the selected online meeting provider.', 'bookly-responsive-appointment-booking-tool' ) . ' ' . str_replace( '<a ', '<a target="_blank" ', sprintf( __( 'Make sure that the provider is configured properly in Settings > <a href="%s">Online Meetings</a>', 'bookly-responsive-appointment-booking-tool' ), Lib\Utils\Common::escAdminUrl( 'bookly-settings', array( 'tab' => 'online_meetings' ) ) ) ),
+                    'limit' => __( 'Limit appointments per customer', 'bookly-responsive-appointment-booking-tool' ),
+                    'limit_help' => __( 'This setting allows you to limit the number of appointments that can be booked by a customer in any given period. Restriction may end after a fixed period or with the beginning of the next calendar period - new day, week, month, etc.', 'bookly-responsive-appointment-booking-tool' ),
+                    'limit_count' => __( 'Limit', 'bookly-responsive-appointment-booking-tool' ),
+                    'final_step_url' => __( 'Final step URL', 'bookly-responsive-appointment-booking-tool' ),
+                    'final_step_url_help' => __( 'Set the URL of a page that the user will be forwarded to after successful booking. If disabled then the default Done step is displayed.', 'bookly-responsive-appointment-booking-tool' ),
+                    'waiting_list' => __( 'Waiting list limit', 'bookly-responsive-appointment-booking-tool' ),
+                    'waiting_list_help' => __( 'Set the limit of customers that can be added to waiting list.', 'bookly-responsive-appointment-booking-tool' ),
+                    'waiting_list_capacity' => __( 'Limit', 'bookly-responsive-appointment-booking-tool' ),
+                    'recurrence' => __( 'Repeat', 'bookly-responsive-appointment-booking-tool' ),
+                    'recurrence_help' => __( 'Allow this service to have recurring appointments.', 'bookly-responsive-appointment-booking-tool' ),
+                    'frequencies' => array(
+                        'daily' => __( 'Daily', 'bookly-responsive-appointment-booking-tool' ),
+                        'weekly' => __( 'Weekly', 'bookly-responsive-appointment-booking-tool' ),
+                        'biweekly' => __( 'Biweekly', 'bookly-responsive-appointment-booking-tool' ),
+                        'monthly' => __( 'Monthly', 'bookly-responsive-appointment-booking-tool' ),
+                    ),
+                ),
+                'extras' => array(
+                    'add' => __( 'New Item', 'bookly-responsive-appointment-booking-tool' ),
+                    'copy' => __( 'Copy from another service…', 'bookly-responsive-appointment-booking-tool' ),
+                    'title' => __( 'Title', 'bookly-responsive-appointment-booking-tool' ),
+                    'price' => __( 'Price', 'bookly-responsive-appointment-booking-tool' ),
+                    'duration' => __( 'Duration', 'bookly-responsive-appointment-booking-tool' ),
+                    'duration_off' => __( 'OFF', 'bookly-responsive-appointment-booking-tool' ),
+                    'min_quantity' => __( 'Min quantity', 'bookly-responsive-appointment-booking-tool' ),
+                    'max_quantity' => __( 'Max quantity', 'bookly-responsive-appointment-booking-tool' ),
+                    'choose_image' => __( 'Image', 'bookly-responsive-appointment-booking-tool' ),
+                    'remove_image' => __( 'Remove image', 'bookly-responsive-appointment-booking-tool' ),
+                    'remove' => __( 'Delete extra', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'schedule' => array(
+                    'days' => $days,
+                    'off' => __( 'OFF', 'bookly-responsive-appointment-booking-tool' ),
+                    'next_day' => __( 'next day', 'bookly-responsive-appointment-booking-tool' ),
+                    'to' => __( 'to', 'bookly-responsive-appointment-booking-tool' ),
+                    'break' => __( 'Break', 'bookly-responsive-appointment-booking-tool' ),
+                    'add_break' => __( 'add break', 'bookly-responsive-appointment-booking-tool' ),
+                    'remove_break' => __( 'Delete break', 'bookly-responsive-appointment-booking-tool' ),
+                    'copy_to_all' => __( 'Copy to all days', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'special_days' => array(
+                    'help' => __( 'Days with other working hours than the week.', 'bookly-responsive-appointment-booking-tool' ),
+                    'empty' => __( 'No special days.', 'bookly-responsive-appointment-booking-tool' ),
+                    // The button opens a picker, hence the ellipsis after the original text.
+                    'add' => __( 'Add special day', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'date' => __( 'Date', 'bookly-responsive-appointment-booking-tool' ),
+                    // translators: %d - number of past days folded under this line
+                    'past_days' => __( 'Past days (%d)', 'bookly-responsive-appointment-booking-tool' ),
+                    'remove' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'wc' => array(
+                    'product' => __( 'Booking product', 'bookly-responsive-appointment-booking-tool' ),
+                    'cart_info_name' => __( 'Cart item data', 'bookly-responsive-appointment-booking-tool' ),
+                    'cart_info' => __( 'Cart item info', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+            ),
+        ) );
     }
 }

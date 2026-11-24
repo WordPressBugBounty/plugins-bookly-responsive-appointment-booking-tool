@@ -214,10 +214,9 @@ class CartItem
                     list ( $service_id, $staff_id, $date_time, $location_id ) = $slot;
                 }
 
-                if ( Config::specialHoursActive() ) {
-                    $service_start = $this->slots === null || $date_time === null
-                        ? 'unused'
-                        : date( 'H:i:s', strtotime( $date_time ) );
+                if ( Config::specialHoursActive() && $this->slots !== null && $date_time !== null ) {
+                    // Special prices depend on both the week day and the start time.
+                    $service_start = date( 'w H:i:s', strtotime( $date_time ) );
                 } else {
                     $service_start = 'unused'; //the price is the same for all services in day
                 }
@@ -239,7 +238,7 @@ class CartItem
                         $_service_price = $slot_service ? $slot_service->getPrice() : 0;
                     }
                     if ( $this->slots && $date_time ) {
-                        $_service_price = Proxy\SpecialHours::adjustPrice( $_service_price, $staff_id, $service_id, $location_id, $service_start, date( 'w', strtotime( $date_time ) ) + 1 );
+                        $_service_price = Proxy\SpecialHours::adjustPrice( $_service_price, $staff_id, $service_id, $location_id, date( 'H:i:s', strtotime( $date_time ) ), date( 'w', strtotime( $date_time ) ) + 1 );
                     }
                     $_service_price *= $this->getUnits();
                     $service_prices_cache[ $staff_id ][ $service_id ][ $location_id ][ $service_start ][ $this->getUnits() ] = $_service_price;

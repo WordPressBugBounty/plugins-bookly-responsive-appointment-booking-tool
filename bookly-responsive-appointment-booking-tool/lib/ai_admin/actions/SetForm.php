@@ -846,8 +846,8 @@ class SetForm extends FormAction implements ActionInterface
             }
             if ( $key === 'initial_view' && $new !== $old ) {
                 $warnings[] = $new === 'button'
-                    ? sprintf( __( 'The form shows a button with the text "%s" that opens the form in a window.', 'bookly-responsive-appointment-booking-tool' ), $after['l10n']['initial_view_button_title'] )
-                    : __( 'The button disappears; the form is shown on the page.', 'bookly-responsive-appointment-booking-tool' );
+                    ? sprintf( 'The form shows a button with the text "%s" that opens the form in a window.', $after['l10n']['initial_view_button_title'] )
+                    : 'The button disappears; the form is shown on the page.';
             }
             if ( $key === 'verify_credentials' && in_array( $new, array( 'phone', 'email' ), true ) && $new !== $old ) {
                 $rows[] = array( 'label' => Format::rowLabel( $object, __( 'Verification', 'bookly-responsive-appointment-booking-tool' ) ), 'before' => null, 'after' =>
@@ -881,17 +881,17 @@ class SetForm extends FormAction implements ActionInterface
                 );
             }
             if ( defined( 'WPML_ST_VERSION' ) ) {
-                $warnings[] = __( 'Translations of these texts in other languages are lost — WPML ties a translation to the exact text, so each changed text must be translated again; identical texts of other forms are unaffected.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Translations of these texts in other languages are lost — WPML ties a translation to the exact text, so each changed text must be translated again; identical texts of other forms are unaffected.';
             }
         }
         $style = array( 'main_color', 'corner_radius', 'shadows', 'adaptive_grid', 'transparent_bg', 'hide_borders', 'service_card_width', 'service_header_height', 'staff_card_width', 'step_service_card_width', 'category_card_width' );
         if ( ! empty( $before['theme'] ) && array_intersect( $style, array_keys( $args ) ) ) {
             $warnings[] = sprintf(
-                __( 'The form uses the theme %s; this value is now set by hand and wins over the theme\'s preset until the owner re-applies the theme.', 'bookly-responsive-appointment-booking-tool' ),
+                'The form uses the theme %s; this value is now set by hand and wins over the theme\'s preset until the owner re-applies the theme.',
                 FormData::themeName( $before['theme'] )
             );
         }
-        $warnings[] = __( 'Pages that use the shortcode show the change at once; the classic [bookly-form] and the AI chat do not read these settings; other modern forms are not changed.', 'bookly-responsive-appointment-booking-tool' );
+        $warnings = array_merge( $warnings, Format::actionWarnings( 'set_form', $state ) );
 
         return array( 'rows' => $rows, 'warnings' => array_values( array_unique( $warnings ) ) );
     }

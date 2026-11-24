@@ -163,9 +163,9 @@ class SetPaymentAdjustment implements ActionInterface
         $warnings = array( __( 'An adjustment changes only what is owed on the payment: nothing is charged or refunded, and the paid amount stays as it is.', 'bookly-responsive-appointment-booking-tool' ) );
         $due  = round( $after['total'] - $after['paid'] - $after['child_paid'], 2 );
         if ( $due > 0 && $after['status'] !== Payment::STATUS_PENDING ) {
-            $warnings[] = sprintf( __( 'The payment now has a balance of %s; nobody is charged — the client pays it by link or the owner marks it paid.', 'bookly-responsive-appointment-booking-tool' ), Lib\Utils\Price::format( $due ) );
+            $warnings[] = sprintf( 'The payment now has a balance of %s; nobody is charged — the client pays it by link or the owner marks it paid.', Lib\Utils\Price::format( $due ) );
         } elseif ( $due < 0 ) {
-            $warnings[] = sprintf( __( 'The client has paid %1$s of %2$s; the difference of %3$s is not refunded.', 'bookly-responsive-appointment-booking-tool' ), Lib\Utils\Price::format( $after['paid'] + $after['child_paid'] ), Lib\Utils\Price::format( $after['total'] ), Lib\Utils\Price::format( -$due ) );
+            $warnings[] = sprintf( 'The client has paid %1$s of %2$s; the difference of %3$s is not refunded.', Lib\Utils\Price::format( $after['paid'] + $after['child_paid'] ), Lib\Utils\Price::format( $after['total'] ), Lib\Utils\Price::format( -$due ) );
         }
 
         return array( 'rows' => $rows, 'warnings' => $warnings );

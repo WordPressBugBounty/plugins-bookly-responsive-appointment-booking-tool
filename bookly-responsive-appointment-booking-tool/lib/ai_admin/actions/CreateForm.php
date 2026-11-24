@@ -140,7 +140,7 @@ class CreateForm extends FormAction implements ActionInterface
                 __( 'the default steps, look and texts of this kind; the texts are in the site language of now', 'bookly-responsive-appointment-booking-tool' ),
             );
         }
-        $warnings[] = __( 'Existing forms and pages are not changed; the classic [bookly-form], the modern forms and the AI chat are separate.', 'bookly-responsive-appointment-booking-tool' );
+        $warnings = Format::actionWarnings( 'create_form', $state );
 
         return array( 'rows' => $rows, 'warnings' => $warnings );
     }

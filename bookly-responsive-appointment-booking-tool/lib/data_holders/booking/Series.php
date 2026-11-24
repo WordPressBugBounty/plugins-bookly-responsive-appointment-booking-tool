@@ -146,7 +146,7 @@ class Series extends Item
             $rates = Lib\Proxy\Taxes::getServiceTaxRates();
             if ( $rates ) {
                 foreach ( $this->getItems() as $item ) {
-                    $this->tax += Lib\Proxy\Taxes::calculateTax( $item->getTotalPrice(), $rates[ $item->getService()->getId() ] );
+                    $this->tax += Lib\Proxy\Taxes::calculateTax( $item->getTotalPrice(), self::serviceTaxRate( $rates, $item ) );
                 }
             }
         }
@@ -166,7 +166,7 @@ class Series extends Item
                     $price = $this->getServicePrice();
                     $nop   = $this->getCA()->getNumberOfPersons();
 
-                    $this->tax += Lib\Proxy\Taxes::calculateTax( $price * $nop, $rates[ $item->getService()->getId() ] );
+                    $this->tax += Lib\Proxy\Taxes::calculateTax( $price * $nop, self::serviceTaxRate( $rates, $item ) );
                 }
             }
         }

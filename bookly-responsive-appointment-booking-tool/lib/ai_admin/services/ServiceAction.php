@@ -1,6 +1,7 @@
 <?php
 namespace Bookly\Lib\AiAdmin\Services;
 
+use Bookly\Backend\Components\Dialogs\Service\Edit\Model as ServiceModel;
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\Access;
 use Bookly\Lib\AiAdmin\Format;
@@ -17,6 +18,9 @@ use Bookly\Lib\AiAdmin\State;
  */
 abstract class ServiceAction
 {
+    /** Fields a package copies from its simple service on Save. */
+    const PACKAGE_COPY = 'category_id,duration,capacity_min,capacity_max,padding_left,padding_right';
+
     /**
      * Name of the action (assets/ai-setup/actions/<name>.yaml).
      *
@@ -332,5 +336,145 @@ abstract class ServiceAction
         $more = count( $appointments ) - count( $dates );
 
         return implode( ', ', $dates ) . ( $more > 0 ? sprintf( ' (+%d)', $more ) : '' );
+    }
+
+    /**
+     * Save sections of the edit dialog model of a service, as the dialog saves them; returns the
+     * snapshot for undoModel() or array( 'error' => … ).
+     *
+     * @param Lib\Entities\Service $service
+     * @param array                $model  loaded model with the changes
+     * @param array                $loaded model as loaded
+     * @param string[]             $sections sections to save, each whole
+     * @param bool                 $sync_to_staff
+     * @param string[]             $skip errors of these model paths are not a reason to refuse
+     * @return array
+     */
+    protected static function saveModel( Lib\Entities\Service $service, array $model, array $loaded, array $sections, $sync_to_staff, array $skip = array() )
+    {
+        $partial = array( 'id' => (int) $service->getId(), 'type' => $service->getType() );
+        $snapshot = array( 'service_id' => (int) $service->getId(), 'type' => $service->getType(), 'before' => array(), 'after' => array() );
+        foreach ( $sections as $section ) {
+            $partial[ $section ] = $model[ $section ];
+            $snapshot['before'][ $section ] = $loaded[ $section ];
+        }
+        $errors = array_diff_key( ServiceModel::validate( $partial ), array_flip( $skip ) );
+        if ( $errors ) {
+            return array( 'error' => 'service_model: ' . implode( '; ', $errors ) );
+        }
+        $snapshot['packages'] = self::packageFields( $service );
+        $snapshot['staff_services'] = in_array( 'staff', $sections, true ) ? self::staffRows( $service ) : null;
+
+        $service = ServiceModel::save( $partial, $sync_to_staff );
+
+        $saved = ServiceModel::load( $service );
+        foreach ( $sections as $section ) {
+            $snapshot['after'][ $section ] = $saved[ $section ];
+        }
+
+        return $snapshot;
+    }
+
+    /**
+     * Undo saveModel(): only when the saved sections still have the values the assistant wrote.
+     *
+     * @param array $snapshot
+     * @return bool whether restored
+     */
+    protected static function undoModel( array $snapshot )
+    {
+        $service = Lib\Entities\Service::find( $snapshot['service_id'], false );
+        if ( ! $service || ! isset( $snapshot['before'] ) ) {
+            return false;
+        }
+        $current = ServiceModel::load( $service );
+        foreach ( $snapshot['after'] as $section => $value ) {
+            if ( ! array_key_exists( $section, $current ) || $current[ $section ] != $value ) {
+                return false;
+            }
+        }
+        ServiceModel::save( array_merge( array( 'id' => (int) $service->getId(), 'type' => $snapshot['type'] ), $snapshot['before'] ), false );
+        foreach ( $snapshot['packages'] as $package_id => $fields ) {
+            $package = Lib\Entities\Service::find( $package_id, false );
+            if ( $package ) {
+                $package->setFields( $fields )->save();
+            }
+        }
+        if ( $snapshot['staff_services'] ) {
+            $kept = array();
+            foreach ( $snapshot['staff_services']['rows'] as $row ) {
+                $staff_service = new Lib\Entities\StaffService();
+                if ( ! $staff_service->load( $row['id'] ) ) {
+                    $staff_service = new Lib\Entities\StaffService();
+                }
+                $staff_service->setFields( $row )->save();
+                $kept[] = (int) $staff_service->getId();
+            }
+            // Rows the save created.
+            $query = Lib\Entities\StaffService::query()->delete()->whereIn( 'service_id', $snapshot['staff_services']['service_ids'] );
+            $kept && $query->whereNotIn( 'id', $kept );
+            $query->execute();
+        }
+
+        return true;
+    }
+
+    /**
+     * Packages whose service is the given simple service.
+     *
+     * @param int $service_id
+     * @return int[]
+     */
+    public static function packagesOf( $service_id )
+    {
+        return array_map( 'intval', Lib\Entities\Service::query( 's' )
+            ->select( 's.id' )
+            ->innerJoin( 'SubService', 'ss', 'ss.service_id = s.id' )
+            ->where( 's.type', Lib\Entities\Service::TYPE_PACKAGE )
+            ->where( 'ss.sub_service_id', $service_id )
+            ->fetchCol( 's.id' ) );
+    }
+
+    /**
+     * Fields a package copies from its simple service, to put back on undo: of the packages built
+     * on a simple service, or of the package itself.
+     *
+     * @param Lib\Entities\Service $service
+     * @return array
+     */
+    protected static function packageFields( Lib\Entities\Service $service )
+    {
+        $ids = array();
+        if ( $service->getType() === Lib\Entities\Service::TYPE_SIMPLE ) {
+            $ids = self::packagesOf( $service->getId() );
+        } elseif ( $service->getType() === Lib\Entities\Service::TYPE_PACKAGE ) {
+            $ids = array( (int) $service->getId() );
+        }
+        $fields = array();
+        foreach ( $ids as $package_id ) {
+            $package = Lib\Entities\Service::find( $package_id, false );
+            $fields[ $package_id ] = array_intersect_key( $package->getFields(), array_flip( explode( ',', self::PACKAGE_COPY ) ) );
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Staff rows a save of the staff section can change: of the service, of packages built on it,
+     * of the service of a package.
+     *
+     * @param Lib\Entities\Service $service
+     * @return array array( 'service_ids' => int[], 'rows' => array[] )
+     */
+    protected static function staffRows( Lib\Entities\Service $service )
+    {
+        $ids = array( (int) $service->getId() );
+        if ( $service->getType() === Lib\Entities\Service::TYPE_SIMPLE ) {
+            $ids = array_merge( $ids, self::packagesOf( $service->getId() ) );
+        } elseif ( $service->getType() === Lib\Entities\Service::TYPE_PACKAGE ) {
+            $ids = array_merge( $ids, array_map( 'intval', Lib\Entities\SubService::query()->where( 'service_id', $service->getId() )->fetchCol( 'sub_service_id' ) ) );
+        }
+
+        return array( 'service_ids' => $ids, 'rows' => Lib\Entities\StaffService::query()->whereIn( 'service_id', $ids )->fetchArray() );
     }
 }

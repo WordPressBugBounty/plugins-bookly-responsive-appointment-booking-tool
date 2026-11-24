@@ -865,8 +865,8 @@ class SetNotification implements ActionInterface
                     continue;
                 }
                 $warnings[] = $after[ $flag ]
-                    ? sprintf( __( '%1$s will now receive it: %2$s.', 'bookly-responsive-appointment-booking-tool' ), NotificationData::recipientName( $flag ), $when )
-                    : sprintf( __( '%s stops receiving it.', 'bookly-responsive-appointment-booking-tool' ), NotificationData::recipientName( $flag ) );
+                    ? sprintf( '%1$s will now receive it: %2$s.', NotificationData::recipientName( $flag ), $when )
+                    : sprintf( '%s stops receiving it.', NotificationData::recipientName( $flag ) );
             }
             $old_keys = array();
             foreach ( $before['custom_recipients'] as $entry ) {
@@ -876,26 +876,26 @@ class SetNotification implements ActionInterface
             foreach ( $after['custom_recipients'] as $entry ) {
                 $new_keys[] = NotificationData::entryKey( $gateway, $entry );
                 if ( ! in_array( NotificationData::entryKey( $gateway, $entry ), $old_keys, true ) ) {
-                    $warnings[] = sprintf( __( '%1$s will now receive this notification: %2$s.', 'bookly-responsive-appointment-booking-tool' ), $entry, $when );
+                    $warnings[] = sprintf( '%1$s will now receive this notification: %2$s.', $entry, $when );
                 }
             }
             foreach ( $before['custom_recipients'] as $entry ) {
                 if ( ! in_array( NotificationData::entryKey( $gateway, $entry ), $new_keys, true ) ) {
-                    $warnings[] = sprintf( __( '%s no longer receives it.', 'bookly-responsive-appointment-booking-tool' ), $entry );
+                    $warnings[] = sprintf( '%s no longer receives it.', $entry );
                 }
             }
             if ( $after['settings']['services']['any'] === 'selected' ) {
                 foreach ( array_diff( $after['settings']['services']['ids'], $before['settings']['services']['ids'] ) as $id ) {
-                    $warnings[] = sprintf( __( 'Now also sent for %s.', 'bookly-responsive-appointment-booking-tool' ), NotificationData::serviceTitle( $id ) );
+                    $warnings[] = sprintf( 'Now also sent for %s.', NotificationData::serviceTitle( $id ) );
                 }
                 foreach ( array_diff( $before['settings']['services']['ids'], $after['settings']['services']['ids'] ) as $id ) {
-                    $warnings[] = sprintf( __( 'No longer sent for %s.', 'bookly-responsive-appointment-booking-tool' ), NotificationData::serviceTitle( $id ) );
+                    $warnings[] = sprintf( 'No longer sent for %s.', NotificationData::serviceTitle( $id ) );
                 }
             }
             // no_recipients
             $anyone = $after['to_customer'] || $after['to_staff'] || $after['to_admin'] || $after['to_organizer'] || ( $after['to_custom'] && $after['custom_recipients'] );
             if ( ! $anyone ) {
-                $warnings[] = __( 'Nobody receives it.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Nobody receives it.';
             }
             // whatsapp_template_state
             if ( $gateway === 'whatsapp' && $after['active'] && ! isset( $args['whatsapp'] ) ) {
@@ -903,8 +903,8 @@ class SetNotification implements ActionInterface
                 if ( $status !== null && $status !== 'APPROVED' ) {
                     $w = $after['settings']['whatsapp'];
                     $warnings[] = sprintf(
-                        __( 'Template %1$s (%2$s) is %3$s — Meta does not deliver it. Pick another approved template.', 'bookly-responsive-appointment-booking-tool' ),
-                        $w['template'], $w['language'], $status === 'missing' ? __( 'not in the list any more', 'bookly-responsive-appointment-booking-tool' ) : $status
+                        'Template %1$s (%2$s) is %3$s — Meta does not deliver it. Pick another approved template.',
+                        $w['template'], $w['language'], $status === 'missing' ? 'not in the list any more' : $status
                     );
                 }
             }
@@ -912,16 +912,16 @@ class SetNotification implements ActionInterface
         // html_codes_in_text
         if ( $gateway === 'email' && $text_changed && ! $send_as_html
             && preg_match( '/{(company_logo|service_image|staff_photo|category_image)}/', $after['message'] ) ) {
-            $warnings[] = __( 'Emails go out as plain text: picture codes print empty in appointment notifications and as a bare image URL in staff agenda, packages, events and gift cards.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'Emails go out as plain text: picture codes print empty in appointment notifications and as a bare image URL in staff agenda, packages, events and gift cards.';
         }
         // sms_length
         if ( $gateway === 'sms' && $text_changed ) {
             $count = Lib\Utils\SMSCounter::count( NotificationData::example( $after['message'], $gateway, $after['type'] ) );
             if ( $count->messages > 1 ) {
-                $warnings[] = sprintf( __( 'Each recipient gets %d SMS, each paid from the Bookly Cloud balance by the recipient\'s country (SMS Notifications → Price list).', 'bookly-responsive-appointment-booking-tool' ), $count->messages );
+                $warnings[] = sprintf( 'Each recipient gets %d SMS, each paid from the Bookly Cloud balance by the recipient\'s country (SMS Notifications → Price list).', $count->messages );
             }
             if ( preg_match( '/{(company_address|cart_info|cart_info_c|next_day_agenda)}/', $after['message'] ) ) {
-                $warnings[] = __( 'The length is counted with sample values; a long code (address, cart, agenda) can make the real SMS longer.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'The length is counted with sample values; a long code (address, cart, agenda) can make the real SMS longer.';
             }
         }
         // voice_call, voice_text_markup
@@ -929,31 +929,31 @@ class SetNotification implements ActionInterface
             if ( $text_changed || $switch_on ) {
                 $language = Lib\Cloud\API::getInstance()->getProduct( Lib\Cloud\Account::PRODUCT_VOICE )->language;
                 $warnings[] = sprintf(
-                    __( 'Each recipient is called and the text is read aloud by the robot in %s (one language for all calls, Voice Notifications → Settings) — a text in another language is mispronounced. Nobody answering or a busy line is only logged in Voice Details — the plugin does not call again.', 'bookly-responsive-appointment-booking-tool' ),
+                    'Each recipient is called and the text is read aloud by the robot in %s (one language for all calls, Voice Notifications → Settings) — a text in another language is mispronounced. Nobody answering or a busy line is only logged in Voice Details — the plugin does not call again.',
                     $language ?: '—'
                 );
             }
             if ( $text_changed && ( preg_match( '~https?://|<[a-z/][^>]*>~i', $after['message'] ) ) ) {
-                $warnings[] = __( 'The robot reads this aloud, character by character — a link or markup is useless in a call.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'The robot reads this aloud, character by character — a link or markup is useless in a call.';
             }
             if ( $text_changed && $send_as_html && strpos( $after['message'], '{next_day_agenda}' ) !== false ) {
-                $warnings[] = __( 'While Send emails as is HTML the agenda is built as an HTML table and the robot reads the tags (set Email Notifications → Settings to Text, or keep the agenda out of calls).', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'While Send emails as is HTML the agenda is built as an HTML table and the robot reads the tags (set Email Notifications → Settings to Text, or keep the agenda out of calls).';
             }
         }
         // whatsapp_language, whatsapp_agenda_markup
         if ( $gateway === 'whatsapp' && isset( $args['whatsapp'] ) ) {
             $w = $after['settings']['whatsapp'];
-            $warnings[] = sprintf( __( 'Sent in %s to every recipient — the client\'s own language is not used.', 'bookly-responsive-appointment-booking-tool' ), $w['language'] );
+            $warnings[] = sprintf( 'Sent in %s to every recipient — the client\'s own language is not used.', $w['language'] );
             if ( $send_as_html && strpos( implode( ' ', array_merge( $w['header'], $w['body'] ) ), '{next_day_agenda}' ) !== false ) {
-                $warnings[] = __( 'The agenda becomes an HTML table and goes into the template parameter as it is; Meta accepts neither it nor line breaks in a parameter. Use another code.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'The agenda becomes an HTML table and goes into the template parameter as it is; Meta accepts neither it nor line breaks in a parameter. Use another code.';
             }
         }
         // admin_phone_empty
         if ( $gateway !== 'email' && $after['to_admin'] && ( $before === null || ! $before['to_admin'] ) ) {
             $phone = trim( (string) get_option( 'bookly_sms_administrator_phone' ) );
             $warnings[] = $phone === ''
-                ? __( 'Administrators get nothing: the administrator phone is empty (SMS / Voice / WhatsApp Notifications → Administrator phone).', 'bookly-responsive-appointment-booking-tool' )
-                : sprintf( __( 'Administrators means this one number, %s, the same one SMS, Voice and WhatsApp use — not every administrator.', 'bookly-responsive-appointment-booking-tool' ), $phone );
+                ? 'Administrators get nothing: the administrator phone is empty (SMS / Voice / WhatsApp Notifications → Administrator phone).'
+                : sprintf( 'Administrators means this one number, %s, the same one SMS, Voice and WhatsApp use — not every administrator.', $phone );
         }
         // phone_without_prefix
         if ( $gateway !== 'email' && isset( $args['custom_recipients']['add'] ) ) {
@@ -962,8 +962,8 @@ class SetNotification implements ActionInterface
                 $entry = trim( $entry );
                 if ( strpos( $entry, '+' ) !== 0 && strpos( $entry, '00' ) !== 0 ) {
                     $warnings[] = sprintf(
-                        __( '%1$s has no international prefix: Bookly puts the Default country code in front of it (%2$s).', 'bookly-responsive-appointment-booking-tool' ),
-                        $entry, $code !== '' ? $code : __( 'none set — the digits go as they are', 'bookly-responsive-appointment-booking-tool' )
+                        '%1$s has no international prefix: Bookly puts the Default country code in front of it (%2$s).',
+                        $entry, $code !== '' ? $code : 'none set — the digits go as they are'
                     );
                 }
             }
@@ -971,12 +971,12 @@ class SetNotification implements ActionInterface
         // hidden_recipients
         foreach ( explode( ',', self::FLAGS ) as $flag ) {
             if ( $after[ $flag ] && ! in_array( substr( $flag, 3 ), $type['recipients'], true ) ) {
-                $warnings[] = sprintf( __( '%s is ticked but not offered for this type — it is kept as stored.', 'bookly-responsive-appointment-booking-tool' ), NotificationData::recipientName( $flag ) );
+                $warnings[] = sprintf( '%s is ticked but not offered for this type — it is kept as stored.', NotificationData::recipientName( $flag ) );
             }
         }
         // timing_window
         if ( $type['timing_options'] && ( $before === null || $switch_on || $before['settings'] != $after['settings'] ) ) {
-            $warnings[] = __( 'A scheduled notification goes out within the retry period after the planned moment; a run missed for longer is lost. The hour is in the site time zone, not the client\'s.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'A scheduled notification goes out within the retry period after the planned moment; a run missed for longer is lost. The hour is in the site time zone, not the client\'s.';
         }
 
         return $warnings;

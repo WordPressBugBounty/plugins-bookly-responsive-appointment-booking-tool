@@ -4,7 +4,6 @@ namespace Bookly\Lib\Cloud;
 abstract class Events
 {
     const ACCOUNT_LOGGED_OUT         = 'account::logged-out';
-    const ACCOUNT_LOW_BALANCE        = 'account::low-balance';
     const ACCOUNT_PROFILE_LOADED     = 'account::profile-loaded';
     const ACCOUNT_PROFILE_NOT_LOADED = 'account::profile-not-loaded';
 

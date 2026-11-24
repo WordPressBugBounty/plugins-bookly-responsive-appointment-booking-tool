@@ -220,6 +220,44 @@ class DateTime extends Cache
     }
 
     /**
+     * Convert local date and time in WP time zone (as appointments are stored)
+     * into a real Unix timestamp, so that time intervals across DST changes are exact.
+     *
+     * Edge cases on DST change days:
+     *  - time that occurs twice (clocks go back, e.g. 01:30 in Europe/London on the last Sunday
+     *    of October) is the earlier moment (01:30 summer time, UTC+1);
+     *  - time that does not exist (clocks go forward, e.g. 01:30 on the last Sunday of March)
+     *    is shifted forward as PHP does (02:30 summer time).
+     *
+     * Why not just DatePoint::fromStr() or date_create(): for time that occurs twice
+     * PHP returns different moments depending on how the time zone is passed and on PHP version
+     * (DateTimeZone object - the later one; time zone in the string - the later one in PHP 7.4,
+     * the earlier one in PHP 8.4+). So the result of DatePoint::fromStr() is checked here:
+     * if the same local time with the offset in effect a day before is an earlier moment,
+     * that moment is returned.
+     *
+     * @param string $iso_date_time Y-m-d H:i:s in WP time zone
+     * @return int
+     */
+    public static function wpTimestamp( $iso_date_time )
+    {
+        $date = Lib\Slots\DatePoint::fromStr( $iso_date_time )->value();
+        $timestamp = $date->getTimestamp();
+        $time_zone = $date->getTimezone();
+        // The same local time with the offset in effect a day before (before the DST change).
+        $earlier = $timestamp - $time_zone->getOffset( date_create( '@' . ( $timestamp - DAY_IN_SECONDS ) ) ) + $date->getOffset();
+        if ( $earlier < $timestamp ) {
+            $earlier_date = date_create( '@' . $earlier );
+            $earlier_date->setTimezone( $time_zone );
+            if ( $earlier_date->format( 'Y-m-d H:i:s' ) === $date->format( 'Y-m-d H:i:s' ) ) {
+                return $earlier;
+            }
+        }
+
+        return $timestamp;
+    }
+
+    /**
      * From UTC0 datetime to WP timezone time
      *
      * @param string $iso_date_time UTC0 time

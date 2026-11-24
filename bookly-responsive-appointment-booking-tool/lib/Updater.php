@@ -3,6 +3,11 @@ namespace Bookly\Lib;
 
 class Updater extends Base\Updater
 {
+    function update_28_9()
+    {
+        delete_option( 'bookly_cloud_notify_low_balance' );
+    }
+
     function update_28_8()
     {
         /** @global \wpdb $wpdb */

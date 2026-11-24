@@ -285,7 +285,7 @@ class Page extends Lib\Base\Component
         wp_localize_script( 'bookly-setup-v2.js', 'BooklyL10nSetupV2Form', array(
             'finish_url' => add_query_arg( array( 'page' => CalendarPage::pageSlug() ), admin_url( 'admin.php' ) ),
             'durations' => $durations,
-            // Free plan limits (null = unlimited). Services: mirrors Services\Ajax::createService()
+            // Free plan limits (null = unlimited). Services: mirrors Service\Edit\Model::freeLimitReached()
             // gate (max 5, legacy-lite exempt). Staff: UI-level limit, same as the old wizard.
             'limits' => array(
                 'services' => Lib\Config::proActive() || get_option( 'bookly_updated_from_legacy_version' ) == 'lite' ? null : 5,

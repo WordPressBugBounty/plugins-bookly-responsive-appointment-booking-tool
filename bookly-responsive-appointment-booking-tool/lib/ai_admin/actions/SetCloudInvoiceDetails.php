@@ -128,10 +128,10 @@ class SetCloudInvoiceDetails implements ActionInterface
         }
         $warnings = array( __( 'The details go on invoices of top-ups paid after the change; invoices for card payments through Paddle come from Paddle.', 'bookly-responsive-appointment-booking-tool' ) );
         if ( $after['send'] && ! $current['send'] ) {
-            $warnings[] = sprintf( __( 'Every invoice is emailed to the account email %s.', 'bookly-responsive-appointment-booking-tool' ), CloudAccount::api()->account->getUserName() );
+            $warnings[] = sprintf( 'Every invoice is emailed to the account email %s.', CloudAccount::api()->account->getUserName() );
         }
         if ( $after['send_copy'] && ! $after['send'] ) {
-            $warnings[] = __( 'The copy goes only together with sending the invoice to the account email, which is off.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The copy goes only together with sending the invoice to the account email, which is off.';
         }
         $state->set( 'cloud:invoice', $after );
 

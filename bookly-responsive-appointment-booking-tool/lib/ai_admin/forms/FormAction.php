@@ -197,9 +197,10 @@ abstract class FormAction
             return Format::object( 'form:' . $id, $form['name'], sprintf( __( 'New form (%s)', 'bookly-responsive-appointment-booking-tool' ), $kind ), true );
         }
 
+        // Kind and name only: the shortcode is a technical detail the owner does not need on the card.
         return Format::object(
             'form:' . $id,
-            sprintf( '%s «%s» %s', $kind, $form['name'], FormData::shortcode( $form['type'], $form['slug'] ) ),
+            sprintf( '%s «%s»', $kind, $form['name'] ),
             '',
             false
         );

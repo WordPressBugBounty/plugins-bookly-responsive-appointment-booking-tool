@@ -322,7 +322,7 @@ class Appointment
                     $queue = new NotificationList();
 
                     foreach ( $customers as &$customer ) {
-                        if ( $customer['payment_for'] === 'series' ) {
+                        if ( isset( $customer['payment_for'] ) && $customer['payment_for'] === 'series' ) {
                             $series = Lib\Entities\Series::find( $customer['series_id'] );
                             if ( $series ) {
                                 if ( $customer['payment_action'] === 'create' ) {
@@ -465,7 +465,7 @@ class Appointment
         $appointment_id,
         $notification = true,
         $reason = null,
-        NotificationList $collect = null
+        $collect = null
     )
     {
         $queue = $collect ?: new NotificationList();
@@ -540,7 +540,7 @@ class Appointment
      * @param CustomerAppointment|null $ca Whose cascade, when the appointment holds several
      * @return array|null
      */
-    public static function cascadeContext( Entities\Appointment $appointment, CustomerAppointment $ca = null )
+    public static function cascadeContext( Entities\Appointment $appointment, $ca = null )
     {
         $row = $ca
             ? array(

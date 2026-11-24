@@ -20,6 +20,10 @@ class Ajax extends Lib\Base\Ajax
         $userData = $request->getUserData();
         $failed_cart_key = $userData->cart->getFailedKey();
         if ( $failed_cart_key === null ) {
+            $discount_error = $userData->getDiscountError();
+            if ( $discount_error !== null ) {
+                wp_send_json( array( 'success' => false, 'error' => Errors::PAYMENT_ERROR, 'error_message' => $discount_error ) );
+            }
             try {
                 wp_send_json_success( $request->getGateway()->isOnSite()
                     ? $request->getGateway()->createIntent()

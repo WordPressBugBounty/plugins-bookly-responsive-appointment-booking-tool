@@ -9,7 +9,7 @@ use Bookly\Lib\Base;
  * @method static array getDaysAndTimes() Get days and times for the first step of booking.
  * @method static array getServiceSpecialDays( int $service_id ) Special days of a service sorted by date: array( array( 'id', 'date', 'start_time', 'end_time', 'breaks' => array( array( 'start_time', 'end_time' ) ) ) ).
  * @method static void  setServiceSpecialDays( int $service_id, string $date, array $days ) Make the service's special days on the date exactly $days ( array( array( 'start_time', 'end_time', 'breaks' ) ) ); empty deletes them.
- * @method static int   saveStaffSpecialDay( int $staff_id, string $date, string $start_time, string $end_time, array|null $breaks ) Create or update the staff member's special day ( location_id NULL ) on the date; $breaks — array( array( 'start_time', 'end_time' ) ) replaces the day's breaks, null keeps them. Returns the special day id.
+ * @method static int   saveStaffSpecialDay( int $staff_id, string $date, string $start_time, string $end_time, array|null $breaks, int|null $location_id = null ) Create or update the staff member's special day on the date ( general, or of a location ); $breaks — array( array( 'start_time', 'end_time' ) ) replaces the day's breaks, null keeps them. Returns the special day id.
  * @method static void  deleteStaffSpecialDay( int $special_day_id ) Delete a staff special day with its breaks.
  */
 abstract class SpecialDays extends Base\Proxy

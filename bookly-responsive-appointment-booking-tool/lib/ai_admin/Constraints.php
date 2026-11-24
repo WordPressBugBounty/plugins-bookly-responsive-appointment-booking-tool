@@ -187,6 +187,8 @@ abstract class Constraints
             case 'color_hex': return (bool) preg_match( '/^#[0-9a-fA-F]{6}$/', (string) $value );
             case 'time_hhmm': return AllowedValues::seconds( $value ) !== null;
             case 'slug_list': return is_array( $value );
+            // A code mask needs enough random characters, otherwise the codes run out.
+            case 'code_mask': return substr_count( (string) $value, '*' ) >= 4;
         }
 
         return true;

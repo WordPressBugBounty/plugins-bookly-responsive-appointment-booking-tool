@@ -233,7 +233,7 @@ class Finder
                 $connection = Generator::CONNECTION_CONSECUTIVE;
                 foreach ( array_reverse( $sub_services ) as $key => $sub_service ) {
                     if ( $sub_service instanceof Lib\Entities\Service ) {
-                        $service_id = $sub_service->getId();
+                        $service_id = (int) $sub_service->getId();
                         $service_duration = $collaborative_max_duration !== null
                             ? $collaborative_max_duration - $extras_durations[ $key ]
                             : ( $chain_item->getUnits() ?: 1 ) * $sub_service->getDuration();
@@ -542,7 +542,7 @@ class Finder
             $sub_services = $chain_item->getSubServices();
             foreach ( $sub_services as $position => $sub_service ) {
                 $_staff_ids = $chain_item->getStaffIdsForSubService( $sub_service, $position === 0 );
-                $service_id = $sub_service->getId();
+                $service_id = (int) $sub_service->getId();
                 if ( ! isset ( $staff_ids[ $service_id ] ) ) {
                     $staff_ids[ $service_id ] = array();
                 }
@@ -651,9 +651,8 @@ class Finder
         $working_schedule = Lib\Proxy\Locations::prepareWorkingSchedule( $working_schedule, array_keys( $this->staff ) );
         foreach ( $working_schedule->fetchArray() as $item ) {
             $location_id = $item['location_id'] ?: 0;
-            if ( $custom_service ) {
-                $this->staff[ $item['staff_id'] ]->setSchedule( new Schedule(), null );
-            } elseif ( ! in_array( $location_id, $this->staff[ $item['staff_id'] ]->getScheduleLocations() ) ) {
+            // A custom service gets no per-location schedules: every row goes to the default one.
+            if ( ! $custom_service && ! in_array( $location_id, $this->staff[ $item['staff_id'] ]->getScheduleLocations() ) ) {
                 $this->staff[ $item['staff_id'] ]->setSchedule( new Schedule(), $location_id );
             }
             $weekday = $item['day_index'] - 1;

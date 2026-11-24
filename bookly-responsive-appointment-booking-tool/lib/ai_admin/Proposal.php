@@ -311,6 +311,25 @@ abstract class Proposal
     }
 
     /**
+     * Consequences of the checked items (their preview warnings), each once: what the model gets
+     * before the card (see Tools\Propose).
+     *
+     * @param array $items see check()
+     * @return string[]
+     */
+    public static function facts( array $items )
+    {
+        $facts = array();
+        foreach ( $items as $item ) {
+            foreach ( isset( $item['warnings'] ) ? $item['warnings'] : array() as $warning ) {
+                $facts[] = (string) $warning;
+            }
+        }
+
+        return array_values( array_unique( $facts ) );
+    }
+
+    /**
      * The grouped card as text, for the model: what the owner sees.
      *
      * @param array $groups see groups()

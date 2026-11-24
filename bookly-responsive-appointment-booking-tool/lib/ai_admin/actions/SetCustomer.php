@@ -521,7 +521,7 @@ class SetCustomer extends ServiceAction implements ActionInterface
         if ( ! $new && is_int( $ref ) ) {
             $appointments = CustomerData::appointments( $ref );
             if ( $appointments ) {
-                $warnings[] = sprintf( _n( 'The customer has %d appointment; it is not changed.', 'The customer has %d appointments; they are not changed.', $appointments, 'bookly-responsive-appointment-booking-tool' ), $appointments );
+                $warnings[] = sprintf( ( 1 == $appointments ? 'The customer has %d appointment; it is not changed.' : 'The customer has %d appointments; they are not changed.' ), $appointments );
             }
         }
         if ( $new ) {
@@ -549,20 +549,20 @@ class SetCustomer extends ServiceAction implements ActionInterface
             if ( in_array( $field, $changed, true ) && $after[ $field ] !== '' ) {
                 $lines[] = get_option( 'bookly_cst_allow_duplicates' )
                     ? ( $field === 'email'
-                        ? __( 'Notifications to the customer go to the new email.', 'bookly-responsive-appointment-booking-tool' )
-                        : __( 'SMS notifications to the customer go to the new phone.', 'bookly-responsive-appointment-booking-tool' ) )
+                        ? 'Notifications to the customer go to the new email.'
+                        : 'SMS notifications to the customer go to the new phone.' )
                     : ( $field === 'email'
-                        ? __( 'The booking form recognises the customer by this email, and notifications go to it.', 'bookly-responsive-appointment-booking-tool' )
-                        : __( 'The booking form recognises the customer by this phone, and SMS notifications go to it.', 'bookly-responsive-appointment-booking-tool' ) );
+                        ? 'The booking form recognises the customer by this email, and notifications go to it.'
+                        : 'The booking form recognises the customer by this phone, and SMS notifications go to it.' );
             }
         }
         if ( in_array( 'group_id', $changed, true ) ) {
             $lines[] = $after['group_id'] === null
-                ? __( 'The settings for customers without a group apply to the customer\'s next bookings.', 'bookly-responsive-appointment-booking-tool' )
-                : sprintf( __( 'The settings of the group "%s" (status, discount, payment) apply to the customer\'s next bookings.', 'bookly-responsive-appointment-booking-tool' ), self::text( 'group_id', $after['group_id'], $state ) );
+                ? 'The settings for customers without a group apply to the customer\'s next bookings.'
+                : sprintf( 'The settings of the group "%s" (status, discount, payment) apply to the customer\'s next bookings.', self::text( 'group_id', $after['group_id'], $state ) );
         }
         if ( CustomerData::mailchimpConnected() ) {
-            $lines[] = __( 'Saving sends the customer to the Mailchimp audience, even if only a tag or a note changes.', 'bookly-responsive-appointment-booking-tool' );
+            $lines[] = 'Saving sends the customer to the Mailchimp audience, even if only a tag or a note changes.';
         }
 
         return $lines;

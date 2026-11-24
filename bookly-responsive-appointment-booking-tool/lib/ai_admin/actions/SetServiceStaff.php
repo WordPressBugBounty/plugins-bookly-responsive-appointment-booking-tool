@@ -173,7 +173,7 @@ class SetServiceStaff extends ServiceAction implements ActionInterface
         ) );
         $warnings = $this->actionWarnings( $state );
         if ( $removed ) {
-            $warnings[] = __( 'A removed staff member\'s own price, capacity and deposit for this service are deleted; adding them back uses the service values, the deposit 100%.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'A removed staff member\'s own price, capacity and deposit for this service are deleted; adding them back uses the service values, the deposit 100%.';
         }
         $price = self::current( $state, $id, 'price' );
         if ( $added ) {
@@ -221,13 +221,13 @@ class SetServiceStaff extends ServiceAction implements ActionInterface
                     ->whereIn( 'ss.staff_id', $removed )
                     ->fetchCol( 'DISTINCT s.title' );
                 if ( $packages ) {
-                    $warnings[] = sprintf( __( 'They are also removed from the packages of this service: %s', 'bookly-responsive-appointment-booking-tool' ), implode( ', ', $packages ) );
+                    $warnings[] = sprintf( 'They are also removed from the packages of this service: %s', implode( ', ', $packages ) );
                 }
             }
             $appointments = self::futureAppointments( $id, $removed );
             if ( $appointments ) {
                 $warnings[] = sprintf(
-                    __( '%d future appointments of the removed staff members stay in the calendar: %s', 'bookly-responsive-appointment-booking-tool' ),
+                    '%d future appointments of the removed staff members stay in the calendar: %s',
                     count( $appointments ),
                     self::appointmentsText( $appointments )
                 );
@@ -235,7 +235,7 @@ class SetServiceStaff extends ServiceAction implements ActionInterface
         }
         if ( is_int( $id ) && ServiceData::staffIds( $id, true ) ) {
             $warnings[] = sprintf(
-                __( 'Archived staff members keep their link to the service: %s', 'bookly-responsive-appointment-booking-tool' ),
+                'Archived staff members keep their link to the service: %s',
                 self::staffNames( ServiceData::staffIds( $id, true ) )
             );
         }

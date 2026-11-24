@@ -1,7 +1,6 @@
 <?php
 namespace Bookly\Backend\Modules\Services;
 
-use Bookly\Backend\Components\Dialogs\Service\Edit\Forms;
 use Bookly\Lib;
 
 class Ajax extends Page
@@ -118,29 +117,6 @@ class Ajax extends Page
         }
 
         wp_send_json_success();
-    }
-
-    /**
-     * Add service.
-     */
-    public static function createService()
-    {
-        ! Lib\Config::proActive() &&
-        get_option( 'bookly_updated_from_legacy_version' ) != 'lite' &&
-        Lib\Entities\Service::query()->count() > 4 &&
-        wp_send_json_error();
-
-        $form = new Forms\Service();
-        $form->bind( self::parameters() );
-        $form->getObject()->setDuration( Lib\Config::getTimeSlotLength() );
-        $service = $form->save();
-
-        Proxy\Shared::serviceCreated( $service );
-
-        wp_send_json_success( array(
-            'id' => $service->getId(),
-            'title' => $service->getTitle(),
-        ) );
     }
 
     /**

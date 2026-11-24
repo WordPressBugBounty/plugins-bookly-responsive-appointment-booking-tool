@@ -37,9 +37,34 @@ namespace Bookly\Backend\Components\Dialogs\Customer\Proxy
     abstract class Pro extends \Bookly\Lib\Base\Proxy{}
 }
 
+namespace Bookly\Backend\Components\Dialogs\Service\Edit\Proxy
+{
+    abstract class CollaborativeServices extends \Bookly\Lib\Base\Proxy{}
+    abstract class CompoundServices extends \Bookly\Lib\Base\Proxy{}
+    abstract class CustomDuration extends \Bookly\Lib\Base\Proxy{}
+    abstract class CustomerGroups extends \Bookly\Lib\Base\Proxy{}
+    abstract class DepositPayments extends \Bookly\Lib\Base\Proxy{}
+    abstract class Discounts extends \Bookly\Lib\Base\Proxy{}
+    abstract class GroupBooking extends \Bookly\Lib\Base\Proxy{}
+    abstract class Packages extends \Bookly\Lib\Base\Proxy{}
+    abstract class Pro extends \Bookly\Lib\Base\Proxy{}
+    abstract class RecurringAppointments extends \Bookly\Lib\Base\Proxy{}
+    abstract class ServiceExtras extends \Bookly\Lib\Base\Proxy{}
+    abstract class ServiceSchedule extends \Bookly\Lib\Base\Proxy{}
+    abstract class ServiceSpecialDays extends \Bookly\Lib\Base\Proxy{}
+    abstract class Tasks extends \Bookly\Lib\Base\Proxy{}
+    abstract class Taxes extends \Bookly\Lib\Base\Proxy{}
+    abstract class WaitingList extends \Bookly\Lib\Base\Proxy{}
+}
+
 namespace Bookly\Backend\Components\Dialogs\Staff\Categories\Proxy
 {
     abstract class Pro extends \Bookly\Lib\Base\Proxy{}
+}
+
+namespace Bookly\Backend\Components\Dialogs\Staff\Edit\Proxy
+{
+    abstract class Packages extends \Bookly\Lib\Base\Proxy{}
 }
 
 namespace Bookly\Backend\Components\Settings\Proxy

@@ -1,6 +1,7 @@
 <?php
 namespace Bookly\Lib\AiAdmin\Actions;
 
+use Bookly\Backend\Components\Dialogs\Staff\Edit\Model as StaffModel;
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\Access;
 use Bookly\Lib\AiAdmin\Constraints;
@@ -103,7 +104,6 @@ class CreateStaff implements ActionInterface
         }
 
         $warnings = StaffData::actionWarnings( 'create_staff', $state );
-        $warnings[] = __( 'The new staff member gets the company\'s business hours and days off, a random color and no services: clients cannot book them until services are assigned.', 'bookly-responsive-appointment-booking-tool' );
         $same = StaffData::sameNameWarning( $full_name );
         if ( $same !== null ) {
             $warnings[] = $same;
@@ -117,12 +117,15 @@ class CreateStaff implements ActionInterface
      */
     public function apply( array $args )
     {
-        $staff = new Lib\Entities\Staff();
-        $staff
-            ->setFullName( trim( $args['full_name'] ) )
-            ->setEmail( trim( $args['email'] ) )
-            ->setPhone( isset( $args['phone'] ) ? trim( $args['phone'] ) : '' )
-            ->save();
+        // The New staff member dialog saves its whole draft: details, business hours as the schedule.
+        $model = StaffModel::draft();
+        $model['details']['full_name'] = trim( $args['full_name'] );
+        $model['details']['email'] = trim( $args['email'] );
+        $model['details']['phone'] = isset( $args['phone'] ) ? trim( $args['phone'] ) : '';
+        if ( $errors = StaffModel::validate( $model ) ) {
+            return array( 'error' => 'staff_model: ' . implode( '; ', $errors ) );
+        }
+        $staff = StaffModel::save( $model );
 
         return array( 'created_id' => (int) $staff->getId() );
     }

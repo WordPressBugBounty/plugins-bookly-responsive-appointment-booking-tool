@@ -8,9 +8,9 @@ use Bookly\Lib\AiAdmin\StaffData;
 use Bookly\Lib\AiAdmin\State;
 
 /**
- * set_staff_special_day — special hours of one staff member on given dates (Special Days add-on):
- * a date without a special day gets one, a date with one gets the new hours
- * (assets/ai-setup/actions/set_staff_special_day.yaml).
+ * set_staff_special_day — special hours of one staff member on given dates (Special Days add-on),
+ * general or with location_id the own special days of a location: a date without a special day
+ * gets one, a date with one gets the new hours (assets/ai-setup/actions/set_staff_special_day.yaml).
  */
 class SetStaffSpecialDay implements ActionInterface
 {
@@ -29,13 +29,17 @@ class SetStaffSpecialDay implements ActionInterface
         if ( ! StaffData::exists( $staff_id, $state ) ) {
             return array( 'staff_not_found: ' . wp_json_encode( $staff_id ) );
         }
+        list ( $location_id, $error ) = StaffData::location( $args, $staff_id, 'special_days', $state );
+        if ( $error ) {
+            return array( $error );
+        }
         $days = isset( $args['days'] ) && is_array( $args['days'] ) ? array_values( $args['days'] ) : array();
         if ( ! $days ) {
             return array( 'days: at least one {date, start, end[, breaks]}' );
         }
         $errors  = array();
         $today   = date_create( current_time( 'mysql' ) )->format( 'Y-m-d' );
-        $current = StaffData::specialDays( $staff_id, $state );
+        $current = StaffData::specialDays( $staff_id, $state, $location_id );
         $seen    = array();
         $changes = array();
         foreach ( $days as $day ) {
@@ -71,7 +75,7 @@ class SetStaffSpecialDay implements ActionInterface
             }
             $changes[ $date ] = array_merge( array( 'date' => $date ), $new );
         }
-        $state->set( 'staff:special_days#' . $staff_id, array_merge( self::stateDays( $staff_id, $state ), $changes ) );
+        $state->set( StaffData::specialDaysRef( $staff_id, $location_id ), array_merge( self::stateDays( $staff_id, $location_id, $state ), $changes ) );
 
         return $errors;
     }
@@ -82,8 +86,11 @@ class SetStaffSpecialDay implements ActionInterface
     public function preview( array $args, State $state )
     {
         $staff_id = $args['staff_id'];
-        $current  = StaffData::specialDays( $staff_id, $state );
-        $weekly   = StaffData::schedule( $staff_id, $state );
+        list ( $location_id ) = StaffData::location( $args, $staff_id, 'special_days', $state );
+        // The weekly hours a location's special day replaces: the location's own ones when it has them.
+        $own_week = $location_id && in_array( (string) $location_id, array_map( 'strval', StaffData::ownLocations( $staff_id, 'schedule', $state ) ), true );
+        $current  = StaffData::specialDays( $staff_id, $state, $location_id );
+        $weekly   = StaffData::schedule( $staff_id, $state, $own_week ? $location_id : null );
         $profile  = StaffData::profile( $staff_id, $state );
         $existing = ! StaffData::isNew( $staff_id, $state );
         $rule     = Access::rule( 'field:staff_special_day.start_time' );
@@ -92,7 +99,7 @@ class SetStaffSpecialDay implements ActionInterface
         $off      = array();
         $changes  = array();
         $conflict = array();
-        $appointments = $existing ? StaffData::futureAppointments( (int) $staff_id ) : array();
+        $appointments = $existing ? StaffData::futureAppointments( (int) $staff_id, null, $location_id ) : array();
         foreach ( $args['days'] as $day ) {
             $date    = $day['date'];
             $new     = self::day( $day, isset( $current[ $date ] ) ? $current[ $date ] : null );
@@ -113,7 +120,7 @@ class SetStaffSpecialDay implements ActionInterface
                 $off[] = Lib\Utils\DateTime::formatDate( $date );
             }
             $rows[] = array(
-                'label'  => StaffData::rowLabel( $staff_id, $state, Format::label( $rule, 'Special Days' ) . ' › ' . Lib\Utils\DateTime::formatDate( $date ) ),
+                'label'  => StaffData::rowLabel( $staff_id, $state, SetStaffSchedule::label( Format::label( $rule, 'Special Days' ), $location_id, $state ) . ' › ' . Lib\Utils\DateTime::formatDate( $date ) ),
                 'before' => $text,
                 'after'  => StaffData::dayText( $new ),
                 'link'   => Format::link( $rule ),
@@ -129,16 +136,14 @@ class SetStaffSpecialDay implements ActionInterface
         }
         $warnings = array();
         if ( $off ) {
-            $warnings[] = sprintf( __( 'These dates are days off of the staff member; the special day makes them working days: %s.', 'bookly-responsive-appointment-booking-tool' ), implode( ', ', $off ) );
+            $warnings[] = sprintf( 'These dates are days off of the staff member; the special day makes them working days: %s.', implode( ', ', $off ) );
         }
         if ( $conflict ) {
             $warnings[] = StaffData::conflictsText( $conflict );
         }
-        if ( $existing ) {
-            $warnings = array_merge( $warnings, StaffData::notAffected( StaffData::ownLocations( (int) $staff_id, 'special_days' ) ) );
-        }
+        $warnings = array_merge( $warnings, StaffData::locationNotes( $staff_id, $location_id, 'special_days', $state ) );
         $warnings = array_merge( $warnings, StaffData::actionWarnings( 'set_staff_special_day', $state ) );
-        $state->set( 'staff:special_days#' . $staff_id, array_merge( self::stateDays( $staff_id, $state ), $changes ) );
+        $state->set( StaffData::specialDaysRef( $staff_id, $location_id ), array_merge( self::stateDays( $staff_id, $location_id, $state ), $changes ) );
 
         return array( 'rows' => $rows, 'warnings' => array_values( array_unique( $warnings ) ) );
     }
@@ -148,9 +153,10 @@ class SetStaffSpecialDay implements ActionInterface
      */
     public function apply( array $args )
     {
-        $staff_id = (int) $args['staff_id'];
-        $current  = StaffData::specialDays( $staff_id );
-        $snapshot = array( 'staff_id' => $staff_id, 'created' => array(), 'changed' => array() );
+        $staff_id    = (int) $args['staff_id'];
+        $location_id = isset( $args['location_id'] ) ? (int) $args['location_id'] : null;
+        $current     = StaffData::specialDays( $staff_id, null, $location_id );
+        $snapshot    = array( 'staff_id' => $staff_id, 'location_id' => $location_id, 'created' => array(), 'changed' => array() );
         foreach ( $args['days'] as $day ) {
             $date = $day['date'];
             if ( isset( $current[ $date ] ) ) {
@@ -167,7 +173,8 @@ class SetStaffSpecialDay implements ActionInterface
                 $date,
                 StaffData::dbTime( $day['start'] ),
                 StaffData::dbTime( $day['end'] ),
-                array_key_exists( 'breaks', $day ) ? self::dbBreaks( $day['breaks'] ) : ( isset( $current[ $date ] ) ? null : array() )
+                array_key_exists( 'breaks', $day ) ? self::dbBreaks( $day['breaks'] ) : ( isset( $current[ $date ] ) ? null : array() ),
+                $location_id
             );
             if ( ! isset( $current[ $date ] ) ) {
                 $snapshot['created'][] = (int) $id;
@@ -189,7 +196,7 @@ class SetStaffSpecialDay implements ActionInterface
             Lib\Proxy\SpecialDays::deleteStaffSpecialDay( $id );
         }
         foreach ( $snapshot['changed'] as $day ) {
-            Lib\Proxy\SpecialDays::saveStaffSpecialDay( $snapshot['staff_id'], $day['date'], $day['start'], $day['end'], $day['breaks'] );
+            Lib\Proxy\SpecialDays::saveStaffSpecialDay( $snapshot['staff_id'], $day['date'], $day['start'], $day['end'], $day['breaks'], isset( $snapshot['location_id'] ) ? $snapshot['location_id'] : null );
         }
     }
 
@@ -215,13 +222,14 @@ class SetStaffSpecialDay implements ActionInterface
     /**
      * Special days changed by earlier items of the proposal.
      *
-     * @param mixed $staff_id
-     * @param State $state
+     * @param mixed    $staff_id
+     * @param int|null $location_id
+     * @param State    $state
      * @return array
      */
-    protected static function stateDays( $staff_id, State $state )
+    protected static function stateDays( $staff_id, $location_id, State $state )
     {
-        $days = $state->get( 'staff:special_days#' . $staff_id );
+        $days = $state->get( StaffData::specialDaysRef( $staff_id, $location_id ) );
 
         return is_array( $days ) ? $days : array();
     }

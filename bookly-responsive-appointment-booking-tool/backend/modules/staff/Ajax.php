@@ -25,9 +25,12 @@ class Ajax extends Lib\Base\Ajax
     {
         global $wpdb;
 
-        $columns = Lib\Utils\Tables::filterColumns( self::parameter( 'columns' ), Lib\Utils\Tables::STAFF_MEMBERS );
+        // Without columns the list is requested outside the table (e.g. the duplicate staff dialog),
+        // so the table settings are left as they are.
+        $from_table = self::parameter( 'columns' ) !== null;
+        $columns = Lib\Utils\Tables::filterColumns( self::parameter( 'columns', array() ), Lib\Utils\Tables::STAFF_MEMBERS );
         $order   = self::parameter( 'order', array() );
-        $filter  = self::parameter( 'filter' );
+        $filter  = self::parameter( 'filter', array() );
         $limits  = array(
             'length' => self::parameter( 'length' ),
             'start'  => self::parameter( 'start' ),
@@ -57,7 +60,7 @@ class Ajax extends Lib\Base\Ajax
             && count( $filter['visibility'] ) > 0
             && count( $filter['visibility'] ) < 2;
 
-        if ( $filter['archived'] ) {
+        if ( ! empty( $filter['archived'] ) ) {
             if ( $has_visibility_filter ) {
                 $vis = $filter['visibility'];
                 $placeholders = implode( ',', array_fill( 0, count( $vis ), '%s' ) );
@@ -116,7 +119,9 @@ class Ajax extends Lib\Base\Ajax
 
         unset( $filter['search'], $row );
 
-        Lib\Utils\Tables::updateSettings( Lib\Utils\Tables::STAFF_MEMBERS, $columns, $order, $filter );
+        if ( $from_table ) {
+            Lib\Utils\Tables::updateSettings( Lib\Utils\Tables::STAFF_MEMBERS, $columns, $order, $filter );
+        }
 
         wp_send_json( array(
             'draw'            => ( int ) self::parameter( 'draw' ),

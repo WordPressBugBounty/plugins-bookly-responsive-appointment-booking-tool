@@ -46,7 +46,6 @@ class Page extends Lib\Base\Component
                 ),
                 'intervals' => self::getIntervals( $limit['interval'] ),
                 'notifications' => array(
-                    'lowBalance' => (bool) get_option( 'bookly_cloud_notify_low_balance' ),
                     'weeklySummary' => (bool) $account->getNotifySummary(),
                     // The undelivered-SMS counter on the menu; its home is the SMS page once that is redone
                     'smsBadge' => (bool) get_option( 'bookly_cloud_badge_consider_sms' ),
@@ -133,7 +132,6 @@ class Page extends Lib\Base\Component
             'limit_interval' => __( 'Auto-Recharges per', 'bookly-responsive-appointment-booking-tool' ),
             'limit_max_count' => __( 'Perform no more than', 'bookly-responsive-appointment-booking-tool' ),
             'limit_switch' => __( 'Limit the number of Auto-Recharges', 'bookly-responsive-appointment-booking-tool' ),
-            'low_balance' => __( 'Send email notification to administrators at low balance', 'bookly-responsive-appointment-booking-tool' ),
             'new_password' => __( 'New password', 'bookly-responsive-appointment-booking-tool' ),
             'no_results' => __( 'No records.', 'bookly-responsive-appointment-booking-tool' ),
             'notifications' => __( 'Notifications', 'bookly-responsive-appointment-booking-tool' ),

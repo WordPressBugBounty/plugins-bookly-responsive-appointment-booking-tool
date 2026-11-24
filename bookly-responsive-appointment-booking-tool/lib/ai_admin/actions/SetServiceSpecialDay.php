@@ -172,7 +172,7 @@ class SetServiceSpecialDay extends ServiceAction implements ActionInterface
                 'after' => ServiceData::dayText( $new ),
             );
             if ( $new === 'off' && is_int( $id ) && $this->storedBreaks( $id, $date ) ) {
-                $warnings[] = sprintf( __( '%s: the breaks are kept and return if the date gets hours again.', 'bookly-responsive-appointment-booking-tool' ), $date );
+                $warnings[] = sprintf( '%s: the breaks are kept and return if the date gets hours again.', $date );
             }
             foreach ( $appointments as $appointment ) {
                 if ( substr( $appointment['start_date'], 0, 10 ) === $date
@@ -183,7 +183,7 @@ class SetServiceSpecialDay extends ServiceAction implements ActionInterface
         }
         if ( $conflicts ) {
             $warnings[] = sprintf(
-                __( '%d appointments on these dates fit the current hours but not the new ones: %s', 'bookly-responsive-appointment-booking-tool' ),
+                '%d appointments on these dates fit the current hours but not the new ones: %s',
                 count( $conflicts ),
                 self::appointmentsText( $conflicts )
             );

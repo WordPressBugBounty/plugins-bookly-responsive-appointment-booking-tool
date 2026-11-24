@@ -4,7 +4,6 @@ namespace Bookly\Backend\Components\Dialogs\Staff\Edit;
 use Bookly\Backend\Components\Schedule\BreakItem;
 use Bookly\Backend\Components\Schedule\Component as ScheduleComponent;
 use Bookly\Lib;
-use Bookly\Lib\Utils\Advertisement;
 
 class Ajax extends Lib\Base\Ajax
 {
@@ -27,53 +26,100 @@ class Ajax extends Lib\Base\Ajax
     }
 
     /**
-     * Get data for staff
+     * Staff model and reference data for the staff dialog.
      */
-    public static function getStaffData()
+    public static function getStaff()
     {
-        $data = Proxy\Shared::editStaffAdvanced(
-            array( 'alert' => array( 'error' => array() ), 'tpl' => array() ),
-            self::$staff
-        );
-
-        $users_for_staff = Lib\Utils\Common::isCurrentUserAdmin() ? self::_getUsersForStaff( self::$staff->getId() ) : array();
-
-        $staff_fields = self::$staff->getFields();
-        $src = false;
-        if ( $staff_fields['attachment_id'] ) {
-            $src = wp_get_attachment_image_src( $staff_fields['attachment_id'], 'thumbnail' );
-        }
-        $staff_fields['avatar'] = $src ? $src[0] : null;
-        if ( ! self::$staff->isLoaded() ) {
-            self::$staff->setColor( sprintf( '#%06X', mt_rand( 0, 0x64FFFF ) ) );
+        if ( ! self::$staff || ! self::$staff->isLoaded() ) {
+            wp_send_json_error();
         }
 
-        $response = array(
-            'html' => array(
-                'edit' => self::renderTemplate( 'dialog_body', array( 'staff' => self::$staff ), false ),
-                'details' => self::renderTemplate( 'details', array( 'staff' => self::$staff, 'users_for_staff' => $users_for_staff ), false ),
-            ),
-        );
-        if ( self::$staff->getId() ) {
-            $response['holidays'] = self::$staff->getHolidays();
-            $response['html']['advanced'] = Lib\Config::proActive() ? Proxy\Pro::getAdvancedHtml( self::$staff, $data['tpl'], true ) : Advertisement::render( 'staff-modal-advanced-tab', ! Lib\Config::proActive(), false );
-            $response['html']['services'] = self::_getStaffServices( self::$staff->getId(), null );
-            $response['html']['schedule'] = self::_getStaffSchedule( self::$staff->getId(), null );
-            $response['html']['special_days'] = Proxy\SpecialDays::getStaffSpecialDaysHtml( '', self::$staff->getId(), null );
-            $response['html']['holidays'] = self::renderTemplate( 'holidays', array( 'holidays' => $response['holidays'] ), false );
-            $response['staff'] = $staff_fields;
-            $response['alert'] = $data['alert'];
-        }
-
-        wp_send_json_success( $response );
+        wp_send_json_success( array(
+            'staff' => Model::load( self::$staff ),
+            'meta' => Model::meta( self::$staff ),
+        ) );
     }
 
     /**
-     * Get staff count.
+     * Glance at a staff member for the preview card.
      */
-    public static function getStaffCount()
+    public static function getStaffSummary()
     {
-        wp_send_json_success( array( 'count' => Lib\Entities\Staff::query()->count() ) );
+        if ( ! self::$staff || ! self::$staff->isLoaded() ) {
+            wp_send_json_error();
+        }
+
+        wp_send_json_success( Summary::get( self::$staff ) );
+    }
+
+    /**
+     * Model of a new staff member with default values.
+     */
+    public static function getStaffDraft()
+    {
+        wp_send_json_success( array(
+            'staff' => Model::draft(),
+            'meta' => Model::meta( new Lib\Entities\Staff() ),
+            'free_limit_reached' => Model::freeLimitReached(),
+        ) );
+    }
+
+    /**
+     * Remember whether the current user edits a staff member on one page or in all tabs.
+     */
+    public static function saveStaffFullForm()
+    {
+        update_user_meta( get_current_user_id(), 'bookly_staff_full_form', self::parameter( 'full' ) ? 1 : 0 );
+
+        wp_send_json_success();
+    }
+
+    /**
+     * Create or update staff member from model.
+     */
+    public static function saveStaff()
+    {
+        $model = self::parameter( 'staff' );
+        if ( ! is_array( $model ) ) {
+            wp_send_json_error();
+        }
+        $model = Model::restrict( $model, Lib\Utils\Common::isCurrentUserAdmin() ? null : self::$staff );
+        $errors = Model::validate( $model );
+        if ( $errors ) {
+            wp_send_json_error( compact( 'errors' ) );
+        }
+
+        try {
+            $staff = Model::save( $model );
+        } catch ( \Exception $e ) {
+            Lib\Utils\Log::error( $e->getMessage(), $e->getFile(), $e->getLine() );
+            wp_send_json_error();
+        }
+
+        wp_send_json_success( array(
+            'staff' => Model::load( $staff ),
+            'meta' => Model::meta( $staff ),
+        ) );
+    }
+
+    /**
+     * Immediate action of an integration: connecting and disconnecting a calendar or
+     * an account do not wait for Save.
+     */
+    public static function staffIntegration()
+    {
+        $data = self::parameter( 'data', array() );
+        $result = self::$staff && self::$staff->isLoaded()
+            ? Proxy\Shared::staffIntegrationAction( null, self::$staff, (string) self::parameter( 'integration' ), (string) self::parameter( 'do' ), is_array( $data ) ? $data : array() )
+            : null;
+        if ( $result === null ) {
+            wp_send_json_error();
+        }
+        if ( ! empty( $result['error'] ) ) {
+            wp_send_json_error( $result );
+        }
+
+        wp_send_json_success( $result );
     }
 
     /**
@@ -113,7 +159,10 @@ class Ajax extends Lib\Base\Ajax
         if ( ! isset( $parameters['category_id'] ) || ! $parameters['category_id'] ) {
             $parameters['category_id'] = null;
         }
-        self::$staff->setFields( $parameters );
+        // The form sends "default"/"custom" and a list, not the stored JSON: preUpdateStaffDetails() handles them.
+        $fields = $parameters;
+        unset( $fields['gateways'], $fields['gateways_list'] );
+        self::$staff->setFields( $fields );
         $data = array( 'alerts' => array( 'error' => array() ) );
         $data = Proxy\Shared::preUpdateStaffDetails( $data, self::$staff, $parameters );
         if ( empty( $data['alerts']['error'] ) ) {
@@ -267,52 +316,6 @@ class Ajax extends Lib\Base\Ajax
     }
 
     /**
-     * Get list of users available for particular staff.
-     *
-     * @param integer $staff_id If null then it means new staff
-     * @return array
-     */
-    private static function _getUsersForStaff( $staff_id = null )
-    {
-        /** @var \wpdb $wpdb */
-        global $wpdb;
-        if ( ! is_multisite() ) {
-            $query = sprintf(
-                'SELECT ID, user_email, display_name FROM ' . $wpdb->users . '
-               WHERE ID NOT IN(SELECT DISTINCT IFNULL( wp_user_id, 0 ) FROM ' . Lib\Entities\Staff::getTableName() . ' %s)
-               ORDER BY display_name',
-                $staff_id !== null
-                    ? 'WHERE ' . Lib\Entities\Staff::getTableName() . '.id <> ' . (int) $staff_id
-                    : ''
-            );
-            $users = $wpdb->get_results( $query );
-        } else {
-            // In Multisite show users only for current blog.
-            $query = Lib\Entities\Staff::query( 's' )->select( 'DISTINCT wp_user_id' )->whereNot( 'wp_user_id', null );
-            if ( $staff_id != null ) {
-                $query->whereNot( 'id', $staff_id );
-            }
-            $exclude_wp_users = array();
-            foreach ( $query->fetchArray() as $staff ) {
-                $exclude_wp_users[] = $staff['wp_user_id'];
-            }
-            $users = array_map(
-                function( \WP_User $wp_user ) {
-                    $obj = new \stdClass();
-                    $obj->ID = $wp_user->ID;
-                    $obj->user_email = $wp_user->data->user_email;
-                    $obj->display_name = $wp_user->data->display_name;
-
-                    return $obj;
-                },
-                get_users( array( 'blog_id' => get_current_blog_id(), 'orderby' => 'display_name', 'exclude' => $exclude_wp_users ) )
-            );
-        }
-
-        return $users;
-    }
-
-    /**
      * @param int $staff_id
      * @param int|null $location_id
      * @return string
@@ -373,8 +376,13 @@ class Ajax extends Lib\Base\Ajax
                 if ( ! self::$staff ) {
                     return false;
                 } else switch ( $action ) {
-                    case 'getStaffData':
-                    case 'getStaffCount':
+                    case 'getStaff':
+                    case 'saveStaff':
+                        // Own profile only: the model is pinned to it.
+                        return ! self::hasParameter( 'id' ) || self::$staff->getId() == self::parameter( 'id' );
+                    case 'staffIntegration':
+                    case 'getStaffSummary':
+                        return self::$staff->getId() == self::parameter( 'id' );
                     case 'updateStaff':
                         return true;
                     case 'getStaffSchedule':
@@ -395,7 +403,8 @@ class Ajax extends Lib\Base\Ajax
 
                         return self::$staff->getId() == $res_schedule->getStaffId();
                     case 'updateStaffSchedule':
-                        if ( self::hasParameter( 'staff_id' ) && self::$staff->getId() != self::parameter( 'staff_id' ) ) {
+                        // Staff Cabinet sends an empty staff_id: only the rows checked below are saved then.
+                        if ( self::parameter( 'staff_id' ) && self::$staff->getId() != self::parameter( 'staff_id' ) ) {
                             return false;
                         }
                         if ( self::hasParameter( 'ssi' ) ) {
@@ -414,7 +423,9 @@ class Ajax extends Lib\Base\Ajax
                     default:
                         return false;
                 }
-            } elseif ( in_array( $action, array( 'getStaffData', 'updateStaff' ) ) ) {
+            } elseif ( in_array( $action, array( 'getStaff', 'getStaffSummary', 'staffIntegration' ), true ) ) {
+                self::$staff = Lib\Entities\Staff::find( self::parameter( 'id' ) );
+            } elseif ( $action === 'updateStaff' ) {
                 self::$staff = new Lib\Entities\Staff();
                 self::$staff->load( self::parameter( 'id' ) );
             } elseif ( $action === 'updateStaffHolidays' ) {

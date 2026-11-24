@@ -15,8 +15,11 @@ class Page extends Lib\Base\Component
         ) );
 
         self::enqueueScripts( array(
-            'module' => array( 'js/staff-list.js' => array( 'bookly-backend-globals' ) ),
-            'backend' => array( 'js/nav-scrollable.js' => array( 'bookly-backend-globals' ) ),
+            'module' => array( 'js/staff-list.js' => array( 'bookly-range-tools.js' ) ),
+            'backend' => array(
+                'js/range-tools.js' => array( 'bookly-backend-globals' ),
+                'js/nav-scrollable.js' => array( 'bookly-backend-globals' ),
+            ),
             'frontend' => array( 'js/intlTelInput.min.js' => array( 'jquery' ) ),
         ) );
 

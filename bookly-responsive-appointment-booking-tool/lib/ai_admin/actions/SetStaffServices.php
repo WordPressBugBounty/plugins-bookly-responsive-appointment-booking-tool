@@ -1,12 +1,14 @@
 <?php
 namespace Bookly\Lib\AiAdmin\Actions;
 
+use Bookly\Backend\Components\Dialogs\Staff\Edit\Model as StaffModel;
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\Access;
 use Bookly\Lib\AiAdmin\AllowedValues;
 use Bookly\Lib\AiAdmin\Constraints;
 use Bookly\Lib\AiAdmin\Format;
 use Bookly\Lib\AiAdmin\Knowledge;
+use Bookly\Lib\AiAdmin\LocationData;
 use Bookly\Lib\AiAdmin\Rules;
 use Bookly\Lib\AiAdmin\StaffData;
 use Bookly\Lib\AiAdmin\State;
@@ -50,7 +52,7 @@ class SetStaffServices implements ActionInterface
         $allowed = AllowedValues::of( $entries['field:staff_service.service_id'] );
         $catalog = self::catalog();
         $group   = Lib\Config::groupBookingActive();
-        $own     = StaffData::ownLocations( $staff_id, 'services' );
+        $own     = array_map( 'strval', StaffData::ownLocations( $staff_id, 'services', $state ) );
         $seen    = array();
         $items   = array();
         foreach ( $add as $item ) {
@@ -77,8 +79,8 @@ class SetStaffServices implements ActionInterface
                 $errors[] = 'service_not_listed: ' . wp_json_encode( $service_id ) . ' — ids from get_staff.allowed.services';
                 continue;
             }
-            if ( $location_id !== null && ( ! is_numeric( $location_id ) || ! in_array( (int) $location_id, $own, true ) ) ) {
-                $errors[] = 'location_not_custom: ' . wp_json_encode( $location_id ) . ' — only a location with its own services (get_staff.location_services); omit location_id for the general settings';
+            if ( $location_id !== null && ( ! is_numeric( $location_id ) || ! in_array( (string) (int) $location_id, $own, true ) ) ) {
+                $errors[] = 'location_not_custom: ' . wp_json_encode( $location_id ) . ' — only a location with its own services (get_staff_locations: custom_services true, or set earlier in this proposal by set_staff_location_settings); omit location_id for the general settings';
                 continue;
             }
             $key = $service_id . '@' . ( $location_id ? (int) $location_id : '' );
@@ -195,8 +197,7 @@ class SetStaffServices implements ActionInterface
             $after  = self::byId( self::merge( array_values( $before ), $items, $location_id ? array() : $remove, $state ) );
             $label  = Knowledge::label( 'Services' );
             if ( $location_id ) {
-                $location = Lib\Proxy\Locations::findById( $location_id );
-                $label   .= ' (' . ( $location ? $location->getName() : '#' . $location_id ) . ')';
+                $label .= ' (' . LocationData::name( $location_id, $state ) . ')';
             }
             foreach ( $after as $id => $row ) {
                 $title  = self::title( $id, $catalog, $state );
@@ -220,7 +221,7 @@ class SetStaffServices implements ActionInterface
             $state->set( StaffData::servicesRef( $staff_id, $location_id ?: null ), array_values( $after ) );
         }
         if ( $remove ) {
-            $warnings[] = __( 'A service removed from the staff member loses their own price, capacity and deposit for it; adding it back starts from the service values, the deposit from 100%.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'A service removed from the staff member loses their own price, capacity and deposit for it; adding it back starts from the service values, the deposit from 100%.';
             if ( ! StaffData::isNew( $staff_id, $state ) ) {
                 $count = Lib\Entities\Appointment::query( 'a' )
                     ->where( 'a.staff_id', (int) $staff_id )
@@ -228,18 +229,18 @@ class SetStaffServices implements ActionInterface
                     ->whereGt( 'a.start_date', current_time( 'mysql' ) )
                     ->count();
                 if ( $count ) {
-                    $warnings[] = sprintf( _n( '%d upcoming appointment of a removed service stays in the calendar; new bookings of it with this staff member are no longer possible.', '%d upcoming appointments of removed services stay in the calendar; new bookings of them with this staff member are no longer possible.', $count, 'bookly-responsive-appointment-booking-tool' ), $count );
+                    $warnings[] = sprintf( ( 1 == $count ? '%d upcoming appointment of a removed service stays in the calendar; new bookings of it with this staff member are no longer possible.' : '%d upcoming appointments of removed services stay in the calendar; new bookings of them with this staff member are no longer possible.' ), $count );
                 }
             }
         }
         if ( $added ) {
-            $warnings[] = sprintf( __( '%1$s will now perform: %2$s — clients can book them with this staff member.', 'bookly-responsive-appointment-booking-tool' ), $name, implode( ', ', array_unique( $added ) ) );
+            $warnings[] = sprintf( '%1$s will now perform: %2$s — clients can book them with this staff member.', $name, implode( ', ', array_unique( $added ) ) );
         }
         if ( $differs ) {
-            $warnings[] = sprintf( __( 'Clients pay the staff member\'s own price, not the service price: %s.', 'bookly-responsive-appointment-booking-tool' ), implode( ', ', $differs ) );
+            $warnings[] = sprintf( 'Clients pay the staff member\'s own price, not the service price: %s.', implode( ', ', $differs ) );
         }
         if ( ! StaffData::isNew( $staff_id, $state ) ) {
-            $locations = array_diff( StaffData::ownLocations( (int) $staff_id, 'services' ), array_keys( self::groups( $set ) ) );
+            $locations = array_diff( StaffData::ownLocations( $staff_id, 'services', $state ), array_keys( self::groups( $set ) ) );
             $warnings  = array_merge( $warnings, StaffData::notAffected( $locations ) );
         }
 
@@ -251,54 +252,58 @@ class SetStaffServices implements ActionInterface
      */
     public function apply( array $args )
     {
-        $staff_id = (int) $args['staff_id'];
+        $staff = Lib\Entities\Staff::find( (int) $args['staff_id'], false );
+        if ( ! $staff ) {
+            return array();
+        }
+        $staff_id = (int) $staff->getId();
         $set      = self::items( $args );
         $remove   = isset( $args['remove'] ) ? array_map( 'intval', $args['remove'] ) : array();
-        $snapshot = array( 'staff_id' => $staff_id, 'deleted' => array(), 'changed' => array(), 'created' => array() );
+        // The services section of the dialog model is saved whole: a location key missing from it
+        // would turn off the own settings of that location.
+        $model    = StaffModel::load( $staff );
+        $services = $model['services'];
         if ( $remove ) {
-            $query = Lib\Entities\StaffService::query()->where( 'staff_id', $staff_id )->where( 'location_id', null )->whereIn( 'service_id', $remove );
-            $snapshot['deleted'] = $query->fetchArray();
-            Lib\Entities\StaffService::query()->delete()->where( 'staff_id', $staff_id )->where( 'location_id', null )->whereIn( 'service_id', $remove )->execute();
+            $rows = array();
+            foreach ( $services[ StaffModel::DEFAULT_LOCATION ] as $row ) {
+                if ( ! in_array( (int) $row['service_id'], $remove, true ) ) {
+                    $rows[] = $row;
+                }
+            }
+            $services[ StaffModel::DEFAULT_LOCATION ] = $rows;
         }
         foreach ( self::groups( $set ) as $location_id => $items ) {
-            $location_id = $location_id ? (int) $location_id : null;
-            $after       = self::byId( self::merge( StaffData::services( $staff_id, null, $location_id ), $items, array(), null ) );
+            $key = $location_id ? (string) (int) $location_id : StaffModel::DEFAULT_LOCATION;
+            if ( ! isset( $services[ $key ] ) ) {
+                return array( 'error' => 'location_settings_missing: location ' . $location_id . ' has no own services of this staff member' );
+            }
+            $after = self::byId( self::merge( StaffData::services( $staff_id, null, $location_id ? (int) $location_id : null ), $items, array(), null ) );
+            $index = array();
+            foreach ( $services[ $key ] as $i => $row ) {
+                $index[ (int) $row['service_id'] ] = $i;
+            }
             foreach ( $items as $item ) {
                 $service_id = (int) $item['service_id'];
-                $row        = $after[ $service_id ];
-                $existing   = Lib\Entities\StaffService::query()
-                    ->where( 'staff_id', $staff_id )
-                    ->where( 'service_id', $service_id )
-                    ->where( 'location_id', $location_id )
-                    ->find();
-                if ( ! $existing ) {
-                    $staff_service = new Lib\Entities\StaffService();
-                    $staff_service
-                        ->setStaffId( $staff_id )
-                        ->setServiceId( $service_id )
-                        ->setLocationId( $location_id )
-                        ->setPrice( $row['price'] )
-                        ->setCapacityMin( $row['capacity_min'] )
-                        ->setCapacityMax( $row['capacity_max'] )
-                        ->save();
-                    $snapshot['created'][] = (int) $staff_service->getId();
-                    continue;
-                }
-                // Duplicated rows of one service are changed alike; only the given fields.
-                foreach ( $existing as $staff_service ) {
-                    /** @var Lib\Entities\StaffService $staff_service */
-                    $old = $staff_service->getFields();
-                    $staff_service
-                        ->setPrice( $row['price'] )
-                        ->setCapacityMin( $row['capacity_min'] )
-                        ->setCapacityMax( $row['capacity_max'] );
-                    if ( (float) $old['price'] != (float) $row['price'] || (int) $old['capacity_min'] !== $row['capacity_min'] || (int) $old['capacity_max'] !== $row['capacity_max'] ) {
-                        $staff_service->save();
-                        $snapshot['changed'][] = $old;
-                    }
+                $values     = array(
+                    'price'        => $after[ $service_id ]['price'],
+                    'capacity_min' => $after[ $service_id ]['capacity_min'],
+                    'capacity_max' => $after[ $service_id ]['capacity_max'],
+                );
+                if ( isset( $index[ $service_id ] ) ) {
+                    $services[ $key ][ $index[ $service_id ] ] = array_merge( $services[ $key ][ $index[ $service_id ] ], $values );
+                } else {
+                    $services[ $key ][] = array_merge( array( 'service_id' => $service_id ), $values );
                 }
             }
         }
+        $partial = array( 'id' => $staff_id, 'services' => $services );
+        if ( $errors = StaffModel::validate( $partial ) ) {
+            return array( 'error' => 'staff_model: ' . implode( '; ', $errors ) );
+        }
+        $snapshot = array( 'staff_id' => $staff_id, 'before' => $model['services'] );
+        $staff    = StaffModel::save( $partial );
+        $saved    = StaffModel::load( $staff );
+        $snapshot['after'] = $saved['services'];
 
         return $snapshot;
     }
@@ -308,29 +313,19 @@ class SetStaffServices implements ActionInterface
      */
     public function undo( array $snapshot )
     {
-        if ( empty( $snapshot['staff_id'] ) ) {
+        if ( empty( $snapshot['staff_id'] ) || ! isset( $snapshot['before'] ) ) {
             return;
         }
-        if ( $snapshot['created'] ) {
-            Lib\Entities\StaffService::query()->delete()->whereIn( 'id', $snapshot['created'] )->execute();
+        $staff = Lib\Entities\Staff::find( $snapshot['staff_id'], false );
+        if ( ! $staff ) {
+            return;
         }
-        foreach ( $snapshot['changed'] as $old ) {
-            // The row may have been deleted and inserted again by a later undo: find it by its keys then.
-            $staff_service = Lib\Entities\StaffService::find( $old['id'], false );
-            if ( ! $staff_service ) {
-                $staff_service = new Lib\Entities\StaffService();
-                if ( ! $staff_service->loadBy( array( 'staff_id' => $old['staff_id'], 'service_id' => $old['service_id'], 'location_id' => $old['location_id'] ) ) ) {
-                    continue;
-                }
-                unset( $old['id'] );
-            }
-            $staff_service->setFields( $old )->save();
+        // Restore only when the services are still as the assistant saved them.
+        $current = StaffModel::load( $staff );
+        if ( $current['services'] != $snapshot['after'] ) {
+            return;
         }
-        foreach ( $snapshot['deleted'] as $old ) {
-            unset( $old['id'] );
-            $staff_service = new Lib\Entities\StaffService( $old );
-            $staff_service->save();
-        }
+        StaffModel::save( array( 'id' => (int) $staff->getId(), 'services' => $snapshot['before'] ) );
     }
 
     /**
@@ -383,7 +378,6 @@ class SetStaffServices implements ActionInterface
         foreach ( $remove as $id ) {
             unset( $after[ is_numeric( $id ) ? (int) $id : $id ] );
         }
-        $added = array();
         foreach ( $set as $item ) {
             $id  = $item['service_id'];
             $key = is_numeric( $id ) ? (int) $id : $id;
@@ -396,12 +390,10 @@ class SetStaffServices implements ActionInterface
                     'capacity_min' => (int) $catalog[ $key ]['capacity_min'],
                     'capacity_max' => (int) $catalog[ $key ]['capacity_max'],
                 );
-                $added[] = $key;
             } else {
                 // A service created earlier in the proposal.
-                $price   = $state ? $state->get( 'field:service.price#' . $key ) : null;
-                $row     = array( 'service_id' => $key, 'price' => (float) $price, 'capacity_min' => 1, 'capacity_max' => 1 );
-                $added[] = $key;
+                $price = $state ? $state->get( 'field:service.price#' . $key ) : null;
+                $row   = array( 'service_id' => $key, 'price' => (float) $price, 'capacity_min' => 1, 'capacity_max' => 1 );
             }
             foreach ( array( 'price', 'capacity_min', 'capacity_max' ) as $field ) {
                 if ( array_key_exists( $field, $item ) ) {
@@ -410,13 +402,21 @@ class SetStaffServices implements ActionInterface
             }
             $after[ $key ] = $row;
         }
-        // A package ticked in the tab copies the capacity of its simple service.
-        foreach ( $added as $key ) {
-            if ( isset( $catalog[ $key ] ) && $catalog[ $key ]['type'] === Lib\Entities\Service::TYPE_PACKAGE ) {
-                $simple = $catalog[ $key ]['package_of'];
-                if ( $simple && isset( $after[ $simple ] ) ) {
-                    $after[ $key ]['capacity_min'] = $after[ $simple ]['capacity_min'];
-                    $after[ $key ]['capacity_max'] = $after[ $simple ]['capacity_max'];
+        // On save a package takes the capacity of the row of its simple service, or of that
+        // service when the staff member has no row of it (dialog model, packageCapacity()).
+        if ( Lib\Config::packagesActive() ) {
+            foreach ( array_keys( $after ) as $key ) {
+                if ( isset( $catalog[ $key ] ) && $catalog[ $key ]['type'] === Lib\Entities\Service::TYPE_PACKAGE && $catalog[ $key ]['package_of'] ) {
+                    $simple = $catalog[ $key ]['package_of'];
+                    if ( isset( $after[ $simple ] ) ) {
+                        $source = $after[ $simple ];
+                    } elseif ( isset( $catalog[ $simple ]['capacity_min'] ) ) {
+                        $source = $catalog[ $simple ];
+                    } else {
+                        continue;
+                    }
+                    $after[ $key ]['capacity_min'] = (int) $source['capacity_min'];
+                    $after[ $key ]['capacity_max'] = (int) $source['capacity_max'];
                 }
             }
         }

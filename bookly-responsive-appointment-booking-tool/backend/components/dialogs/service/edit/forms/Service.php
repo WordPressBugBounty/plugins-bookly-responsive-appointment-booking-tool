@@ -2,7 +2,6 @@
 namespace Bookly\Backend\Components\Dialogs\Service\Edit\Forms;
 
 use Bookly\Lib;
-use Bookly\Backend\Components\Dialogs\Service\Edit\Proxy;
 
 /**
  * @method Lib\Entities\Service getObject
@@ -48,7 +47,6 @@ class Service extends Lib\Base\Form
             'visibility',
             'positions',
             'taxes',
-            'discounts',
             'same_staff_for_subservices',
             'unit_duration',
             'units_min',
@@ -115,8 +113,6 @@ class Service extends Lib\Base\Form
             if ( array_key_exists( 'deposit', $this->data ) && $this->data['deposit'] ) {
                 $this->data['deposit'] = preg_replace( '/[^0-9%.]/', '', str_replace( ',', '.', $this->data['deposit'] ) );
             }
-
-            $this->data = Proxy\Shared::prepareUpdateService( $this->data );
         }
 
         return parent::save();

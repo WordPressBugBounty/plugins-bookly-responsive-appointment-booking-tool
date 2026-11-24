@@ -12,12 +12,10 @@ class Page extends Lib\Base\Ajax
     {
         wp_enqueue_media();
         self::enqueueStyles( array(
-            'wp' => array( 'wp-color-picker' ),
             'alias' => array( 'bookly-backend-globals' ),
         ) );
 
         self::enqueueScripts( array(
-            'wp' => array( 'wp-color-picker' ),
             'backend' => array(
                 'js/range-tools.js' => array( 'bookly-backend-globals' ),
                 'js/sortable.min.js',

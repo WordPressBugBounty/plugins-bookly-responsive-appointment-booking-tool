@@ -71,7 +71,7 @@ abstract class StaffData
         }
 
         return $same
-            ? sprintf( __( 'A staff member with the same name already exists (%s).', 'bookly-responsive-appointment-booking-tool' ), implode( ', ', $same ) )
+            ? sprintf( 'A staff member with the same name already exists (%s).', implode( ', ', $same ) )
             : null;
     }
 
@@ -409,17 +409,19 @@ abstract class StaffData
     /* ------------------------------------------------------------------ schedule */
 
     /**
-     * Rows of the staff member's weekly schedule (location_id NULL) by day_index, as stored:
-     * array( 'id', 'start', 'end', 'breaks' => array( array( 'id', 'start', 'end' ) ) ). A missing
-     * row has id null and the company's hours, as Staff::getScheduleItems() would create it.
+     * Rows of the staff member's weekly schedule (general, or of a location with its own schedule)
+     * by day_index, as stored: array( 'id', 'start', 'end', 'breaks' => array( array( 'id',
+     * 'start', 'end' ) ) ). A missing row has id null and the company's hours, as
+     * Staff::getScheduleItems() would create it.
      *
-     * @param int $staff_id
+     * @param int      $staff_id
+     * @param int|null $location_id
      * @return array
      */
-    public static function scheduleRows( $staff_id )
+    public static function scheduleRows( $staff_id, $location_id = null )
     {
         $rows = array();
-        foreach ( Lib\Entities\StaffScheduleItem::query()->where( 'staff_id', $staff_id )->where( 'location_id', null )->fetchArray() as $item ) {
+        foreach ( Lib\Entities\StaffScheduleItem::query()->where( 'staff_id', $staff_id )->where( 'location_id', $location_id ? (int) $location_id : null )->fetchArray() as $item ) {
             if ( isset( $rows[ $item['day_index'] ] ) ) {
                 continue;
             }
@@ -452,16 +454,28 @@ abstract class StaffData
     }
 
     /**
-     * Weekly schedule in the shape of get_staff.schedule (keys sun…sat).
+     * Weekly schedule in the shape of get_staff.schedule (keys sun…sat): general, or of a location
+     * with its own schedule.
      *
      * @param mixed      $staff_id
      * @param State|null $state
+     * @param int|null   $location_id
      * @return array
      */
-    public static function schedule( $staff_id, $state = null )
+    public static function schedule( $staff_id, $state = null, $location_id = null )
     {
-        if ( $state && $state->has( 'staff:schedule#' . $staff_id ) ) {
-            return $state->get( 'staff:schedule#' . $staff_id );
+        $ref = self::scheduleRef( $staff_id, $location_id );
+        if ( $state && $state->has( $ref ) ) {
+            return $state->get( $ref );
+        }
+        if ( $location_id ) {
+            $schedule = array();
+            $days     = self::days();
+            foreach ( self::scheduleRows( (int) $staff_id, (int) $location_id ) as $day_index => $row ) {
+                $schedule[ $days[ $day_index ] ] = self::dayShape( $row['start'], $row['end'], $row['breaks'] );
+            }
+
+            return $schedule;
         }
         $schedule = array();
         if ( self::isNew( $staff_id, $state ) ) {
@@ -742,19 +756,22 @@ abstract class StaffData
     /* ------------------------------------------------------------------ special days */
 
     /**
-     * Special days (location_id NULL) from today on, keyed by date: array( 'date', 'start', 'end',
-     * 'breaks', 'duplicates'? ). Empty without the Special Days add-on.
+     * Special days (general, or of a location with its own special days) from today on, keyed by
+     * date: array( 'date', 'start', 'end', 'breaks', 'duplicates'? ). Empty without the Special
+     * Days add-on.
      *
      * @param mixed      $staff_id
      * @param State|null $state
+     * @param int|null   $location_id
      * @return array
      */
-    public static function specialDays( $staff_id, $state = null )
+    public static function specialDays( $staff_id, $state = null, $location_id = null )
     {
         $days = array();
+        $ref  = self::specialDaysRef( $staff_id, $location_id );
         if ( ! self::isNew( $staff_id, $state ) && Lib\Config::specialDaysActive() ) {
             $today = date_create( current_time( 'mysql' ) )->format( 'Y-m-d' );
-            $rows  = \Bookly\Backend\Components\Dialogs\Staff\Edit\Proxy\SpecialDays::getStaffSpecialDays( (int) $staff_id, null );
+            $rows  = \Bookly\Backend\Components\Dialogs\Staff\Edit\Proxy\SpecialDays::getStaffSpecialDays( (int) $staff_id, $location_id ? (int) $location_id : null );
             foreach ( is_array( $rows ) ? $rows : array() as $row ) {
                 $date = substr( $row['date'], 0, 10 );
                 if ( $date < $today ) {
@@ -771,8 +788,8 @@ abstract class StaffData
                 $days[ $date ]['id'] = (int) $row['id'];
             }
         }
-        if ( $state && $state->has( 'staff:special_days#' . $staff_id ) ) {
-            foreach ( $state->get( 'staff:special_days#' . $staff_id ) as $date => $day ) {
+        if ( $state && $state->has( $ref ) ) {
+            foreach ( $state->get( $ref ) as $date => $day ) {
                 $days[ $date ] = $day;
             }
         }
@@ -820,10 +837,11 @@ abstract class StaffData
      * statuses), as Archive… checks them: id, start, end (site time zone), service.
      *
      * @param int         $staff_id
-     * @param string|null $till Y-m-d, inclusive
+     * @param string|null $till        Y-m-d, inclusive
+     * @param int|null    $location_id only appointments at this location
      * @return array
      */
-    public static function futureAppointments( $staff_id, $till = null )
+    public static function futureAppointments( $staff_id, $till = null, $location_id = null )
     {
         $query = Lib\Entities\Appointment::query( 'a' )
             ->select( 'a.id, a.start_date, a.end_date, a.extras_duration, a.custom_service_name, s.title AS service' )
@@ -839,6 +857,9 @@ abstract class StaffData
             ->sortBy( 'a.start_date' );
         if ( $till !== null ) {
             $query->whereLte( 'a.start_date', $till . ' 23:59:59' );
+        }
+        if ( $location_id ) {
+            $query->where( 'a.location_id', (int) $location_id );
         }
         $list = array();
         foreach ( $query->fetchArray() as $row ) {
@@ -922,18 +943,21 @@ abstract class StaffData
      * special day or a day off (those dates do not follow the weekly hours).
      *
      * @param int   $staff_id
-     * @param array $before schedule keyed sun…sat
-     * @param array $after
+     * @param array    $before      schedule keyed sun…sat
+     * @param array    $after
+     * @param int|null $location_id the schedule is the own one of this location
      * @return array futureAppointments() items
      */
-    public static function weeklyConflicts( $staff_id, array $before, array $after )
+    public static function weeklyConflicts( $staff_id, array $before, array $after, $location_id = null )
     {
         $staff     = Lib\Entities\Staff::find( $staff_id, false );
         $time_zone = $staff ? $staff->getTimeZone( false ) : null;
-        $special   = self::specialDays( $staff_id );
+        // At a location: its appointments, and its own special days when it has them.
+        $own_days  = $location_id && in_array( (int) $location_id, self::ownLocations( $staff_id, 'special_days' ), true );
+        $special   = self::specialDays( $staff_id, null, $own_days ? $location_id : null );
         $days      = array_values( self::days() );
         $conflicts = array();
-        foreach ( self::futureAppointments( $staff_id ) as $appointment ) {
+        foreach ( self::futureAppointments( $staff_id, null, $location_id ) as $appointment ) {
             list( $date, $start, $end ) = self::localInterval( $appointment, $time_zone );
             if ( isset( $special[ $date ] ) || self::isDayOff( $staff_id, $date ) ) {
                 continue;
@@ -961,7 +985,7 @@ abstract class StaffData
         foreach ( array_slice( $conflicts, 0, 5 ) as $appointment ) {
             $items[] = Lib\Utils\DateTime::formatDateTime( $appointment['start'] ) . ' — ' . $appointment['service'];
         }
-        $text = sprintf( _n( '%d upcoming appointment no longer fits the hours and stays in the calendar: %s', '%d upcoming appointments no longer fit the hours and stay in the calendar: %s', count( $conflicts ), 'bookly-responsive-appointment-booking-tool' ), count( $conflicts ), implode( '; ', $items ) );
+        $text = sprintf( ( 1 == count( $conflicts ) ? '%d upcoming appointment no longer fits the hours and stays in the calendar: %s' : '%d upcoming appointments no longer fit the hours and stay in the calendar: %s' ), count( $conflicts ), implode( '; ', $items ) );
         if ( count( $conflicts ) > 5 ) {
             $text .= ' …';
         }
@@ -970,38 +994,92 @@ abstract class StaffData
     }
 
     /**
+     * State ref of the weekly schedule (general, or of a location).
+     *
+     * @param mixed    $staff_id
+     * @param int|null $location_id
+     * @return string
+     */
+    public static function scheduleRef( $staff_id, $location_id = null )
+    {
+        return 'staff:schedule#' . $staff_id . ( $location_id ? '@' . (int) $location_id : '' );
+    }
+
+    /**
+     * State ref of the special days (general, or of a location).
+     *
+     * @param mixed    $staff_id
+     * @param int|null $location_id
+     * @return string
+     */
+    public static function specialDaysRef( $staff_id, $location_id = null )
+    {
+        return 'staff:special_days#' . $staff_id . ( $location_id ? '@' . (int) $location_id : '' );
+    }
+
+    /**
+     * location_id of a staff action: null for the general settings, or an error "location_not_custom: …"
+     * when the location has no own settings of this kind for the staff member (now or set earlier
+     * in the proposal by set_staff_location_settings).
+     *
+     * @param array  $args
+     * @param mixed  $staff_id
+     * @param string $what  schedule | special_days
+     * @param State  $state
+     * @return array array( location_id|null, error|null )
+     */
+    public static function location( array $args, $staff_id, $what, State $state )
+    {
+        if ( ! isset( $args['location_id'] ) ) {
+            return array( null, null );
+        }
+        $location_id = $args['location_id'];
+        $own         = array_map( 'strval', self::ownLocations( $staff_id, $what, $state ) );
+        if ( ! is_numeric( $location_id ) || ! in_array( (string) (int) $location_id, $own, true ) ) {
+            return array( null, 'location_not_custom: ' . wp_json_encode( $location_id ) . ' — only a location where the staff member uses their own '
+                . str_replace( '_', ' ', $what ) . ' (get_staff_locations: custom_' . $what . ' true, or set earlier in this proposal by set_staff_location_settings); omit location_id for the general settings' );
+        }
+
+        return array( (int) $location_id, null );
+    }
+
+    /**
+     * Card note of an action on a location's own settings, or the "not affected" note of an action
+     * on the general ones.
+     *
+     * @param mixed    $staff_id
+     * @param int|null $location_id
+     * @param string   $what  schedule | special_days
+     * @param State    $state
+     * @return string[]
+     */
+    public static function locationNotes( $staff_id, $location_id, $what, State $state )
+    {
+        if ( $location_id ) {
+            return array( sprintf( 'Only %s changes: the general %s and other locations stay as they are.', LocationData::name( $location_id, $state ), str_replace( '_', ' ', $what ) ) );
+        }
+        if ( self::isNew( $staff_id, $state ) ) {
+            return array();
+        }
+
+        return self::notAffected( self::ownLocations( $staff_id, $what, $state ) );
+    }
+
+    /**
      * Locations of the staff member with their own settings (Locations add-on): ids of those with
      * a custom schedule / services / special days.
      *
-     * @param int    $staff_id
-     * @param string $what schedule | services | special_days
-     * @return int[]
+     * The switches are read from the links themselves, not through the cached
+     * Locations::prepareStaff*LocationId(): services and schedule share one cache key there.
+     *
+     * @param mixed      $staff_id
+     * @param string     $what  schedule | services | special_days
+     * @param State|null $state switches set by earlier items of the proposal
+     * @return array location ids ("$N" for a location created earlier in the proposal)
      */
-    public static function ownLocations( $staff_id, $what )
+    public static function ownLocations( $staff_id, $what, $state = null )
     {
-        $ids = array();
-        if ( ! Lib\Config::locationsActive() || ! is_numeric( $staff_id ) ) {
-            return $ids;
-        }
-        $locations = Lib\Proxy\Locations::findByStaffId( (int) $staff_id );
-        foreach ( is_array( $locations ) ? $locations : array() as $location ) {
-            $id = (int) $location->getId();
-            switch ( $what ) {
-                case 'schedule':
-                    $own = Lib\Proxy\Locations::prepareStaffScheduleLocationId( $id, (int) $staff_id );
-                    break;
-                case 'services':
-                    $own = Lib\Proxy\Locations::prepareStaffLocationId( $id, (int) $staff_id );
-                    break;
-                default:
-                    $own = Lib\Proxy\Locations::prepareStaffSpecialDaysLocationId( $id, (int) $staff_id );
-            }
-            if ( $own ) {
-                $ids[] = $id;
-            }
-        }
-
-        return $ids;
+        return LocationData::ownLocations( $staff_id, 'custom_' . $what, $state );
     }
 
     /**
@@ -1021,6 +1099,6 @@ abstract class StaffData
             $names[]  = $location ? $location->getName() : '#' . $id;
         }
 
-        return array( sprintf( __( 'Not affected — %s (own settings for the location).', 'bookly-responsive-appointment-booking-tool' ), implode( ', ', $names ) ) );
+        return array( sprintf( 'Not affected — %s (own settings for the location).', implode( ', ', $names ) ) );
     }
 }

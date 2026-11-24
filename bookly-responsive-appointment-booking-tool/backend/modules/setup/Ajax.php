@@ -207,7 +207,7 @@ class Ajax extends Lib\Base\Ajax
             update_option( 'bookly_co_name', $company );
         }
 
-        // Services. Free plan: max 5 in total — mirrors Services\Ajax::createService() gate.
+        // Services. Free plan: max 5 in total — mirrors the service dialog gate (Service\Edit\Model::freeLimitReached()).
         $services_left = $pro_active || get_option( 'bookly_updated_from_legacy_version' ) == 'lite'
             ? PHP_INT_MAX
             : max( 0, 5 - Lib\Entities\Service::query()->count() );

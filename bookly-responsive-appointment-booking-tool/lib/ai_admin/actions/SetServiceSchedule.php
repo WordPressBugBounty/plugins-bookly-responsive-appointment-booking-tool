@@ -160,7 +160,7 @@ class SetServiceSchedule extends ServiceAction implements ActionInterface
             $conflicts = $this->conflicts( $id, $current, $after );
             if ( $conflicts ) {
                 $warnings[] = sprintf(
-                    __( '%d future appointments fit the current service hours but not the new ones: %s', 'bookly-responsive-appointment-booking-tool' ),
+                    '%d future appointments fit the current service hours but not the new ones: %s',
                     count( $conflicts ),
                     self::appointmentsText( $conflicts )
                 );

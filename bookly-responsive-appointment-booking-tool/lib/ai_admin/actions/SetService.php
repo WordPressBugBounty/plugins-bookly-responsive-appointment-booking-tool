@@ -1,6 +1,7 @@
 <?php
 namespace Bookly\Lib\AiAdmin\Actions;
 
+use Bookly\Backend\Components\Dialogs\Service\Edit\Model as ServiceModel;
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\Access;
 use Bookly\Lib\AiAdmin\AllowedValues;
@@ -15,14 +16,11 @@ use Bookly\Lib\AiAdmin\State;
 
 /**
  * set_service — change the given fields of one service; fields not given stay
- * (assets/ai-setup/actions/set_service.yaml). Writes only the changed columns of the service with
- * the conversions of the edit dialog, so a partial request clears nothing else.
+ * (assets/ai-setup/actions/set_service.yaml). Saves through the model of the edit dialog: only the
+ * sections with a changed field are saved, each with the stored values of its other fields.
  */
 class SetService extends ServiceAction implements ActionInterface
 {
-    /** Fields a package copies from its simple service on Save. */
-    const PACKAGE_COPY = 'category_id,duration,capacity_min,capacity_max,padding_left,padding_right';
-
     protected function name()
     {
         return 'set_service';
@@ -397,8 +395,9 @@ class SetService extends ServiceAction implements ActionInterface
         }
         if ( $type === Lib\Entities\Service::TYPE_SIMPLE && is_int( $id ) ) {
             foreach ( self::packagesOf( $id ) as $package_id ) {
+                // Saving the service copies all these fields, not only the changed ones.
                 foreach ( explode( ',', self::PACKAGE_COPY ) as $field ) {
-                    if ( $after[ $field ] !== $before[ $field ] ) {
+                    if ( $after[ $field ] !== self::current( $state, $package_id, $field ) ) {
                         self::setCurrent( $state, $package_id, $field, $after[ $field ] );
                     }
                 }
@@ -455,7 +454,7 @@ class SetService extends ServiceAction implements ActionInterface
             if ( $type === Lib\Entities\Service::TYPE_SIMPLE ) {
                 foreach ( self::packagesOf( $id ) as $package_id ) {
                     foreach ( explode( ',', self::PACKAGE_COPY ) as $field ) {
-                        if ( $after[ $field ] !== $before[ $field ] ) {
+                        if ( $after[ $field ] !== self::current( $state, $package_id, $field ) ) {
                             $rule = Access::rule( 'field:service.' . $field );
                             $rows[] = array(
                                 'label' => self::rowLabel( $state, $package_id, Format::label( $rule, $field ) ),
@@ -492,12 +491,21 @@ class SetService extends ServiceAction implements ActionInterface
         $rows = array();
         $staff = ServiceData::staff();
         $kept = array();
+        $locations = array();
+        // The dialog model syncs only the changed values, and only to rows without a location.
+        $sync_price = (float) $after['price'] != (float) $before['price'];
+        $sync_capacity = $type === Lib\Entities\Service::TYPE_SIMPLE
+            && ( (int) $after['capacity_min'] !== (int) $before['capacity_min'] || (int) $after['capacity_max'] !== (int) $before['capacity_max'] );
         foreach ( Lib\Entities\StaffService::query()->where( 'service_id', $id )->fetchArray() as $row ) {
             $name = isset( $staff[ $row['staff_id'] ] ) ? $staff[ $row['staff_id'] ]['full_name'] : '#' . $row['staff_id'];
-            $new_price = $after['price'];
-            $new_capacity = $type === Lib\Entities\Service::TYPE_SIMPLE ? $after['capacity_min'] . '–' . $after['capacity_max'] : $row['capacity_min'] . '–' . $row['capacity_max'];
             $old_capacity = $row['capacity_min'] . '–' . $row['capacity_max'];
             if ( $args['staff_rows'] === 'update' ) {
+                if ( $row['location_id'] ) {
+                    $locations[] = $name;
+                    continue;
+                }
+                $new_price = $sync_price ? $after['price'] : $row['price'];
+                $new_capacity = $sync_capacity ? $after['capacity_min'] . '–' . $after['capacity_max'] : $old_capacity;
                 if ( (float) $row['price'] != (float) $new_price || $old_capacity !== $new_capacity ) {
                     $rows[] = array(
                         'label' => StaffData::rowLabel( (int) $row['staff_id'], $state, Knowledge::label( 'Services' ) . ( $row['location_id'] ? ' (' . __( 'Location', 'bookly-responsive-appointment-booking-tool' ) . ' #' . $row['location_id'] . ')' : '' ), array( 'item' => self::title( $state, $id ) ) ),
@@ -509,8 +517,27 @@ class SetService extends ServiceAction implements ActionInterface
                 $kept[] = $name . ' ' . Format::price( $row['price'] );
             }
         }
+        // Rows of packages built on the service follow its capacity.
+        if ( $args['staff_rows'] === 'update' && $sync_capacity ) {
+            $new_capacity = $after['capacity_min'] . '–' . $after['capacity_max'];
+            foreach ( self::packagesOf( $id ) as $package_id ) {
+                foreach ( Lib\Entities\StaffService::query()->where( 'service_id', $package_id )->where( 'location_id', null )->fetchArray() as $row ) {
+                    $old_capacity = $row['capacity_min'] . '–' . $row['capacity_max'];
+                    if ( $old_capacity !== $new_capacity ) {
+                        $rows[] = array(
+                            'label' => StaffData::rowLabel( (int) $row['staff_id'], $state, Knowledge::label( 'Services' ), array( 'item' => self::title( $state, $package_id ) ) ),
+                            'before' => Format::price( $row['price'] ) . ', ' . $old_capacity,
+                            'after' => Format::price( $row['price'] ) . ', ' . $new_capacity,
+                        );
+                    }
+                }
+            }
+        }
         if ( $kept ) {
-            $warnings[] = sprintf( __( 'These staff members keep their own price, bookings use it: %s', 'bookly-responsive-appointment-booking-tool' ), implode( ', ', array_unique( $kept ) ) );
+            $warnings[] = sprintf( 'These staff members keep their own price, bookings use it: %s', implode( ', ', array_unique( $kept ) ) );
+        }
+        if ( $locations ) {
+            $warnings[] = sprintf( 'Prices and capacity these staff members have for a location stay as they are: %s', implode( ', ', array_unique( $locations ) ) );
         }
 
         return $rows;
@@ -617,102 +644,119 @@ class SetService extends ServiceAction implements ActionInterface
     public function apply( array $args )
     {
         $service = Lib\Entities\Service::find( $args['service_id'], false );
-        $fields = $args['fields'];
+        $model = ServiceModel::load( $service );
+        $old = $model;
         $before = ServiceData::shape( $service->getFields() );
-        $after = $this->after( $before, $fields );
-        $type = $service->getType();
-        $snapshot = array( 'service_id' => (int) $service->getId(), 'service' => array(), 'after' => array(), 'packages' => array(), 'staff_services' => array(), 'taxes' => null );
+        $after = $this->after( $before, $args['fields'] );
+        $sync = isset( $args['staff_rows'] ) && $args['staff_rows'] === 'update';
 
-        $columns = $this->columns( $before, $after );
-        unset( $columns['taxes'] );
-        $snapshot['service'] = array_intersect_key( $service->getFields(), $columns );
-        $service->setFields( $columns )->save();
-        $snapshot['after'] = array_intersect_key( $service->getFields(), $columns );
-
-        if ( array_key_exists( 'taxes', $fields ) && Lib\Config::taxesActive() ) {
-            $snapshot['taxes'] = $before['taxes'];
-            Lib\Proxy\Taxes::setServiceTaxIds( $service->getId(), $after['taxes'] );
+        // Changed fields go into their sections of the dialog model; a section is saved whole.
+        $sections = array();
+        foreach ( $after as $field => $value ) {
+            if ( $value === $before[ $field ] && ! array_key_exists( $field, $args['fields'] ) ) {
+                continue;
+            }
+            $section = self::toModel( $model, $field, $value );
+            if ( $section === null ) {
+                return array( 'error' => 'model_field_missing: the service dialog has no ' . $field );
+            }
+            $sections[ $section ] = true;
+        }
+        if ( $sync && isset( $model['staff'] ) ) {
+            // Staff rows follow the changed price and capacity only when the staff section is saved.
+            $sections['staff'] = true;
         }
 
-        // Packages built on a simple service follow its category, duration, capacity and padding.
-        if ( $type === Lib\Entities\Service::TYPE_SIMPLE ) {
-            $copy = array();
-            foreach ( explode( ',', self::PACKAGE_COPY ) as $field ) {
-                if ( $after[ $field ] !== $before[ $field ] ) {
-                    $copy[ $field ] = $after[ $field ];
-                }
-            }
-            if ( $copy ) {
-                foreach ( self::packagesOf( $service->getId() ) as $package_id ) {
-                    $package = Lib\Entities\Service::find( $package_id, false );
-                    $snapshot['packages'][ $package_id ] = array_intersect_key( $package->getFields(), $copy );
-                    $package->setFields( $copy )->save();
-                }
-            }
-        }
-
-        if ( isset( $args['staff_rows'] ) && $args['staff_rows'] === 'update' ) {
-            $rows = Lib\Entities\StaffService::query()->where( 'service_id', $service->getId() )->fetchArray();
-            $packages = $type === Lib\Entities\Service::TYPE_SIMPLE ? self::packagesOf( $service->getId() ) : array();
-            $package_rows = $packages ? Lib\Entities\StaffService::query()->whereIn( 'service_id', $packages )->fetchArray() : array();
-            foreach ( $rows as $row ) {
-                $snapshot['staff_services'][] = $row;
-                $staff_service = new Lib\Entities\StaffService( $row );
-                $staff_service->setPrice( $after['price'] );
-                if ( $type === Lib\Entities\Service::TYPE_SIMPLE ) {
-                    $staff_service->setCapacityMin( $after['capacity_min'] )->setCapacityMax( $after['capacity_max'] );
-                }
-                $staff_service->save();
-            }
-            foreach ( $package_rows as $row ) {
-                $snapshot['staff_services'][] = $row;
-                $staff_service = new Lib\Entities\StaffService( $row );
-                $staff_service->setCapacityMin( $after['capacity_min'] )->setCapacityMax( $after['capacity_max'] )->save();
-            }
-        }
-
-        return $snapshot;
+        return self::saveModel( $service, $model, $old, array_keys( $sections ), $sync );
     }
 
     /**
-     * Database columns of the changed fields, converted as the edit dialog saves them.
+     * Put the value of an assistant field into the dialog model.
      *
-     * @param array $before
-     * @param array $after
-     * @return array
+     * @param array  $model
+     * @param string $field
+     * @param mixed  $value
+     * @return string|null section of the model the field is in, null when the model has no such place
      */
-    protected function columns( array $before, array $after )
+    protected static function toModel( array &$model, $field, $value )
     {
-        $columns = array();
-        foreach ( $after as $field => $value ) {
-            if ( $value === $before[ $field ] ) {
-                continue;
-            }
+        $paths = array(
+            'title' => 'general.title',
+            'category_id' => 'general.category_id',
+            'color' => 'general.color',
+            'visibility' => 'general.visibility',
+            'info' => 'general.info',
+            'price' => 'general.price',
+            'gateways' => 'general.gateways',
+            'duration' => 'time.duration',
+            'slot_length' => 'time.slot_length',
+            'start_time_info' => 'time.start_time_info',
+            'end_time_info' => 'time.end_time_info',
+            'time_requirements' => 'time.time_requirements',
+            'units_min' => 'time.units.min',
+            'units_max' => 'time.units.max',
+            'padding_left' => 'time.padding.left',
+            'padding_right' => 'time.padding.right',
+            'capacity_min' => 'advanced.capacity.min',
+            'capacity_max' => 'advanced.capacity.max',
+            'one_booking_per_slot' => 'advanced.one_booking_per_slot',
+            'online_meetings' => 'advanced.online_meetings',
+            'final_step_url' => 'advanced.final_step_url',
+            'taxes' => 'advanced.taxes',
+            'limit_period' => 'advanced.limit.period',
+            'appointments_limit' => 'advanced.limit.count',
+            'min_time_prior_booking' => 'advanced.min_time_prior.booking',
+            'min_time_prior_cancel' => 'advanced.min_time_prior.cancel',
+            'staff_preference' => 'staff.preference',
+            'package_size' => 'package.size',
+            'package_unassigned' => 'package.unassigned',
+            'package_life_time' => 'package.life_time',
+            'package_life_time_type' => 'package.life_time_type',
+            'same_staff_for_subservices' => 'same_staff_for_subservices',
+            'collaborative_equal_duration' => 'collaborative_equal_duration',
+        );
+        if ( $field === 'staff_preference_settings' ) {
+            $values = array(
+                'staff.period.before' => max( 0, (int) $value['period_before'] ),
+                'staff.period.after' => max( 0, (int) $value['period_after'] ),
+                'staff.random' => (bool) $value['random'],
+            );
+        } elseif ( isset( $paths[ $field ] ) ) {
             switch ( $field ) {
                 case 'gateways':
-                    $columns['gateways'] = $value === 'default' ? null : json_encode( array_values( $value ) );
-                    break;
-                case 'staff_preference_settings':
-                    $columns['staff_preference_settings'] = json_encode( array(
-                        'period' => array( 'before' => max( 0, (int) $value['period_before'] ), 'after' => max( 0, (int) $value['period_after'] ) ),
-                        'random' => (bool) $value['random'],
-                    ) );
-                    break;
-                case 'one_booking_per_slot':
-                case 'package_unassigned':
-                case 'same_staff_for_subservices':
-                case 'collaborative_equal_duration':
-                    $columns[ $field ] = $value ? 1 : 0;
+                    $value = $value === 'default' ? null : array_values( $value );
                     break;
                 case 'slot_length':
-                    $columns[ $field ] = (string) $value;
+                    $value = (string) $value;
                     break;
-                default:
-                    $columns[ $field ] = $value;
+                case 'taxes':
+                    $value = array_map( 'intval', (array) $value );
+                    break;
             }
+            $values = array( $paths[ $field ] => $value );
+        } else {
+            return null;
+        }
+        reset( $values );
+        $section = strtok( key( $values ), '.' );
+        foreach ( $values as $path => $item ) {
+            $keys = explode( '.', $path );
+            $last = array_pop( $keys );
+            $node = &$model;
+            foreach ( $keys as $key ) {
+                if ( ! isset( $node[ $key ] ) || ! is_array( $node[ $key ] ) ) {
+                    return null;
+                }
+                $node = &$node[ $key ];
+            }
+            if ( ! array_key_exists( $last, $node ) ) {
+                return null;
+            }
+            $node[ $last ] = $item;
+            unset( $node );
         }
 
-        return $columns;
+        return $section;
     }
 
     /**
@@ -720,45 +764,6 @@ class SetService extends ServiceAction implements ActionInterface
      */
     public function undo( array $snapshot )
     {
-        $service = Lib\Entities\Service::find( $snapshot['service_id'], false );
-        if ( ! $service ) {
-            return;
-        }
-        // Restore only when the service still has the values the assistant wrote.
-        if ( array_intersect_key( $service->getFields(), $snapshot['after'] ) != $snapshot['after'] ) {
-            return;
-        }
-        $service->setFields( $snapshot['service'] )->save();
-        if ( $snapshot['taxes'] !== null ) {
-            Lib\Proxy\Taxes::setServiceTaxIds( $service->getId(), $snapshot['taxes'] );
-        }
-        foreach ( $snapshot['packages'] as $package_id => $fields ) {
-            $package = Lib\Entities\Service::find( $package_id, false );
-            if ( $package ) {
-                $package->setFields( $fields )->save();
-            }
-        }
-        foreach ( $snapshot['staff_services'] as $row ) {
-            $staff_service = new Lib\Entities\StaffService();
-            if ( $staff_service->load( $row['id'] ) ) {
-                $staff_service->setFields( $row )->save();
-            }
-        }
-    }
-
-    /**
-     * Packages whose service is the given simple service.
-     *
-     * @param int $service_id
-     * @return int[]
-     */
-    protected static function packagesOf( $service_id )
-    {
-        return array_map( 'intval', Lib\Entities\Service::query( 's' )
-            ->select( 's.id' )
-            ->innerJoin( 'SubService', 'ss', 'ss.service_id = s.id' )
-            ->where( 's.type', Lib\Entities\Service::TYPE_PACKAGE )
-            ->where( 'ss.sub_service_id', $service_id )
-            ->fetchCol( 's.id' ) );
+        self::undoModel( $snapshot );
     }
 }

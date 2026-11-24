@@ -5,7 +5,7 @@ use Bookly\Lib;
 use Bookly\Lib\Entities\Service;
 use Bookly\Frontend\Modules\MobileStaffCabinet\Api\Exceptions;
 
-class Handler1_1  extends Handler
+class Handler1_1 extends Handler
 {
     public static function getVersion()
     {

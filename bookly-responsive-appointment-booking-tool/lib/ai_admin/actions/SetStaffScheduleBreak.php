@@ -25,6 +25,10 @@ class SetStaffScheduleBreak implements ActionInterface
         if ( ! StaffData::exists( $staff_id, $state ) ) {
             return array( 'staff_not_found: ' . wp_json_encode( $staff_id ) );
         }
+        list ( $location_id, $error ) = StaffData::location( $args, $staff_id, 'schedule', $state );
+        if ( $error ) {
+            return array( $error );
+        }
         $days = isset( $args['days'] ) && is_array( $args['days'] ) ? array_values( $args['days'] ) : array();
         if ( ! $days || count( array_unique( $days ) ) !== count( $days ) ) {
             return array( 'days: a non-empty list of different weekdays (mon…sun)' );
@@ -38,7 +42,7 @@ class SetStaffScheduleBreak implements ActionInterface
             return array( 'replaces: {start, end} of the existing break' );
         }
         $errors   = array();
-        $schedule = StaffData::schedule( $staff_id, $state );
+        $schedule = StaffData::schedule( $staff_id, $state, $location_id );
         $after    = self::merge( $schedule, $args, $errors );
         if ( $errors ) {
             return $errors;
@@ -55,7 +59,7 @@ class SetStaffScheduleBreak implements ActionInterface
                 $errors[] = isset( $map[ $id ] ) ? $map[ $id ] . substr( $error, strlen( $id ) ) : $error;
             }
         }
-        $state->set( 'staff:schedule#' . $staff_id, $after );
+        $state->set( StaffData::scheduleRef( $staff_id, $location_id ), $after );
 
         return $errors;
     }
@@ -66,7 +70,8 @@ class SetStaffScheduleBreak implements ActionInterface
     public function preview( array $args, State $state )
     {
         $staff_id = $args['staff_id'];
-        $before   = StaffData::schedule( $staff_id, $state );
+        list ( $location_id ) = StaffData::location( $args, $staff_id, 'schedule', $state );
+        $before   = StaffData::schedule( $staff_id, $state, $location_id );
         $errors   = array();
         $after    = self::merge( $before, $args, $errors );
         $rows     = array();
@@ -76,15 +81,15 @@ class SetStaffScheduleBreak implements ActionInterface
             }
             $rows[] = array(
                 // The whole day, as set_staff_schedule shows it: one Schedule row per day on the card.
-                'label'  => StaffData::rowLabel( $staff_id, $state, Format::label( Access::rule( 'field:staff_schedule_item.start_time' ), 'Schedule' ), array( 'day' => $key ) ),
+                'label'  => StaffData::rowLabel( $staff_id, $state, SetStaffSchedule::label( Format::label( Access::rule( 'field:staff_schedule_item.start_time' ), 'Schedule' ), $location_id, $state ), array( 'day' => $key ) ),
                 'before' => StaffData::dayText( $before[ $key ] ),
                 'after'  => StaffData::dayText( $after[ $key ] ),
                 'link'   => Format::link( Access::rule( 'field:staff_schedule_item.start_time' ) ),
             );
         }
-        $warnings = SetStaffSchedule::notes( $staff_id, $state, $before, $after, array(), 'schedule' );
+        $warnings = SetStaffSchedule::notes( $staff_id, $state, $before, $after, array(), 'schedule', $location_id );
         $warnings = array_merge( $warnings, StaffData::actionWarnings( 'set_staff_schedule_break', $state ) );
-        $state->set( 'staff:schedule#' . $staff_id, $after );
+        $state->set( StaffData::scheduleRef( $staff_id, $location_id ), $after );
 
         return array( 'rows' => $rows, 'warnings' => array_values( array_unique( $warnings ) ) );
     }
@@ -94,15 +99,16 @@ class SetStaffScheduleBreak implements ActionInterface
      */
     public function apply( array $args )
     {
-        $staff_id = (int) $args['staff_id'];
-        $errors   = array();
-        $after    = self::merge( StaffData::schedule( $staff_id ), $args, $errors );
-        $days     = array();
+        $staff_id    = (int) $args['staff_id'];
+        $location_id = isset( $args['location_id'] ) ? (int) $args['location_id'] : null;
+        $errors      = array();
+        $after       = self::merge( StaffData::schedule( $staff_id, null, $location_id ), $args, $errors );
+        $days        = array();
         foreach ( $args['days'] as $key ) {
             $days[ $key ] = $after[ $key ];
         }
 
-        return SetStaffSchedule::write( $staff_id, $days );
+        return SetStaffSchedule::write( $staff_id, $days, $location_id );
     }
 
     /**

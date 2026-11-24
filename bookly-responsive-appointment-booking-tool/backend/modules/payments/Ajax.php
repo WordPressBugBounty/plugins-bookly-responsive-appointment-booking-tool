@@ -46,7 +46,7 @@ class Ajax extends Lib\Base\Ajax
         $data = array();
         $total = 0;
         foreach ( $payments as $payment ) {
-            $details = json_decode( $payment['details'], true );
+            $details = json_decode( $payment['details'] ?: '[]', true ) ?: array();
 
             $paid_title = Lib\Utils\Price::format( $payment['paid'] + $payment['child_paid'] );
             if ( $payment['paid'] + $payment['child_paid'] != $payment['total'] ) {
@@ -59,7 +59,7 @@ class Ajax extends Lib\Base\Ajax
                 'created_format' => Lib\Utils\DateTime::formatDateTime( $payment['created_at'] ),
                 'type' => Lib\Entities\Payment::typeToString( $payment['type'] ),
                 'multiple' => isset( $details['items'] ) && is_array( $details['items'] ) && count( $details['items'] ) > 1,
-                'customer' => $payment['customer'] ?: $details['customer'],
+                'customer' => $payment['customer'] ?: ( isset( $details['customer'] ) ? $details['customer'] : '' ),
                 'provider' => $payment['provider'] ?: ( isset( $details['items'][0]['staff_name'] ) ? $details['items'][0]['staff_name'] : __( 'N/A', 'bookly-responsive-appointment-booking-tool' ) ),
                 'service' => $payment['service'] ?: ( isset( $details['items'][0]['service_name'] ) ? $details['items'][0]['service_name'] : __( 'N/A', 'bookly-responsive-appointment-booking-tool' ) ),
                 'start_date' => $payment['start_date'] ?: ( isset( $details['items'][0]['appointment_date'] ) && $details['items'][0]['appointment_date'] ? $details['items'][0]['appointment_date'] : __( 'N/A', 'bookly-responsive-appointment-booking-tool' ) ),
@@ -69,7 +69,7 @@ class Ajax extends Lib\Base\Ajax
                 'paid' => $paid_title,
                 'status' => Lib\Entities\Payment::statusToString( $payment['status'] ),
                 'status_code' => $payment['status'],
-                'subtotal' => Lib\Utils\Price::format( $details['subtotal']['price'] ),
+                'subtotal' => isset( $details['subtotal']['price'] ) ? Lib\Utils\Price::format( $details['subtotal']['price'] ) : __( 'N/A', 'bookly-responsive-appointment-booking-tool' ),
             );
 
             $total += $payment['paid'] + $payment['child_paid'];

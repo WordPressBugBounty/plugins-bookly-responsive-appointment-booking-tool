@@ -2,110 +2,98 @@
 namespace Bookly\Backend\Components\Dialogs\Service\Edit;
 
 use Bookly\Lib;
-use Bookly\Backend\Modules\Services\Proxy as ServicesProxy;
-use Bookly\Backend\Modules\Services\Page as ServicesPage;
-use Bookly\Lib\Utils\Advertisement;
 
 class Ajax extends Lib\Base\Ajax
 {
     /**
-     * Edit Service
+     * Service model and reference data for the service dialog.
      */
-    public static function getServiceData()
+    public static function getService()
     {
-        $service_id = self::parameter( 'id' );
-        $required_sub_services = max( Lib\Config::compoundServicesActive(), Lib\Config::collaborativeServicesActive(), Lib\Config::packagesActive() );
-        $service = Lib\Entities\Service::query()->where( 'id', $service_id )->fetchRow();
-        $staff_ids = Lib\Entities\StaffService::query()->where( 'service_id', $service_id )->fetchCol( 'staff_id' );
-        if ( $required_sub_services ) {
-            $simple_services = Lib\Entities\Service::query()
-                ->select( 'id, title, duration, color, type' )
-                ->where( 'type', Lib\Entities\Service::TYPE_SIMPLE )
-                ->indexBy( 'id' )
-                ->sortBy( 'position' )
-                ->fetchArray();
-            $service['sub_services'] = Lib\Entities\SubService::query()
-                ->select( 'type, sub_service_id, duration' )
-                ->where( 'service_id', $service['id'] )
-                ->sortBy( 'position' )
-                ->fetchArray();
-            $sub_services_count = array_sum( array_map( function( $sub_service ) {
-                return (int) ( $sub_service['type'] == Lib\Entities\SubService::TYPE_SERVICE );
-            }, $service['sub_services'] ) );
-        } else {
-            $simple_services = array();
+        $service = Lib\Entities\Service::find( self::parameter( 'id' ) );
+        if ( ! $service ) {
+            wp_send_json_error();
         }
 
-        $staff_dropdown_data = ServicesPage::getStaffDropDownData();
-
-        $categories_collection = Lib\Entities\Category::query()->sortBy( 'position' )->fetchArray();
-        $service_types = ServicesProxy\Shared::prepareServiceTypes( array( Lib\Entities\Service::TYPE_SIMPLE => __( 'Simple', 'bookly-responsive-appointment-booking-tool' ) ) );
-        $result = array(
-            'html' => array(
-                'general' => self::renderTemplate( 'general', compact( 'service', 'service_types', 'simple_services', 'staff_dropdown_data', 'categories_collection', 'staff_ids' ), false ),
-                'advanced' => Lib\Config::proActive() || Lib\Config::packagesActive() ? Proxy\Pro::getAdvancedHtml( $service ) : Advertisement::render( 'services-modal-advanced-tab', ! Lib\Config::proActive(), false ),
-                'time' => self::renderTemplate( 'time', compact( 'service' ), false ),
-                'extras' => Proxy\ServiceExtras::getTabHtml( $service_id ),
-                'schedule' => Proxy\ServiceSchedule::getTabHtml( $service_id ),
-                'special_days' => Proxy\ServiceSpecialDays::getTabHtml( $service_id ),
-                'additional' => Proxy\Shared::prepareAfterServiceList( '', $simple_services ),
-                'wc' => ( get_option( 'bookly_wc_enabled' ) && get_option( 'bookly_wc_product' ) ) ? Proxy\Pro::getWCHtml( $service ) : '',
-            ),
-            'title' => $service['title'],
-            'type' => $service['type'],
-            'price' => Lib\Utils\Price::format( $service['price'] ),
-            'duration' => $required_sub_services && in_array( $service['type'], array( Lib\Entities\Service::TYPE_COLLABORATIVE, Lib\Entities\Service::TYPE_COMPOUND, ) )
-                ? sprintf( _n( '%d service', '%d services', $sub_services_count, 'bookly-responsive-appointment-booking-tool' ), $sub_services_count )
-                : Lib\Utils\DateTime::secondsToInterval( $service['duration'] ),
-            'staff' => $staff_dropdown_data,
-        );
-
-        wp_send_json_success( $result );
+        $model = Model::load( $service );
+        wp_send_json_success( array(
+            'service' => $model,
+            'meta' => Model::keepStoredDurations( Model::meta( $service->getType(), $service->getDuration() ), $model ),
+        ) );
     }
 
     /**
-     * Update service parameters and assign staff
+     * Glance at a service for the preview card.
      */
-    public static function updateService()
+    public static function getServiceSummary()
     {
-        $form = new Forms\Service();
-        $form->bind( self::parameters() );
-        $service = $form->save();
-
-        $staff_ids = self::parameter( 'staff_ids', array() );
-        if ( empty ( $staff_ids ) ) {
-            Lib\Entities\StaffService::query()->delete()->where( 'service_id', $service->getId() )->execute();
-        } else {
-            Lib\Entities\StaffService::query()->delete()->where( 'service_id', $service->getId() )->whereNotIn( 'staff_id', $staff_ids )->execute();
-            if ( $service->getType() == Lib\Entities\Service::TYPE_SIMPLE ) {
-                if ( self::parameter( 'update_staff', false ) ) {
-                    Lib\Entities\StaffService::query()
-                        ->update()
-                        ->set( 'price', self::parameter( 'price' ) )
-                        ->set( 'capacity_min', $service->getCapacityMin() )
-                        ->set( 'capacity_max', $service->getCapacityMax() )
-                        ->where( 'service_id', self::parameter( 'id' ) )
-                        ->execute();
-                }
-                // Create records for newly linked staff.
-                $new_staff_ids = Lib\Entities\StaffService::query()
-                    ->where( 'service_id', $service->getId() )
-                    ->fetchColDiff( 'staff_id', $staff_ids );
-                foreach ( $new_staff_ids as $staff_id ) {
-                    $staff_service = new Lib\Entities\StaffService();
-                    $staff_service->setStaffId( $staff_id )
-                        ->setServiceId( $service->getId() )
-                        ->setPrice( $service->getPrice() )
-                        ->setCapacityMin( $service->getCapacityMin() )
-                        ->setCapacityMax( $service->getCapacityMax() )
-                        ->save();
-                }
-            }
+        $service = Lib\Entities\Service::find( self::parameter( 'id' ) );
+        if ( ! $service ) {
+            wp_send_json_error();
         }
 
-        // Update services in addons.
-        $alert = Proxy\Shared::updateService( array( 'success' => array( __( 'Settings saved.', 'bookly-responsive-appointment-booking-tool' ) ) ), $service, self::parameters() );
+        wp_send_json_success( Summary::get( $service ) );
+    }
 
-        wp_send_json_success( Proxy\Shared::prepareUpdateServiceResponse( compact( 'alert' ), $service ) );
+    /**
+     * Model of a new service with default values.
+     */
+    public static function getServiceDraft()
+    {
+        $type = self::parameter( 'type' );
+        $available = false;
+        foreach ( Model::types() as $item ) {
+            if ( $item['type'] === $type && $item['available'] ) {
+                $available = true;
+            }
+        }
+        if ( ! $available ) {
+            wp_send_json_error();
+        }
+
+        $service = Model::draft( $type );
+
+        wp_send_json_success( array(
+            'service' => $service,
+            'meta' => Model::meta( $type, isset( $service['time']['duration'] ) ? $service['time']['duration'] : 0 ),
+        ) );
+    }
+
+    /**
+     * Remember whether the current user edits a simple service on one page or in all tabs.
+     */
+    public static function saveServiceFullForm()
+    {
+        update_user_meta( get_current_user_id(), 'bookly_service_full_form', self::parameter( 'full' ) ? 1 : 0 );
+
+        wp_send_json_success();
+    }
+
+    /**
+     * Create or update service from model.
+     */
+    public static function saveService()
+    {
+        $model = self::parameter( 'service' );
+        if ( ! is_array( $model ) ) {
+            wp_send_json_error();
+        }
+        $errors = Model::validate( $model );
+        if ( $errors ) {
+            wp_send_json_error( compact( 'errors' ) );
+        }
+
+        try {
+            $service = Model::save( $model, (bool) self::parameter( 'sync_to_staff', false ) );
+        } catch ( \Exception $e ) {
+            Lib\Utils\Log::error( $e->getMessage(), $e->getFile(), $e->getLine() );
+            wp_send_json_error();
+        }
+
+        $model = Model::load( $service );
+        wp_send_json_success( array(
+            'service' => $model,
+            'meta' => Model::keepStoredDurations( Model::meta( $service->getType(), $service->getDuration() ), $model ),
+        ) );
     }
 }

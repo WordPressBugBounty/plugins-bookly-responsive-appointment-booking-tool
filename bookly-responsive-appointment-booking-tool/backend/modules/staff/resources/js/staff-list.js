@@ -120,25 +120,33 @@ jQuery(function ($) {
             return row.visibility === 'archive' ? 'bookly:text-gray-400' : '';
         },
         edit: function (row) {
-            const event = new CustomEvent('bookly:edit-staff', { detail: { id: row.id } });
-            window.dispatchEvent(event);
+            openStaffPreview(row.id);
         },
         rowActions: function (row) {
-            return [{
-                label: BooklyL10n.duplicate,
-                icon: 'copy-plus',
+            const actions = [{
+                label: BooklyL10n.edit,
+                icon: 'pencil',
                 variant: 'outline',
-                click: function (r) {
-                    BooklyDuplicateStaffDialog.showDialog(r.id, function () { bt.reload(); });
-                }
+                click: function (r) { openStaffDialog(r.id); }
             }];
+            if (canDuplicate()) {
+                actions.push({
+                    label: BooklyL10n.duplicate,
+                    icon: 'copy-plus',
+                    variant: 'outline',
+                    click: function (r) { duplicateStaff(r.id); }
+                });
+            }
+            return actions;
         },
         checked: function () {
             return [{
                 label: BooklyL10n.delete,
                 icon: 'trash',
                 variant: 'destructive',
-                click: function () { $deleteModal.booklyModal('show'); }
+                click: function () {
+                    openDeleteModal(bt.getCheckedRows().map(function (row) { return row.id; }));
+                }
             }];
         },
         saveSettings: function (settings) {
@@ -185,8 +193,7 @@ jQuery(function ($) {
                 icon: 'plus',
                 variant: 'default',
                 click: function () {
-                    const event = new CustomEvent('bookly:create-staff');
-                    window.dispatchEvent(event);
+                    openStaffDialog(null);
                 }
             });
             return buttons;
@@ -234,8 +241,15 @@ jQuery(function ($) {
     let bt = BooklyDatatables.showForm('bookly-' + table + '-datatables', optionsConfig);
 
     /**
-     * Delete confirm dialog.
+     * Delete confirm dialog, for the checked rows or for the staff member of the preview card.
      */
+    let deleteIds = [];
+
+    function openDeleteModal(ids) {
+        deleteIds = ids;
+        $deleteModal.booklyModal('show');
+    }
+
     $('.bookly-js-delete', $deleteModal).on('click', function (e) {
         e.preventDefault();
         const data = {
@@ -243,7 +257,7 @@ jQuery(function ($) {
             csrf_token: BooklyL10nGlobal.csrf_token,
         };
         const ladda = rangeTools.ladda(this);
-        const staff_ids = bt.getCheckedRows().map(function (row) { return row.id; });
+        const staff_ids = deleteIds;
 
         data['staff_ids[]'] = staff_ids;
 
@@ -257,8 +271,32 @@ jQuery(function ($) {
 
     $('.bookly-js-edit', $deleteModal).on('click', function () {
         rangeTools.ladda(this);
-        window.location.href = BooklyL10n.appointmentsUrl + '#staff=' + bt.getCheckedRows()[0].id;
+        window.location.href = BooklyL10n.appointmentsUrl + '#staff=' + deleteIds[0];
     });
+
+    /**
+     * Duplicate dialog of Pro.
+     */
+    function canDuplicate() {
+        return BooklyL10n.isAdmin && !!window.BooklyDuplicateStaffDialog;
+    }
+
+    function duplicateStaff(staffId) {
+        BooklyDuplicateStaffDialog.showDialog(staffId, function () { bt.reload(); });
+    }
+
+    /**
+     * Preview card of a staff member: a click on a row opens it, editing is one of its actions.
+     */
+    function openStaffPreview(staffId) {
+        BooklyStaffDialog.showPreview('bookly-staff-dialog', {
+            staffId: staffId,
+            onEdit: function () { openStaffDialog(staffId); },
+            onDuplicate: canDuplicate() ? function () { duplicateStaff(staffId); } : null,
+            onAppointments: function () { window.location.href = BooklyL10n.appointmentsUrl + '#staff=' + staffId; },
+            onDelete: BooklyL10n.isAdmin ? function () { openDeleteModal([staffId]); } : null,
+        });
+    }
 
     /**
      * Reorder dialog. The full staff collection (position order) lives in
@@ -295,21 +333,36 @@ jQuery(function ($) {
     }
 
     /**
-     * Keep BooklyL10n.staff_order in sync with staff edits/deletes so the
+     * Staff dialog: create or edit. Keeps BooklyL10n.staff_order in sync so the
      * reorder dialog reflects changes without a page reload.
      */
+    function openStaffDialog(staffId, tab) {
+        BooklyStaffDialog.showForm('bookly-staff-dialog', {
+            staffId: staffId,
+            tab: tab,
+            onDone: function (data) {
+                const staff = data.staff;
+                const existing = BooklyL10n.staff_order.find(function (s) { return s.id == staff.id; });
+                if (existing === undefined) {
+                    BooklyL10n.staff_order.push({ id: staff.id, full_name: staff.details.full_name, archived: 0 });
+                } else {
+                    existing.full_name = staff.details.full_name;
+                }
+                bt.reload();
+            }
+        });
+    }
+
+    // Links back to a staff member (e.g. after connecting a calendar) open the dialog.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('staff_id')) {
+        openStaffDialog(Number(params.get('staff_id')), params.get('tab'));
+    }
+
+    /**
+     * Keep BooklyL10n.staff_order in sync with deletes.
+     */
     $(document.body)
-        .on('staff.saved', function (event, tab, staffData) {
-            if (tab !== 'staff-details') {
-                return;
-            }
-            const existing = BooklyL10n.staff_order.find(function (s) { return s.id == staffData.id; });
-            if (existing === undefined) {
-                BooklyL10n.staff_order.push({ id: staffData.id, full_name: staffData.full_name, archived: 0 });
-            } else {
-                existing.full_name = staffData.full_name;
-            }
-        })
         .on('staff.deleted', function (event, staff) {
             staff.forEach(function (id) {
                 const idx = BooklyL10n.staff_order.findIndex(function (s) { return s.id === parseInt(id); });

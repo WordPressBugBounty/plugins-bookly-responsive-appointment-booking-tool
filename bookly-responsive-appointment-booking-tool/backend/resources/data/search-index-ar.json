@@ -2152,6 +2152,36 @@
         "type": "gateway",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Stripe Cloud",
+        "anchor": "bookly_pmt_cloud_stripe",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "الفاصل الزمني لبوابة الدفع",
+        "anchor": "bookly_cloud_stripe_timeout",
+        "addon": "core",
+        "group": "Stripe Cloud",
+        "weight": 30,
+        "alt": "Time interval of payment gateway"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Add custom metadata to payment",
+        "anchor": "bookly_cloud_stripe_custom_metadata",
+        "addon": "core",
+        "group": "Stripe Cloud",
+        "weight": 30
+    },
+    {
+        "type": "gateway",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "PayPal",
         "anchor": "bookly_pmt_paypal",
         "addon": "bookly-addon-pro",

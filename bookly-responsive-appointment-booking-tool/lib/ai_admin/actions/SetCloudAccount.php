@@ -151,7 +151,7 @@ class SetCloudAccount implements ActionInterface
                 'after'  => CloudAccount::onOff( $args['weekly_summary'] ),
             );
             if ( $args['weekly_summary'] ) {
-                $warnings[] = sprintf( __( 'The summary goes to the account email %s once a week, while at least one Cloud product is on.', 'bookly-responsive-appointment-booking-tool' ), CloudAccount::api()->account->getUserName() );
+                $warnings[] = sprintf( 'The summary goes to the account email %s once a week, while at least one Cloud product is on.', CloudAccount::api()->account->getUserName() );
             }
         }
         if ( ! empty( $args['auto_recharge_limit'] ) ) {
@@ -163,7 +163,7 @@ class SetCloudAccount implements ActionInterface
                 'after'  => CloudAccount::limitText( $limit ),
             );
             if ( $limit['enabled'] ) {
-                $warnings[] = __( 'Once the limit is reached, further Auto-Recharges for SMS and Voice are skipped until the period passes, so the balance may run out; plan renewals still top up.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Once the limit is reached, further Auto-Recharges for SMS and Voice are skipped until the period passes, so the balance may run out; plan renewals still top up.';
             }
         }
         $state->set( 'cloud:account', $after );

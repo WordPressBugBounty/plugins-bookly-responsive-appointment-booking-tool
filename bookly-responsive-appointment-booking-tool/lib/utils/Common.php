@@ -59,11 +59,12 @@ abstract class Common extends Lib\Base\Cache
 
     /**
      * @param bool $allow
+     * @param string|null $lang WPML lang of the booking
      */
-    public static function cancelAppointmentRedirect( $allow )
+    public static function cancelAppointmentRedirect( $allow, $lang = null )
     {
         if ( $url = $allow ? get_option( 'bookly_url_cancel_page_url' ) : get_option( 'bookly_url_cancel_denied_page_url' ) ) {
-            self::redirect( $url );
+            self::redirect( self::getTranslatedUrl( $url, $lang ) );
         }
 
         $url = home_url();
@@ -243,9 +244,29 @@ abstract class Common extends Lib\Base\Cache
      */
     public static function getTranslatedString( $name, $original_value = '', $language_code = null )
     {
+        if ( $language_code === null ) {
+            $language_code = Lib\Notifications\WPML::getSendingLang();
+        }
         $result = apply_filters( 'wpml_translate_single_string', $original_value, 'bookly', $name, $language_code );
 
         return $result === null ? '' : $result;
+    }
+
+    /**
+     * Get URL of the page translation in WPML lang (current lang by default).
+     * URLs of other sites are returned as is.
+     *
+     * @param string $url
+     * @param string|null $lang
+     * @return string
+     */
+    public static function getTranslatedUrl( $url, $lang = null )
+    {
+        if ( $url && parse_url( $url, PHP_URL_HOST ) === parse_url( home_url(), PHP_URL_HOST ) ) {
+            return apply_filters( 'wpml_permalink', $url, $lang ?: apply_filters( 'wpml_current_language', null ), true );
+        }
+
+        return $url;
     }
 
     /**
@@ -536,6 +557,70 @@ abstract class Common extends Lib\Base\Cache
     public static function xorDecrypt( $str, $password = '' )
     {
         return self::_xor( base64_decode( $str ), $password );
+    }
+
+    /**
+     * Sign a token for one action link (approve, reject, confirm...).
+     * The signature depends on the site secret, so the link cannot be built from the token alone.
+     *
+     * @param string $token
+     * @param string $action
+     * @return string
+     */
+    public static function signToken( $token, $action )
+    {
+        return $token . '.' . self::tokenSignature( $token, $action );
+    }
+
+    /**
+     * Get the token from a value made by signToken().
+     *
+     * @param string $value
+     * @param string $action
+     * @return string|null  null when the signature does not match
+     */
+    public static function verifySignedToken( $value, $action )
+    {
+        if ( is_string( $value ) && strpos( $value, '.' ) !== false ) {
+            list ( $token, $signature ) = explode( '.', $value, 2 );
+            if ( $token !== '' && hash_equals( self::tokenSignature( $token, $action ), $signature ) ) {
+                return $token;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the token from an action link: signed (signToken) or legacy (xorEncrypt).
+     * Legacy links are accepted so that links in emails sent by older versions keep working.
+     *
+     * @param string $value
+     * @param string $action           action for signToken()
+     * @param string $legacy_password  password the legacy link was encrypted with
+     * @return string|null
+     */
+    public static function tokenFromActionLink( $value, $action, $legacy_password )
+    {
+        $token = self::verifySignedToken( $value, $action );
+        if ( $token === null && is_string( $value ) && $value !== '' ) {
+            $legacy = self::xorDecrypt( $value, $legacy_password );
+            if ( preg_match( '/^[0-9a-f]{32}$/', $legacy ) ) {
+                $token = $legacy;
+            }
+        }
+
+        return $token;
+    }
+
+    /**
+     * @param string $token
+     * @param string $action
+     * @return string
+     */
+    private static function tokenSignature( $token, $action )
+    {
+        return substr( hash_hmac( 'sha256', $action . '|' . $token, wp_salt( 'nonce' ) ), 0, 32 );
     }
 
     /**

@@ -16,11 +16,9 @@ use Bookly\Lib;
         </div>
     </div>
 
+    <div id="bookly-staff-dialog"></div>
     <?php Dialogs\Common\CascadeDelete::render() ?>
-    <?php Dialogs\Common\UnsavedChanges::render() ?>
     <?php Dialogs\Staff\Proxy\Pro::renderCategoriesDialog() ?>
     <?php Dialogs\Staff\Proxy\Pro::renderDuplicateDialog() ?>
     <?php Dialogs\Staff\Edit\Dialog::render() ?>
-    <?php Dialogs\Staff\Edit\Proxy\Packages::renderStaffServicesTip() ?>
-    <?php Dialogs\TableSettings\Dialog::render() ?>
 </div>

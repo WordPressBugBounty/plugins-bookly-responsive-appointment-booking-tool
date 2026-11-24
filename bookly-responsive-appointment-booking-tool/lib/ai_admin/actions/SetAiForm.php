@@ -271,7 +271,7 @@ class SetAiForm extends FormAction implements ActionInterface
                 'before' => self::text( $full['assistant_knowledge'] ),
                 'after' => self::text( $args['assistant_knowledge'] ),
             );
-            $warnings[] = __( 'The chat takes this text as information about the business, not as instructions; it does not change prices, services or the booking rules, and it is one language for this form.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The chat takes this text as information about the business, not as instructions; it does not change prices, services or the booking rules, and it is one language for this form.';
         }
         if ( isset( $args['assistant_instructions'] ) ) {
             $rows[] = array(
@@ -279,7 +279,7 @@ class SetAiForm extends FormAction implements ActionInterface
                 'before' => self::text( $full['assistant_instructions'] ),
                 'after' => self::text( $args['assistant_instructions'] ),
             );
-            $warnings[] = __( 'The chat follows these instructions within the rules of Bookly Cloud: they do not change prices, free times, payment or what the chat can do, and they are one language for this form.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The chat follows these instructions within the rules of Bookly Cloud: they do not change prices, free times, payment or what the chat can do, and they are one language for this form.';
         }
         $payment_changed = false;
         if ( isset( $args['l10n'] ) ) {
@@ -297,7 +297,7 @@ class SetAiForm extends FormAction implements ActionInterface
                 }
             }
             if ( defined( 'WPML_ST_VERSION' ) ) {
-                $warnings[] = __( 'Translations of these texts in other languages are lost — WPML ties a translation to the exact text, so each changed text must be translated again; identical texts of other forms are unaffected.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Translations of these texts in other languages are lost — WPML ties a translation to the exact text, so each changed text must be translated again; identical texts of other forms are unaffected.';
             }
         }
         if ( $payment_changed ) {
@@ -319,13 +319,10 @@ class SetAiForm extends FormAction implements ActionInterface
                 $before['settings']['question_bubble_color']
             ) );
         }
-        $warnings[] = $is_first
-            ? __( 'This is the first AI form of the site.', 'bookly-responsive-appointment-booking-tool' )
-            : __( 'This is not the first AI form of the site.', 'bookly-responsive-appointment-booking-tool' );
         if ( ! Lib\Cloud\API::getInstance()->account->productActive( Lib\Cloud\Account::PRODUCT_AI ) ) {
-            $warnings[] = __( 'The chat is not shown on pages until the AI product is turned on (Cloud → Products).', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The chat is not shown on pages until the AI product is turned on (Cloud → Products).';
         }
-        $warnings[] = __( 'Pages with the shortcode show the change at once; the Admin assistant and the classic [bookly-form] do not read these settings; other AI forms are not changed.', 'bookly-responsive-appointment-booking-tool' );
+        $warnings = array_merge( $warnings, Format::actionWarnings( 'set_ai_form', $state ) );
 
         return array( 'rows' => $rows, 'warnings' => $warnings );
     }

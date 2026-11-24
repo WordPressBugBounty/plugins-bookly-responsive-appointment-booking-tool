@@ -121,7 +121,7 @@ class SetStaffCategory implements ActionInterface
         $warnings = array();
         if ( ! $is_new && is_numeric( $ref ) ) {
             $count      = Lib\Entities\Staff::query()->where( 'category_id', (int) $ref )->count();
-            $warnings[] = sprintf( _n( '%d staff member is in this category (unchanged).', '%d staff members are in this category (unchanged).', $count, 'bookly-responsive-appointment-booking-tool' ), $count );
+            $warnings[] = sprintf( ( 1 == $count ? '%d staff member is in this category (unchanged).' : '%d staff members are in this category (unchanged).' ), $count );
         }
         $state->set( 'staff_category:list', $after );
 

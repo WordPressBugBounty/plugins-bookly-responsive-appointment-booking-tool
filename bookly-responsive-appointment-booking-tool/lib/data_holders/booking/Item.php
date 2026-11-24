@@ -291,4 +291,18 @@ abstract class Item
      * @param string $status
      */
     abstract public function setStatus( $status );
+
+    /**
+     * Tax rate of the item's service; a custom service has no ID and no rate.
+     *
+     * @param array $rates service_id => rate
+     * @param Item $item
+     * @return float
+     */
+    protected static function serviceTaxRate( array $rates, Item $item )
+    {
+        $service_id = (int) $item->getService()->getId();
+
+        return isset( $rates[ $service_id ] ) ? $rates[ $service_id ] : 0;
+    }
 }

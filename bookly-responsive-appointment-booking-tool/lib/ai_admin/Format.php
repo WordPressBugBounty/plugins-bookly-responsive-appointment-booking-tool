@@ -174,7 +174,33 @@ abstract class Format
     }
 
     /**
-     * Warnings of an entry for this change.
+     * Reference "[warning:<id>]" to a warning of the knowledge base (Rules: option:<name>#1,
+     * action:<name>#2, ui_level:service); Cloud replaces it with the text.
+     *
+     * @param string $id
+     * @return string
+     */
+    public static function warningRef( $id )
+    {
+        return '[warning:' . $id . ']';
+    }
+
+    /**
+     * Warnings of an action itself (Rules::actions()[name]['warnings']), as references.
+     *
+     * @param string $action
+     * @param State  $state
+     * @return string[]
+     */
+    public static function actionWarnings( $action, State $state )
+    {
+        $actions = Rules::actions();
+
+        return isset( $actions[ $action ] ) ? self::warnings( $actions[ $action ], null, null, $state ) : array();
+    }
+
+    /**
+     * Warnings of an entry for this change, as references (see warningRef()).
      *
      * @param array $rule
      * @param mixed $before
@@ -192,7 +218,9 @@ abstract class Format
             if ( isset( $w['while'] ) && ! Constraints::holds( $w['while'], $state->reader() ) ) {
                 continue;
             }
-            $out[] = $w['text'];
+            // A reference, not the text: the text lives in the knowledge base in Cloud, which puts it
+            // in when the result of propose reaches the model (Backend10::messages()).
+            $out[] = self::warningRef( $w['id'] );
         }
 
         return $out;

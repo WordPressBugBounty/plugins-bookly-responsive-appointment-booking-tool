@@ -9,13 +9,13 @@
                 </div>
                 <div class="bookly-modal-body bookly-form">
                     <div class="bookly-form-group">
-                        <label><?php esc_html_e( 'Username' ) ?></label>
+                        <label><?php esc_html_e( 'Username', 'bookly-responsive-appointment-booking-tool' ) ?></label>
                         <div>
                             <input type="text" name="log" required />
                         </div>
                     </div>
                     <div class="bookly-form-group">
-                        <label><?php esc_html_e( 'Password' ) ?></label>
+                        <label><?php esc_html_e( 'Password', 'bookly-responsive-appointment-booking-tool' ) ?></label>
                         <div>
                             <input type="password" name="pwd" required />
                         </div>
@@ -25,17 +25,17 @@
                         <div>
                             <label>
                                 <input type="checkbox" name="rememberme" />
-                                <span><?php esc_html_e( 'Remember Me' ) ?></span>
+                                <span><?php esc_html_e( 'Remember Me', 'bookly-responsive-appointment-booking-tool' ) ?></span>
                             </label>
                         </div>
                     </div>
                 </div>
                 <div class="bookly-modal-footer">
-                    <a class="bookly-left bookly-btn-cancel" href="<?php echo esc_url( wp_lostpassword_url() ) ?>" target="_blank"><?php esc_html_e( 'Lost your password?' ) ?></a>
+                    <a class="bookly-left bookly-btn-cancel" href="<?php echo esc_url( wp_lostpassword_url() ) ?>" target="_blank"><?php esc_html_e( 'Lost your password?', 'bookly-responsive-appointment-booking-tool' ) ?></a>
                     <button class="bookly-btn-submit ladda-button" type="submit" data-spinner-size="40" data-style="zoom-in">
-                        <span class="ladda-label"><?php esc_html_e( 'Log In' ) ?></span>
+                        <span class="ladda-label"><?php esc_html_e( 'Log in', 'bookly-responsive-appointment-booking-tool' ) ?></span>
                     </button>
-                    <a href="#" class="bookly-btn-cancel bookly-js-close"><?php esc_html_e( 'Cancel' ) ?></a>
+                    <a href="#" class="bookly-btn-cancel bookly-js-close"><?php esc_html_e( 'Cancel', 'bookly-responsive-appointment-booking-tool' ) ?></a>
                 </div>
             </form>
         </div>

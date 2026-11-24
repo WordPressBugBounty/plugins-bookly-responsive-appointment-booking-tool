@@ -116,12 +116,13 @@ jQuery(function ($) {
                         let text = '<div class="bookly:flex bookly:flex-wrap bookly:gap-1">';
                         JSON.parse(data).forEach(function (tag) {
                             let color = '#000';
-                            if (BooklyProL10nServiceEditDialog && BooklyProL10nServiceEditDialog.tags) {
-                                const _tag = BooklyProL10nServiceEditDialog.tags.tagsList.find(function (t) {
+                            const tags = window.BooklyProL10nServiceTagsDialog;
+                            if (tags) {
+                                const _tag = tags.tagsList.find(function (t) {
                                     return t.tag.toLowerCase() === tag.toLowerCase();
                                 });
                                 if (_tag) {
-                                    color = BooklyProL10nServiceEditDialog.tags.colors[_tag.color_id];
+                                    color = tags.colors[_tag.color_id];
                                 }
                             }
                             text += '<span class="badge p-2 text-white" style="background-color: ' + color + '">' + BooklyDatatables.escapeHtml(tag) + '</span>';
@@ -177,34 +178,19 @@ jQuery(function ($) {
             return row.disabled ? 'bookly:text-gray-400' : '';
         },
         edit: function (row) {
-            $(document.body).trigger('service.edit', [row.id]);
+            openServicePreview(row.id);
         },
         rowActions: function (row) {
             return [{
+                label: BooklyL10n.edit,
+                icon: 'pencil',
+                variant: 'outline',
+                click: function (r) { openServiceDialog(r.id); }
+            }, {
                 label: BooklyL10n.duplicate,
                 icon: 'copy-plus',
                 variant: 'outline',
-                click: function (r) {
-                    if (!confirm(BooklyL10n.are_you_sure + '\n\n' + BooklyL10n.private_warning)) return;
-                    bt.setLoading(true);
-                    $.post(
-                        ajaxurl,
-                        {
-                            action: 'bookly_duplicate_service',
-                            service_id: r.id,
-                            csrf_token: BooklyL10nGlobal.csrf_token,
-                        },
-                        function (response) {
-                            if (response.success) {
-                                bt.reload();
-                                BooklyL10n.service_order.push({ id: response.data.id, title: response.data.title });
-                            } else {
-                                requiredBooklyPro();
-                            }
-                            bt.setLoading(false);
-                        }
-                    );
-                }
+                click: function (r) { duplicateService(r.id); }
             }];
         },
         checked: function () {
@@ -212,7 +198,9 @@ jQuery(function ($) {
                 label: BooklyL10n.delete,
                 icon: 'trash',
                 variant: 'destructive',
-                click: function () { $deleteModal.booklyModal('show'); }
+                click: function () {
+                    openDeleteModal(bt.getCheckedRows().map(function (row) { return row.id; }));
+                }
             }];
         },
         filters: [
@@ -267,7 +255,13 @@ jQuery(function ($) {
                 label: BooklyL10n.new_service,
                 icon: 'plus',
                 variant: 'default',
-                click: function () { $('#bookly-create-service-modal').booklyModal('show'); }
+                click: function () {
+                    if (BooklyL10nServiceDialog.free_limit_reached) {
+                        requiredBooklyPro();
+                    } else {
+                        openServiceDialog(null);
+                    }
+                }
             });
             return buttons;
         })(),
@@ -278,15 +272,22 @@ jQuery(function ($) {
     });
 
     /**
-     * Delete confirm dialog.
+     * Delete confirm dialog, for the checked rows or for the service of the preview card.
      */
+    let deleteIds = [];
+
+    function openDeleteModal(ids) {
+        deleteIds = ids;
+        $deleteModal.booklyModal('show');
+    }
+
     $('.bookly-js-delete', $deleteModal).on('click', function () {
         const data = {
             action: 'bookly_remove_services',
             csrf_token: BooklyL10nGlobal.csrf_token,
         };
         const ladda = rangeTools.ladda(this);
-        const service_ids = bt.getCheckedRows().map(function (row) { return row.id; });
+        const service_ids = deleteIds;
 
         data['service_ids[]'] = service_ids;
 
@@ -300,8 +301,46 @@ jQuery(function ($) {
 
     $('.bookly-js-edit', $deleteModal).on('click', function () {
         rangeTools.ladda(this);
-        window.location.href = BooklyL10n.appointmentsUrl + '#service=' + bt.getCheckedRows()[0].id;
+        window.location.href = BooklyL10n.appointmentsUrl + '#service=' + deleteIds[0];
     });
+
+    /**
+     * Copy of the service, after a confirmation.
+     */
+    function duplicateService(serviceId) {
+        if (!confirm(BooklyL10n.are_you_sure + '\n\n' + BooklyL10n.private_warning)) return;
+        bt.setLoading(true);
+        $.post(
+            ajaxurl,
+            {
+                action: 'bookly_duplicate_service',
+                service_id: serviceId,
+                csrf_token: BooklyL10nGlobal.csrf_token,
+            },
+            function (response) {
+                if (response.success) {
+                    bt.reload();
+                    BooklyL10n.service_order.push({ id: response.data.id, title: response.data.title });
+                } else {
+                    requiredBooklyPro();
+                }
+                bt.setLoading(false);
+            }
+        );
+    }
+
+    /**
+     * Preview card of a service: a click on a row opens it, editing is one of its actions.
+     */
+    function openServicePreview(serviceId) {
+        BooklyServiceDialog.showPreview('bookly-service-dialog', {
+            serviceId: serviceId,
+            onEdit: function () { openServiceDialog(serviceId); },
+            onDuplicate: function () { duplicateService(serviceId); },
+            onAppointments: function () { window.location.href = BooklyL10n.appointmentsUrl + '#service=' + serviceId; },
+            onDelete: function () { openDeleteModal([serviceId]); },
+        });
+    }
 
     /**
      * Reorder dialog. The full simple-service collection (position order) lives
@@ -332,16 +371,33 @@ jQuery(function ($) {
     }
 
     /**
+     * Service dialog: edit the service with the given id, or create one without it.
+     */
+    function openServiceDialog(serviceId) {
+        BooklyServiceDialog.showForm('bookly-service-dialog', {
+            serviceId: serviceId,
+            onDone: function (data) {
+                const service = data.service;
+                const svc = BooklyL10n.service_order.find(function (s) { return s.id == service.id; });
+                if (svc) {
+                    svc.title = service.general.title;
+                } else {
+                    BooklyL10n.service_order.push({ id: service.id, title: service.general.title });
+                }
+                // New tags get their colours in the table.
+                if (window.BooklyProL10nServiceTagsDialog && data.meta.tags) {
+                    BooklyProL10nServiceTagsDialog.tagsList = data.meta.tags.list;
+                }
+                bt.reload();
+            }
+        });
+    }
+
+    /**
      * Keep BooklyL10n.service_order in sync with service edits/deletes so the
      * reorder dialog reflects changes without a page reload.
      */
     $(document.body)
-        .on('service.submitForm', function (event, $panel, data) {
-            const svc = BooklyL10n.service_order.find(function (s) { return s.id == data.id; });
-            if (svc) {
-                svc.title = data.title;
-            }
-        })
         .on('service.deleted', function (event, services) {
             const ids = services.map(Number);
             BooklyL10n.service_order = BooklyL10n.service_order.filter(function (s) {

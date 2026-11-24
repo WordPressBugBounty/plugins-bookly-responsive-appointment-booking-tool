@@ -197,7 +197,7 @@ class Simple extends Item
         if ( ! $this->tax ) {
             $rates = Lib\Proxy\Taxes::getServiceTaxRates();
             if ( $rates ) {
-                $this->tax = Lib\Proxy\Taxes::calculateTax( $this->getTotalPrice(), $rates[ $this->getService()->getId() ] );
+                $this->tax = Lib\Proxy\Taxes::calculateTax( $this->getTotalPrice(), self::serviceTaxRate( $rates, $this ) );
             }
         }
 
@@ -215,7 +215,7 @@ class Simple extends Item
                 $price = $this->getServicePrice();
                 $nop   = $this->getCA()->getNumberOfPersons();
 
-                $this->tax = Lib\Proxy\Taxes::calculateTax( $price * $nop, $rates[ $this->getService()->getId() ] );
+                $this->tax = Lib\Proxy\Taxes::calculateTax( $price * $nop, self::serviceTaxRate( $rates, $this ) );
             }
         }
 

@@ -20,6 +20,10 @@ use BooklyLocations\Lib\Entities\Location;
  * @method static Lib\Query       prepareSpecialDays( Lib\Query $special_days, array $staff_ids, \DateTime $start_date, \DateTime $end_date ) Prepare special days for Finder
  * @method static bool            servicesPerLocationAllowed() Get allow-services-per-location option.
  * @method static array           beforeDelete( array $location_ids ) Before deleting locations
+ * @method static array           getStaffLocations( int|null $staff_id ) Links of staff members to locations (all when $staff_id is null): array( array( 'staff_id', 'location_id', 'custom_services', 'custom_schedule', 'custom_special_days' ) ), ints.
+ * @method static int             saveLocation( int|null $location_id, array $fields ) Create (null id, placed last) or update a location with 'name' / 'info' of $fields. Returns the location id.
+ * @method static void            deleteLocation( int $location_id ) Delete a location (its staff links go with it).
+ * @method static void            updateLocationsPosition( array $positions ) Set positions: array( location_id => position ).
  */
 abstract class Locations extends Lib\Base\Proxy
 {

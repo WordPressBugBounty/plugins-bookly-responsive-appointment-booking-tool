@@ -910,6 +910,8 @@ class Ajax extends Lib\Base\Ajax
         if ( $userData->load() ) {
             $failed_cart_key = $userData->cart->getFailedKey();
             if ( $failed_cart_key === null ) {
+                // Nothing is charged online here, so a code that is no longer valid is dropped instead of failing the booking.
+                $userData->dropInvalidDiscounts();
                 $cart_info = $userData->cart->getInfo();
                 $is_payment_disabled = Lib\Config::paymentStepDisabled();
                 $skip_payment = BookingProxy\CustomerGroups::getSkipPayment( $userData->getCustomer() );
@@ -1012,7 +1014,7 @@ class Ajax extends Lib\Base\Ajax
             $allow_cancel = false;
         }
 
-        Lib\Utils\Common::cancelAppointmentRedirect( $allow_cancel );
+        Lib\Utils\Common::cancelAppointmentRedirect( $allow_cancel, $customer_appointment->getLocale() );
     }
 
     /**
@@ -1023,9 +1025,9 @@ class Ajax extends Lib\Base\Ajax
         $url = get_option( 'bookly_url_approve_denied_page_url' );
 
         // Decode token.
-        $token = Lib\Utils\Common::xorDecrypt( self::parameter( 'token' ), 'approve' );
+        $token = Lib\Utils\Common::tokenFromActionLink( self::parameter( 'token' ), 'approve', 'approve' );
         $ca_to_approve = new Lib\Entities\CustomerAppointment();
-        if ( $ca_to_approve->loadBy( array( 'token' => $token ) ) ) {
+        if ( $token !== null && $ca_to_approve->loadBy( array( 'token' => $token ) ) ) {
             $item = Lib\DataHolders\Booking\Item::collect( $ca_to_approve, Lib\Proxy\CustomStatuses::prepareFreeStatuses( array(
                 Lib\Entities\CustomerAppointment::STATUS_APPROVED,
                 Lib\Entities\CustomerAppointment::STATUS_REJECTED,
@@ -1065,7 +1067,7 @@ class Ajax extends Lib\Base\Ajax
             }
         }
 
-        Lib\Utils\Common::redirect( $url );
+        Lib\Utils\Common::redirect( Lib\Utils\Common::getTranslatedUrl( $url, $ca_to_approve->getLocale() ) );
     }
 
     /**
@@ -1076,9 +1078,9 @@ class Ajax extends Lib\Base\Ajax
         $url = get_option( 'bookly_url_reject_denied_page_url' );
 
         // Decode token.
-        $token = Lib\Utils\Common::xorDecrypt( self::parameter( 'token' ), 'reject' );
+        $token = Lib\Utils\Common::tokenFromActionLink( self::parameter( 'token' ), 'reject', 'reject' );
         $ca_to_reject = new Lib\Entities\CustomerAppointment();
-        if ( $ca_to_reject->loadBy( array( 'token' => $token ) ) ) {
+        if ( $token !== null && $ca_to_reject->loadBy( array( 'token' => $token ) ) ) {
             $item = Lib\DataHolders\Booking\Item::collect( $ca_to_reject, Lib\Proxy\CustomStatuses::prepareFreeStatuses( array(
                 Lib\Entities\CustomerAppointment::STATUS_REJECTED,
                 Lib\Entities\CustomerAppointment::STATUS_CANCELLED,
@@ -1112,7 +1114,7 @@ class Ajax extends Lib\Base\Ajax
             }
         }
 
-        Lib\Utils\Common::redirect( $url );
+        Lib\Utils\Common::redirect( Lib\Utils\Common::getTranslatedUrl( $url, $ca_to_reject->getLocale() ) );
     }
 
     /**

@@ -492,7 +492,7 @@ abstract class Codes
         $codes = array(
             'appointment_date' => $appointment_start_date,
             'appointment_id' => $appointment->getId(),
-            'appointment_time' => $service->getDuration() > DAY_IN_SECONDS && $service->getStartTimeInfo() !== null ? $service->getStartTimeInfo() : $appointment_start_time,
+            'appointment_time' => $service->getDuration() > DAY_IN_SECONDS && (string) $service->getStartTimeInfo() !== '' ? $service->getStartTimeInfo() : $appointment_start_time,
             'booking_number' => $appointment->getId(),
             'category_name' => $category ? $category->getTranslatedName() : '',
             'client_email' => $customer->getEmail(),

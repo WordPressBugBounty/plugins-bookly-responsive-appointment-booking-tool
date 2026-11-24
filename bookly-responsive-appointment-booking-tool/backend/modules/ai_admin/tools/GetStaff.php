@@ -3,6 +3,7 @@ namespace Bookly\Backend\Modules\AiAdmin\Tools;
 
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\Access;
+use Bookly\Lib\AiAdmin\LocationData;
 use Bookly\Lib\AiAdmin\StaffData;
 
 /**
@@ -30,7 +31,8 @@ class GetStaff extends Tool
         return array(
             'type'       => 'object',
             'properties' => array(
-                'staff_id' => array( 'type' => 'integer', 'description' => 'Id from list_staff.' ),
+                'staff_id'    => array( 'type' => 'integer', 'description' => 'Id from list_staff.' ),
+                'location_id' => array( 'type' => 'integer', 'description' => 'Id from get_staff_locations: adds the own settings of that location.' ),
             ),
             'required'   => array( 'staff_id' ),
         );
@@ -68,6 +70,9 @@ class GetStaff extends Tool
         if ( Lib\Config::locationsActive() ) {
             $result['location_schedules'] = StaffData::ownLocations( $staff_id, 'schedule' );
             $result['location_services']  = StaffData::ownLocations( $staff_id, 'services' );
+            if ( isset( $arguments['location_id'] ) ) {
+                $result['location'] = self::location( $staff_id, (int) $arguments['location_id'] );
+            }
         }
         $result['allowed'] = array(
             'services'          => StaffData::allowedServices(),
@@ -85,5 +90,44 @@ class GetStaff extends Tool
         $result['unavailable'] = $unavailable ?: new \stdClass();
 
         return self::json( $result );
+    }
+
+    /**
+     * Own settings of the staff member at a location: services, schedule and special days of the
+     * location where its switch is on; a switched-off part is null (the general one applies there).
+     *
+     * @param int $staff_id
+     * @param int $location_id
+     * @return array
+     */
+    protected static function location( $staff_id, $location_id )
+    {
+        $links = LocationData::staffLinks( $staff_id );
+        if ( ! isset( $links[ (string) $location_id ] ) ) {
+            return array( 'location_id' => $location_id, 'error' => 'the staff member does not work in this location (get_staff_locations)' );
+        }
+        $location = array( 'location_id' => $location_id, 'services' => null, 'schedule' => null );
+        if ( in_array( $location_id, StaffData::ownLocations( $staff_id, 'services' ), true ) ) {
+            $location['services'] = StaffData::services( $staff_id, null, $location_id );
+        }
+        if ( in_array( $location_id, StaffData::ownLocations( $staff_id, 'schedule' ), true ) ) {
+            $schedule = StaffData::schedule( $staff_id, null, $location_id );
+            $location['schedule'] = array();
+            foreach ( array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun' ) as $key ) {
+                $location['schedule'][ $key ] = $schedule[ $key ];
+            }
+        }
+        if ( Lib\Config::specialDaysActive() ) {
+            $location['special_days'] = null;
+            if ( in_array( $location_id, StaffData::ownLocations( $staff_id, 'special_days' ), true ) ) {
+                $location['special_days'] = array();
+                foreach ( StaffData::specialDays( $staff_id, null, $location_id ) as $day ) {
+                    unset( $day['id'] );
+                    $location['special_days'][] = $day;
+                }
+            }
+        }
+
+        return $location;
     }
 }

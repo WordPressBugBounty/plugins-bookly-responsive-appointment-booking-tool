@@ -3,27 +3,37 @@ namespace Bookly\Lib\Utils;
 
 abstract class Advertisement
 {
+    /**
+     * Texts and link of an advertisement: { texts: { content, button }, button_url }, null when it is not shown.
+     *
+     * @param string $internal_id
+     * @return array|null
+     */
+    public static function data( $internal_id )
+    {
+        $ads = get_option( 'bookly_advertisement', array() );
+        if ( ! $ads || ! is_array( $ads ) ) {
+            return array(
+                'texts' => array(
+                    'content' => sprintf( __( 'To get access to more <a href="%s" target="_blank">features</a>, lifetime free updates and 24/7 support, upgrade to the Pro version of Bookly.', 'bookly-responsive-appointment-booking-tool' ), 'https://hub.bookly.pro/go/bookly-addon-pro' ),
+                    'button' => __( 'Upgrade', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'button_url' => 'https://hub.bookly.pro/go/bookly-pricing',
+            );
+        }
+        foreach ( $ads as $ad ) {
+            if ( $ad['internal_id'] == $internal_id ) {
+                return $ad;
+            }
+        }
+
+        return null;
+    }
+
     public static function render( $internal_id, $show = true, $echo = true )
     {
         if ( $show ) {
-            $ads = get_option( 'bookly_advertisement', array() );
-            $ad_data = array();
-            if ( ! $ads || ! is_array( $ads ) ) {
-                $ad_data = array(
-                    'texts' => array(
-                        'content' => sprintf( __( 'To get access to more <a href="%s" target="_blank">features</a>, lifetime free updates and 24/7 support, upgrade to the Pro version of Bookly.', 'bookly-responsive-appointment-booking-tool' ), 'https://hub.bookly.pro/go/bookly-addon-pro' ),
-                        'button' => __( 'Upgrade', 'bookly-responsive-appointment-booking-tool' ),
-                    ),
-                    'button_url' => 'https://hub.bookly.pro/go/bookly-pricing',
-                );
-            } else {
-                foreach ( $ads as $ad ) {
-                    if ( $ad['internal_id'] == $internal_id ) {
-                        $ad_data = $ad;
-                        break;
-                    }
-                }
-            }
+            $ad_data = self::data( $internal_id );
             if ( $ad_data ) {
                 // Start output buffering.
                 ob_start();

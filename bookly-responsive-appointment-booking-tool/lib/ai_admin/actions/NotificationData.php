@@ -979,41 +979,41 @@ abstract class NotificationData
             // Said by the caller.
         } elseif ( ! $after['active'] ) {
             if ( $before === null || $before['active'] ) {
-                $warnings[] = __( 'Disabled: sends nothing until it is enabled.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Disabled: sends nothing until it is enabled.';
             }
         } else {
             $conditions = $before === null || $switch_on || $recipients_changed || $before['settings'] != $after['settings'];
             $who = self::recipients( $after );
             if ( $conditions && $who ) {
-                $text = sprintf( __( '%1$s get it %2$s.', 'bookly-responsive-appointment-booking-tool' ), implode( ', ', $who ), self::whenText( $after ) );
+                $text = sprintf( '%1$s get it %2$s.', implode( ', ', $who ), self::whenText( $after ) );
                 if ( in_array( $after['type'], explode( ',', self::STATUS_TYPES ), true ) ) {
-                    $text .= ' ' . sprintf( __( 'Appointment status: %1$s; services: %2$s.', 'bookly-responsive-appointment-booking-tool' ), self::statusText( $after['settings']['status'] ), self::servicesText( $after ) );
+                    $text .= ' ' . sprintf( 'Appointment status: %1$s; services: %2$s.', self::statusText( $after['settings']['status'] ), self::servicesText( $after ) );
                 }
                 $warnings[] = $text;
             }
         }
         if ( $after['active'] && $type && $type['kind'] === 'scheduled' && $switch_on ) {
             $warnings[] = sprintf(
-                __( 'Scheduled notifications are sent only while cron runs (Bookly Cloud Cron or the server cron); at the next run it may send to appointments inside the current window of %d hours (Email Notifications → Settings → Scheduled notifications retry period).', 'bookly-responsive-appointment-booking-tool' ),
+                'Scheduled notifications are sent only while cron runs (Bookly Cloud Cron or the server cron); at the next run it may send to appointments inside the current window of %d hours (Email Notifications → Settings → Scheduled notifications retry period).',
                 (int) get_option( 'bookly_ntf_processing_interval' )
             );
         }
         if ( $after['type'] === Notification::TYPE_APPOINTMENT_REMINDER && $after['active'] && $after['settings']['status'] === 'any'
             && ( $before === null || ! $before['active'] || $before['settings']['status'] !== 'any' ) ) {
-            $warnings[] = __( 'Status Any also sends the reminder to appointments that are Cancelled, Rejected or on the waiting list — pick Approved (or Pending) to avoid that.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'Status Any also sends the reminder to appointments that are Cancelled, Rejected or on the waiting list — pick Approved (or Pending) to avoid that.';
         }
         if ( $after['active'] && ( $switch_on || $recipients_changed || $before['settings'] != $after['settings'] ) ) {
             foreach ( self::duplicates( $after, $state ) as $other ) {
-                $warnings[] = sprintf( __( 'Clients may receive this twice by %1$s — %2$s sends the same event to the same recipients.', 'bookly-responsive-appointment-booking-tool' ), self::channelName( $gateway ), self::nameText( $other ) );
+                $warnings[] = sprintf( 'Clients may receive this twice by %1$s — %2$s sends the same event to the same recipients.', self::channelName( $gateway ), self::nameText( $other ) );
             }
         }
         if ( $after['active'] && ( $switch_on || $recipients_changed ) ) {
             if ( $gateway === 'sms' ) {
-                $warnings[] = __( 'Each SMS is paid from the Bookly Cloud balance by the recipient\'s country; at zero balance an SMS is not sent ("Out of credit") — see SMS Notifications → Balance.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Each SMS is paid from the Bookly Cloud balance by the recipient\'s country; at zero balance an SMS is not sent ("Out of credit") — see SMS Notifications → Balance.';
             } elseif ( $gateway === 'voice' ) {
-                $warnings[] = __( 'Each call is paid by the minute from the Bookly Cloud balance by the recipient\'s country; at zero balance a call is not made ("Out of credit"), a country without service is refused ("Country out of service") — see the Price list of Voice Notifications.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Each call is paid by the minute from the Bookly Cloud balance by the recipient\'s country; at zero balance a call is not made ("Out of credit"), a country without service is refused ("Country out of service") — see the Price list of Voice Notifications.';
             } elseif ( $gateway === 'whatsapp' ) {
-                $warnings[] = __( 'WhatsApp Notifications is a monthly plan with a message limit — when it runs out Bookly Cloud stops sending; Meta\'s own fees are separate. There is no test message: check with a real booking to your own number.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'WhatsApp Notifications is a monthly plan with a message limit — when it runs out Bookly Cloud stops sending; Meta\'s own fees are separate. There is no test message: check with a real booking to your own number.';
             }
         }
         // verify_phone of both channels / verification blocked
@@ -1026,7 +1026,7 @@ abstract class NotificationData
         if ( $after['type'] === Notification::TYPE_VERIFY_PHONE && $after['active'] ) {
             foreach ( $verify as $other ) {
                 if ( $other['gateway'] !== $gateway && in_array( $gateway, array( 'sms', 'voice' ), true ) ) {
-                    $warnings[] = sprintf( __( 'The client gets the verification code both by SMS and by a call — %s.', 'bookly-responsive-appointment-booking-tool' ), self::nameText( $other ) );
+                    $warnings[] = sprintf( 'The client gets the verification code both by SMS and by a call — %s.', self::nameText( $other ) );
                 }
             }
         }
@@ -1036,7 +1036,7 @@ abstract class NotificationData
                 $working = $working || ( $other['to_customer'] && strpos( $other['message'], '{verification_code}' ) !== false );
             }
             if ( ! $working ) {
-                $warnings[] = __( 'Customers cannot finish a booking: the form asks for a code and no SMS or call with it is sent.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Customers cannot finish a booking: the form asks for a code and no SMS or call with it is sent.';
             }
         }
 

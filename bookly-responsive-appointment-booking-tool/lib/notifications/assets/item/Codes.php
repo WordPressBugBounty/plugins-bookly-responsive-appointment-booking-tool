@@ -172,7 +172,7 @@ class Codes extends Order\Codes
             $staff_photo = Utils\Common::getImageTag( $this->staff_photo, $this->staff_name );
             $staff_category_image = Utils\Common::getImageTag( $this->staff_category_image, $this->staff_category_name );
         }
-        $cancel_appointment_confirm_url = get_option( 'bookly_url_cancel_confirm_page_url' );
+        $cancel_appointment_confirm_url = Utils\Common::getTranslatedUrl( get_option( 'bookly_url_cancel_confirm_page_url' ) );
         $cancel_appointment_confirm_url = $this->appointment_token
             ? add_query_arg( 'bookly-appointment-token', $this->appointment_token, $cancel_appointment_confirm_url )
             : '';
@@ -191,7 +191,7 @@ class Codes extends Order\Codes
             'appointment_end_date' => $this->appointment_start === null ? __( 'N/A', 'bookly-responsive-appointment-booking-tool' ) : Utils\DateTime::formatDate( $appointment_end_date ),
             'appointment_end_time' => $this->appointment_start === null ? __( 'N/A', 'bookly-responsive-appointment-booking-tool' ) : ( $this->service_duration < DAY_IN_SECONDS ? Utils\DateTime::formatTime( $appointment_end_date ) : $this->appointment_end_info ),
             'appointment_notes' => $this->appointment_notes ? ( $format == 'html' ? nl2br( $this->appointment_notes ) : $this->appointment_notes ) : '',
-            'approve_appointment_url' => $this->appointment_token ? admin_url( 'admin-ajax.php?action=bookly_approve_appointment&token=' . urlencode( Utils\Common::xorEncrypt( $this->appointment_token, 'approve' ) ) ) : '',
+            'approve_appointment_url' => $this->appointment_token ? admin_url( 'admin-ajax.php?action=bookly_approve_appointment&token=' . urlencode( Utils\Common::signToken( $this->appointment_token, 'approve' ) ) ) : '',
             'booking_number' => $this->booking_number,
             'cancellation_reason' => $this->cancellation_reason,
             'cancel_appointment_url' => $this->appointment_token ? admin_url( 'admin-ajax.php?action=bookly_cancel_appointment&token=' . $this->appointment_token ) : '',
@@ -210,7 +210,7 @@ class Codes extends Order\Codes
                 ),
             'number_of_persons' => $this->number_of_persons,
             'reject_appointment_url' => $this->appointment_token
-                ? admin_url( 'admin-ajax.php?action=bookly_reject_appointment&token=' . urlencode( Utils\Common::xorEncrypt( $this->appointment_token, 'reject' ) ) )
+                ? admin_url( 'admin-ajax.php?action=bookly_reject_appointment&token=' . urlencode( Utils\Common::signToken( $this->appointment_token, 'reject' ) ) )
                 : '',
             'service_info' => $format === 'html' && $this->service_info ? nl2br( $this->service_info ) : $this->service_info,
             'service_name' => $this->service_name,

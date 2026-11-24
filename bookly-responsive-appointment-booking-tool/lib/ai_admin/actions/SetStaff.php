@@ -1,6 +1,7 @@
 <?php
 namespace Bookly\Lib\AiAdmin\Actions;
 
+use Bookly\Backend\Components\Dialogs\Staff\Edit\Model as StaffModel;
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\Access;
 use Bookly\Lib\AiAdmin\AllowedValues;
@@ -197,9 +198,10 @@ class SetStaff implements ActionInterface
         if ( ! $staff ) {
             return array();
         }
-        $db       = $staff->getFields();
-        $snapshot = array( 'staff_id' => (int) $staff->getId(), 'fields' => array() );
-        $set      = array();
+        // Saved through the model of the edit dialog: the sections with a changed field, each whole.
+        $model    = StaffModel::load( $staff );
+        $old      = $model;
+        $sections = array();
         foreach ( $args['fields'] as $field => $value ) {
             switch ( $field ) {
                 case 'full_name':
@@ -208,17 +210,37 @@ class SetStaff implements ActionInterface
                     $value = trim( $value );
                     break;
                 case 'gateways':
-                    $value = $value === 'default' ? null : json_encode( array_values( $value ) );
+                    $value = $value === 'default' ? null : array_values( $value );
                     break;
                 case 'category_id':
                 case 'working_time_limit':
                     $value = $value === null ? null : (int) $value;
                     break;
+                case 'time_zone':
+                    $value = $value === null ? '' : (string) $value;
+                    break;
             }
-            $snapshot['fields'][ $field ] = $db[ $field ];
-            $set[ $field ]                = $value;
+            $section = in_array( $field, array( 'gateways', 'time_zone', 'working_time_limit' ), true ) ? 'advanced' : 'details';
+            if ( ! isset( $model[ $section ] ) || ! array_key_exists( $field, $model[ $section ] ) ) {
+                return array( 'error' => 'model_field_missing: the staff dialog has no ' . $field );
+            }
+            $sections[ $section ] = true;
+            $model[ $section ][ $field ] = $value;
         }
-        $staff->setFields( $set )->save();
+        $partial  = array( 'id' => (int) $staff->getId() );
+        $snapshot = array( 'staff_id' => (int) $staff->getId(), 'before' => array(), 'after' => array() );
+        foreach ( array_keys( $sections ) as $section ) {
+            $partial[ $section ]            = $model[ $section ];
+            $snapshot['before'][ $section ] = $old[ $section ];
+        }
+        if ( $errors = StaffModel::validate( $partial ) ) {
+            return array( 'error' => 'staff_model: ' . implode( '; ', $errors ) );
+        }
+        $staff = StaffModel::save( $partial );
+        $saved = StaffModel::load( $staff );
+        foreach ( array_keys( $sections ) as $section ) {
+            $snapshot['after'][ $section ] = $saved[ $section ];
+        }
 
         return $snapshot;
     }
@@ -228,13 +250,21 @@ class SetStaff implements ActionInterface
      */
     public function undo( array $snapshot )
     {
-        if ( empty( $snapshot['staff_id'] ) ) {
+        if ( empty( $snapshot['staff_id'] ) || ! isset( $snapshot['before'] ) ) {
             return;
         }
         $staff = Lib\Entities\Staff::find( $snapshot['staff_id'], false );
-        if ( $staff ) {
-            $staff->setFields( $snapshot['fields'] )->save();
+        if ( ! $staff ) {
+            return;
         }
+        // Restore only when the sections still have the values the assistant wrote.
+        $current = StaffModel::load( $staff );
+        foreach ( $snapshot['after'] as $section => $value ) {
+            if ( ! isset( $current[ $section ] ) || $current[ $section ] != $value ) {
+                return;
+            }
+        }
+        StaffModel::save( array_merge( array( 'id' => (int) $staff->getId() ), $snapshot['before'] ) );
     }
 
     /**
@@ -287,13 +317,13 @@ class SetStaff implements ActionInterface
         $warnings = array();
         switch ( $visibility ) {
             case 'archive':
-                $warnings[] = __( 'Archived: hidden from booking forms, the AI chat and the staff lists; no notifications are sent to the staff member.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Archived: hidden from booking forms, the AI chat and the staff lists; no notifications are sent to the staff member.';
                 if ( ! StaffData::isNew( $staff_id, $state ) ) {
                     $appointments = StaffData::futureAppointments( (int) $staff_id );
                     if ( $appointments ) {
                         $last       = end( $appointments );
                         $warnings[] = sprintf(
-                            _n( '%1$d upcoming appointment (the last on %2$s) stays in the calendar; move it by hand if needed.', '%1$d upcoming appointments (the last on %2$s) stay in the calendar; move them by hand if needed.', count( $appointments ), 'bookly-responsive-appointment-booking-tool' ),
+                            ( 1 == count( $appointments ) ? '%1$d upcoming appointment (the last on %2$s) stays in the calendar; move it by hand if needed.' : '%1$d upcoming appointments (the last on %2$s) stay in the calendar; move them by hand if needed.' ),
                             count( $appointments ),
                             Lib\Utils\DateTime::formatDate( $last['start'] )
                         );
@@ -301,10 +331,10 @@ class SetStaff implements ActionInterface
                 }
                 break;
             case 'private':
-                $warnings[] = __( 'Private: clients cannot book this staff member in booking forms and the AI chat; the admin calendar still shows them.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Private: clients cannot book this staff member in booking forms and the AI chat; the admin calendar still shows them.';
                 break;
             case 'public':
-                $warnings[] = __( 'Public: clients can book this staff member in booking forms and the AI chat.', 'bookly-responsive-appointment-booking-tool' );
+                $warnings[] = 'Public: clients can book this staff member in booking forms and the AI chat.';
                 $working = false;
                 foreach ( StaffData::schedule( $staff_id, $state ) as $day ) {
                     if ( is_array( $day ) ) {
@@ -312,10 +342,10 @@ class SetStaff implements ActionInterface
                     }
                 }
                 if ( ! StaffData::services( $staff_id, $state ) ) {
-                    $warnings[] = __( 'Still not bookable: the staff member performs no services.', 'bookly-responsive-appointment-booking-tool' );
+                    $warnings[] = 'Still not bookable: the staff member performs no services.';
                 }
                 if ( ! $working ) {
-                    $warnings[] = __( 'Still not bookable: every weekday is off.', 'bookly-responsive-appointment-booking-tool' );
+                    $warnings[] = 'Still not bookable: every weekday is off.';
                 }
                 break;
         }

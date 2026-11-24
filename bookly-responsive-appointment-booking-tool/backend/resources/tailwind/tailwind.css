@@ -756,6 +756,9 @@
 .bookly-css-root .bookly\:ms-4 {
   margin-inline-start: calc(var(--bookly-spacing) * 4) !important;
 }
+.bookly-css-root .bookly\:ms-6 {
+  margin-inline-start: calc(var(--bookly-spacing) * 6) !important;
+}
 .bookly-css-root .bookly\:ms-auto {
   margin-inline-start: auto !important;
 }
@@ -774,8 +777,17 @@
 .bookly-css-root .bookly\:me-4 {
   margin-inline-end: calc(var(--bookly-spacing) * 4) !important;
 }
+.bookly-css-root .bookly\:me-auto {
+  margin-inline-end: auto !important;
+}
 .bookly-css-root .bookly\:-mt-1 {
   margin-top: calc(var(--bookly-spacing) * -1) !important;
+}
+.bookly-css-root .bookly\:-mt-2 {
+  margin-top: calc(var(--bookly-spacing) * -2) !important;
+}
+.bookly-css-root .bookly\:-mt-3 {
+  margin-top: calc(var(--bookly-spacing) * -3) !important;
 }
 .bookly-css-root .bookly\:-mt-4 {
   margin-top: calc(var(--bookly-spacing) * -4) !important;
@@ -942,6 +954,10 @@
   width: calc(var(--bookly-spacing) * 2) !important;
   height: calc(var(--bookly-spacing) * 2) !important;
 }
+.bookly-css-root .bookly\:size-2\.5 {
+  width: calc(var(--bookly-spacing) * 2.5) !important;
+  height: calc(var(--bookly-spacing) * 2.5) !important;
+}
 .bookly-css-root .bookly\:size-3 {
   width: calc(var(--bookly-spacing) * 3) !important;
   height: calc(var(--bookly-spacing) * 3) !important;
@@ -989,6 +1005,10 @@
 .bookly-css-root .bookly\:size-14 {
   width: calc(var(--bookly-spacing) * 14) !important;
   height: calc(var(--bookly-spacing) * 14) !important;
+}
+.bookly-css-root .bookly\:size-16 {
+  width: calc(var(--bookly-spacing) * 16) !important;
+  height: calc(var(--bookly-spacing) * 16) !important;
 }
 .bookly-css-root .bookly\:size-24 {
   width: calc(var(--bookly-spacing) * 24) !important;
@@ -1079,6 +1099,9 @@
 .bookly-css-root .bookly\:h-20 {
   height: calc(var(--bookly-spacing) * 20) !important;
 }
+.bookly-css-root .bookly\:h-24 {
+  height: calc(var(--bookly-spacing) * 24) !important;
+}
 .bookly-css-root .bookly\:h-32 {
   height: calc(var(--bookly-spacing) * 32) !important;
 }
@@ -1145,6 +1168,9 @@
 .bookly-css-root .bookly\:max-h-72 {
   max-height: calc(var(--bookly-spacing) * 72) !important;
 }
+.bookly-css-root .bookly\:max-h-80 {
+  max-height: calc(var(--bookly-spacing) * 80) !important;
+}
 .bookly-css-root .bookly\:max-h-96 {
   max-height: calc(var(--bookly-spacing) * 96) !important;
 }
@@ -1184,8 +1210,14 @@
 .bookly-css-root .bookly\:min-h-6 {
   min-height: calc(var(--bookly-spacing) * 6) !important;
 }
+.bookly-css-root .bookly\:min-h-6\.5 {
+  min-height: calc(var(--bookly-spacing) * 6.5) !important;
+}
 .bookly-css-root .bookly\:min-h-7 {
   min-height: calc(var(--bookly-spacing) * 7) !important;
+}
+.bookly-css-root .bookly\:min-h-7\.5 {
+  min-height: calc(var(--bookly-spacing) * 7.5) !important;
 }
 .bookly-css-root .bookly\:min-h-8 {
   min-height: calc(var(--bookly-spacing) * 8) !important;
@@ -1204,6 +1236,9 @@
 }
 .bookly-css-root .bookly\:min-h-16 {
   min-height: calc(var(--bookly-spacing) * 16) !important;
+}
+.bookly-css-root .bookly\:min-h-40 {
+  min-height: calc(var(--bookly-spacing) * 40) !important;
 }
 .bookly-css-root .bookly\:min-h-\[120px\] {
   min-height: 120px !important;
@@ -1234,6 +1269,9 @@
 }
 .bookly-css-root .bookly\:w-5 {
   width: calc(var(--bookly-spacing) * 5) !important;
+}
+.bookly-css-root .bookly\:w-6 {
+  width: calc(var(--bookly-spacing) * 6) !important;
 }
 .bookly-css-root .bookly\:w-6\! {
   width: calc(var(--bookly-spacing) * 6) !important;
@@ -1279,6 +1317,9 @@
 }
 .bookly-css-root .bookly\:w-34 {
   width: calc(var(--bookly-spacing) * 34) !important;
+}
+.bookly-css-root .bookly\:w-36 {
+  width: calc(var(--bookly-spacing) * 36) !important;
 }
 .bookly-css-root .bookly\:w-40 {
   width: calc(var(--bookly-spacing) * 40) !important;
@@ -1436,6 +1477,12 @@
 .bookly-css-root .bookly\:min-w-8 {
   min-width: calc(var(--bookly-spacing) * 8) !important;
 }
+.bookly-css-root .bookly\:min-w-11 {
+  min-width: calc(var(--bookly-spacing) * 11) !important;
+}
+.bookly-css-root .bookly\:min-w-28 {
+  min-width: calc(var(--bookly-spacing) * 28) !important;
+}
 .bookly-css-root .bookly\:min-w-32 {
   min-width: calc(var(--bookly-spacing) * 32) !important;
 }
@@ -1450,6 +1497,12 @@
 }
 .bookly-css-root .bookly\:min-w-56 {
   min-width: calc(var(--bookly-spacing) * 56) !important;
+}
+.bookly-css-root .bookly\:min-w-64 {
+  min-width: calc(var(--bookly-spacing) * 64) !important;
+}
+.bookly-css-root .bookly\:min-w-72 {
+  min-width: calc(var(--bookly-spacing) * 72) !important;
 }
 .bookly-css-root .bookly\:min-w-80 {
   min-width: calc(var(--bookly-spacing) * 80) !important;
@@ -1555,6 +1608,9 @@
   --tw-translate-y: calc(calc(1 / 2 * 100%) * -1) !important;
   translate: var(--tw-translate-x) var(--tw-translate-y) !important;
 }
+.bookly-css-root .bookly\:-rotate-90 {
+  rotate: -90deg !important;
+}
 .bookly-css-root .bookly\:rotate-45 {
   rotate: 45deg !important;
 }
@@ -1624,6 +1680,9 @@
 .bookly-css-root .bookly\:appearance-none\! {
   appearance: none !important;
 }
+.bookly-css-root .bookly\:auto-rows-fr {
+  grid-auto-rows: minmax(0, 1fr) !important;
+}
 .bookly-css-root .bookly\:grid-cols-1 {
   grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
 }
@@ -1638,6 +1697,9 @@
 }
 .bookly-css-root .bookly\:grid-cols-\[260px_minmax\(0\,1fr\)\] {
   grid-template-columns: 260px minmax(0, 1fr) !important;
+}
+.bookly-css-root .bookly\:grid-cols-\[auto_1fr\] {
+  grid-template-columns: auto 1fr !important;
 }
 .bookly-css-root .bookly\:grid-cols-\[repeat\(auto-fill\,minmax\(190px\,1fr\)\)\] {
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important;
@@ -1701,6 +1763,9 @@
 }
 .bookly-css-root .bookly\:justify-start {
   justify-content: flex-start !important;
+}
+.bookly-css-root .bookly\:justify-items-start {
+  justify-items: start !important;
 }
 .bookly-css-root .bookly\:gap-0 {
   gap: 0px !important;
@@ -1791,6 +1856,9 @@
 }
 .bookly-css-root .bookly\:gap-x-7 {
   column-gap: calc(var(--bookly-spacing) * 7) !important;
+}
+.bookly-css-root .bookly\:gap-x-10 {
+  column-gap: calc(var(--bookly-spacing) * 10) !important;
 }
 .bookly-css-root .bookly\:gap-x-12 {
   column-gap: calc(var(--bookly-spacing) * 12) !important;
@@ -2178,6 +2246,22 @@
     border-color: color-mix(in oklab, var(--bookly-color-primary-foreground) 25%, transparent) !important;
   }
 }
+.bookly-css-root .bookly\:border-primary\/30 {
+  border-color: var(--bookly-color-primary) !important;
+}
+@supports (color: color-mix(in lab, red, red)) {
+  .bookly-css-root .bookly\:border-primary\/30 {
+    border-color: color-mix(in oklab, var(--bookly-color-primary) 30%, transparent) !important;
+  }
+}
+.bookly-css-root .bookly\:border-primary\/40 {
+  border-color: var(--bookly-color-primary) !important;
+}
+@supports (color: color-mix(in lab, red, red)) {
+  .bookly-css-root .bookly\:border-primary\/40 {
+    border-color: color-mix(in oklab, var(--bookly-color-primary) 40%, transparent) !important;
+  }
+}
 .bookly-css-root .bookly\:border-primary\/50 {
   border-color: var(--bookly-color-primary) !important;
 }
@@ -2521,6 +2605,14 @@
     background-color: color-mix(in oklab, var(--bookly-color-primary) 40%, transparent) !important;
   }
 }
+.bookly-css-root .bookly\:bg-primary\/70 {
+  background-color: var(--bookly-color-primary) !important;
+}
+@supports (color: color-mix(in lab, red, red)) {
+  .bookly-css-root .bookly\:bg-primary\/70 {
+    background-color: color-mix(in oklab, var(--bookly-color-primary) 70%, transparent) !important;
+  }
+}
 .bookly-css-root .bookly\:bg-purple-100 {
   background-color: var(--bookly-color-purple-100) !important;
 }
@@ -2675,6 +2767,9 @@
 .bookly-css-root .bookly\:bg-clip-padding {
   background-clip: padding-box !important;
 }
+.bookly-css-root .bookly\:fill-current {
+  fill: currentcolor !important;
+}
 .bookly-css-root .bookly\:fill-primary {
   fill: var(--bookly-color-primary) !important;
 }
@@ -2816,14 +2911,26 @@
 .bookly-css-root .bookly\:py-px {
   padding-block: 1px !important;
 }
+.bookly-css-root .bookly\:ps-0\.5 {
+  padding-inline-start: calc(var(--bookly-spacing) * 0.5) !important;
+}
+.bookly-css-root .bookly\:ps-1\.5 {
+  padding-inline-start: calc(var(--bookly-spacing) * 1.5) !important;
+}
 .bookly-css-root .bookly\:ps-2 {
   padding-inline-start: calc(var(--bookly-spacing) * 2) !important;
+}
+.bookly-css-root .bookly\:ps-3 {
+  padding-inline-start: calc(var(--bookly-spacing) * 3) !important;
 }
 .bookly-css-root .bookly\:ps-4 {
   padding-inline-start: calc(var(--bookly-spacing) * 4) !important;
 }
 .bookly-css-root .bookly\:ps-5 {
   padding-inline-start: calc(var(--bookly-spacing) * 5) !important;
+}
+.bookly-css-root .bookly\:ps-6 {
+  padding-inline-start: calc(var(--bookly-spacing) * 6) !important;
 }
 .bookly-css-root .bookly\:ps-8 {
   padding-inline-start: calc(var(--bookly-spacing) * 8) !important;
@@ -2834,11 +2941,20 @@
 .bookly-css-root .bookly\:ps-\[10px\] {
   padding-inline-start: 10px !important;
 }
+.bookly-css-root .bookly\:ps-\[var\(--iti-selected-country-arrow-padding\)\] {
+  padding-inline-start: var(--iti-selected-country-arrow-padding) !important;
+}
 .bookly-css-root .bookly\:pe-1 {
   padding-inline-end: var(--bookly-spacing) !important;
 }
+.bookly-css-root .bookly\:pe-1\.5 {
+  padding-inline-end: calc(var(--bookly-spacing) * 1.5) !important;
+}
 .bookly-css-root .bookly\:pe-2 {
   padding-inline-end: calc(var(--bookly-spacing) * 2) !important;
+}
+.bookly-css-root .bookly\:pe-3 {
+  padding-inline-end: calc(var(--bookly-spacing) * 3) !important;
 }
 .bookly-css-root .bookly\:pe-4 {
   padding-inline-end: calc(var(--bookly-spacing) * 4) !important;
@@ -3035,6 +3151,9 @@
 .bookly-css-root .bookly\:text-\[0\.8rem\] {
   font-size: 0.8rem !important;
 }
+.bookly-css-root .bookly\:text-\[0\.625rem\] {
+  font-size: 0.625rem !important;
+}
 .bookly-css-root .bookly\:text-\[0\.875rem\] {
   font-size: 0.875rem !important;
 }
@@ -3124,6 +3243,9 @@
 .bookly-css-root .bookly\:tracking-wide {
   --tw-tracking: var(--bookly-tracking-wide) !important;
   letter-spacing: var(--bookly-tracking-wide) !important;
+}
+.bookly-css-root .bookly\:text-balance {
+  text-wrap: balance !important;
 }
 .bookly-css-root .bookly\:text-nowrap {
   text-wrap: nowrap !important;
@@ -3583,6 +3705,10 @@
 }
 .bookly-css-root .bookly\:drop-shadow-none {
   --tw-drop-shadow: !important;
+  filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, ) !important;
+}
+.bookly-css-root .bookly\:grayscale {
+  --tw-grayscale: grayscale(100%) !important;
   filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, ) !important;
 }
 .bookly-css-root .bookly\:backdrop-blur-\[2px\] {
@@ -4176,6 +4302,11 @@
 @media (hover: hover) {
   .bookly-css-root .bookly\:hover\:text-inherit:hover {
     color: inherit !important;
+  }
+}
+@media (hover: hover) {
+  .bookly-css-root .bookly\:hover\:text-primary:hover {
+    color: var(--bookly-color-primary) !important;
   }
 }
 @media (hover: hover) {
@@ -5030,6 +5161,11 @@
   }
 }
 @media (width >= 40rem) {
+  .bookly-css-root .bookly\:sm\:max-h-36 {
+    max-height: calc(var(--bookly-spacing) * 36) !important;
+  }
+}
+@media (width >= 40rem) {
   .bookly-css-root .bookly\:sm\:max-h-40 {
     max-height: calc(var(--bookly-spacing) * 40) !important;
   }
@@ -5072,6 +5208,11 @@
 @media (width >= 40rem) {
   .bookly-css-root .bookly\:sm\:max-w-4xl {
     max-width: var(--bookly-container-4xl) !important;
+  }
+}
+@media (width >= 40rem) {
+  .bookly-css-root .bookly\:sm\:max-w-\[40\%\] {
+    max-width: 40% !important;
   }
 }
 @media (width >= 40rem) {
@@ -5181,6 +5322,16 @@
   }
 }
 @media (width >= 40rem) {
+  .bookly-css-root .bookly\:sm\:auto-cols-fr {
+    grid-auto-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (width >= 40rem) {
+  .bookly-css-root .bookly\:sm\:grid-flow-col {
+    grid-auto-flow: column !important;
+  }
+}
+@media (width >= 40rem) {
   .bookly-css-root .bookly\:sm\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
@@ -5196,6 +5347,11 @@
   }
 }
 @media (width >= 40rem) {
+  .bookly-css-root .bookly\:sm\:grid-cols-\[8rem_1fr\] {
+    grid-template-columns: 8rem 1fr !important;
+  }
+}
+@media (width >= 40rem) {
   .bookly-css-root .bookly\:sm\:flex-col {
     flex-direction: column !important;
   }
@@ -5208,6 +5364,11 @@
 @media (width >= 40rem) {
   .bookly-css-root .bookly\:sm\:items-center {
     align-items: center !important;
+  }
+}
+@media (width >= 40rem) {
+  .bookly-css-root .bookly\:sm\:items-start {
+    align-items: flex-start !important;
   }
 }
 @media (width >= 40rem) {
@@ -5375,6 +5536,11 @@
   }
 }
 @media (width >= 40rem) {
+  .bookly-css-root .bookly\:sm\:ps-8\.5 {
+    padding-inline-start: calc(var(--bookly-spacing) * 8.5) !important;
+  }
+}
+@media (width >= 40rem) {
   .bookly-css-root .bookly\:sm\:pt-0 {
     padding-top: 0px !important;
   }
@@ -5471,6 +5637,11 @@
   }
 }
 @media (width >= 48rem) {
+  .bookly-css-root .bookly\:md\:w-52 {
+    width: calc(var(--bookly-spacing) * 52) !important;
+  }
+}
+@media (width >= 48rem) {
   .bookly-css-root .bookly\:md\:w-60 {
     width: calc(var(--bookly-spacing) * 60) !important;
   }
@@ -5550,6 +5721,12 @@
 @media (width >= 48rem) {
   .bookly-css-root .bookly\:md\:overflow-y-auto {
     overflow-y: auto !important;
+  }
+}
+@media (width >= 48rem) {
+  .bookly-css-root .bookly\:md\:border-e {
+    border-inline-end-style: var(--tw-border-style) !important;
+    border-inline-end-width: 1px !important;
   }
 }
 @media (width >= 48rem) {
@@ -5950,6 +6127,9 @@
 .bookly-css-root .bookly\:\[\&_\.card-footer\]\:pt-0 .card-footer {
   padding-top: 0px !important;
 }
+.bookly-css-root .bookly\:\[\&_\.iti\]\:w-full .iti {
+  width: 100% !important;
+}
 .bookly-css-root .bookly\:\[\&_a\]\:text-primary a {
   color: var(--bookly-color-primary) !important;
 }
@@ -5983,10 +6163,6 @@
 .bookly-css-root .bookly\:\[\&_small\]\:text-sm small {
   font-size: var(--bookly-text-sm) !important;
   line-height: var(--tw-leading, var(--bookly-text-sm--line-height)) !important;
-}
-.bookly-css-root .bookly\:\[\&_small\]\:text-xs small {
-  font-size: var(--bookly-text-xs) !important;
-  line-height: var(--tw-leading, var(--bookly-text-xs--line-height)) !important;
 }
 .bookly-css-root .bookly\:\[\&_small\]\:font-normal small {
   --tw-font-weight: var(--bookly-font-weight-normal) !important;

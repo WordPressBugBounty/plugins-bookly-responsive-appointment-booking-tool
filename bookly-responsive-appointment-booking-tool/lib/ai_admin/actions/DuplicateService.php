@@ -68,9 +68,8 @@ class DuplicateService extends ServiceAction implements ActionInterface
             $rows[] = array( 'label' => Format::rowLabel( $object, __( 'Services', 'bookly-responsive-appointment-booking-tool' ) ), 'before' => '—', 'after' => implode( ', ', $steps ) );
         }
         $warnings = $this->actionWarnings( $state );
-        $warnings[] = __( 'Special prices by time, customer groups, coupons, discounts and gift cards of the original service are not copied.', 'bookly-responsive-appointment-booking-tool' );
         if ( ! Lib\Config::proActive() ) {
-            $warnings[] = __( 'Without Pro the booking forms do not apply Private, so the copy can be booked there at once.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'Without Pro the booking forms do not apply Private, so the copy can be booked there at once.';
         }
 
         return array( 'rows' => $rows, 'warnings' => $warnings );

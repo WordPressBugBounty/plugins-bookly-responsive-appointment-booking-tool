@@ -923,12 +923,6 @@ class Account extends Base
 
             $account->api->dispatch( Events::ACCOUNT_PROFILE_NOT_LOADED );
         } );
-
-        $this->api->listen( Events::ACCOUNT_LOW_BALANCE, function () use ( $account ) {
-            if ( get_option( 'bookly_cloud_notify_low_balance' ) ) {
-                $account->sendLowBalanceNotification();
-            }
-        } );
     }
 
     /**
@@ -949,23 +943,6 @@ class Account extends Base
     public function disableSendingWeeklySummary()
     {
         return $this->api->sendDeleteRequest( self::SEND_WEEKLY_SUMMARY );
-    }
-
-    /**
-     * Send notification to administrators about low balance
-     */
-    protected function sendLowBalanceNotification()
-    {
-        $add_money_url = admin_url( 'admin.php?' . build_query( array( 'page' => Modules\CloudSms\Page::pageSlug() ) ) ) . '#recharge';
-        $message = sprintf( __( "Dear Bookly Cloud customer.\nWe would like to notify you that your Bookly Cloud balance fell below 5 USD. To use our service without interruptions please recharge your balance by visiting Bookly Cloud page <a href='%s'>here</a>.\n\nIf you want to stop receiving these notifications, please update your settings <a href='%s'>here</a>.", 'bookly-responsive-appointment-booking-tool' ), $add_money_url, $add_money_url );
-        if ( get_option( 'bookly_email_send_as' ) == 'html' ) {
-            $message = wpautop( $message );
-        }
-        $subject = __( 'Bookly Cloud - Low Balance', 'bookly-responsive-appointment-booking-tool' );
-
-        foreach ( Utils\Common::getAdminEmails() as $email ) {
-            Utils\Mail::send( $email, $subject, $message );
-        }
     }
 
     /**

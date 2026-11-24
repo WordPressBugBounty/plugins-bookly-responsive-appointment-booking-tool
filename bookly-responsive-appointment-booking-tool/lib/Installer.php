@@ -410,7 +410,6 @@ class Installer extends Base\Installer
             'bookly_cloud_auto_recharge_gateway' => '',
             'bookly_cloud_badge_consider_sms' => '1',
             'bookly_cloud_cron_api_key' => '',
-            'bookly_cloud_notify_low_balance' => '1',
             'bookly_cloud_promotions' => '',
             'bookly_cloud_renew_auto_recharge_notice_hide_until' => '-1',
             'bookly_cloud_stripe_addition' => '0',

@@ -1015,6 +1015,24 @@ class UserBookingData
     }
 
     /**
+     * Check that the coupon and gift card codes can still be applied to this booking:
+     * usage limits, dates, customer and cart are checked again, not only when the code was entered.
+     *
+     * @return string|null  error message, null when both codes are valid
+     */
+    public function getDiscountError()
+    {
+        if ( BookingProxy\Coupons::validForBooking( $this ) === false ) {
+            return Utils\Common::getTranslatedOption( 'bookly_l10n_coupon_error_invalid' ) ?: __( 'Error', 'bookly-responsive-appointment-booking-tool' );
+        }
+        if ( BookingProxy\GiftCards::validForBooking( $this ) === false ) {
+            return Utils\Common::getTranslatedOption( 'bookly_l10n_gift_error_invalid' ) ?: __( 'Error', 'bookly-responsive-appointment-booking-tool' );
+        }
+
+        return null;
+    }
+
+    /**
      * Get coupon.
      *
      * @return \BooklyCoupons\Lib\Entities\Coupon|false
@@ -1056,6 +1074,36 @@ class UserBookingData
     {
         $this->coupon = null;
         $this->coupon_code = null;
+
+        return $this;
+    }
+
+    /**
+     * Delete gift card.
+     *
+     * @return $this
+     */
+    public function deleteGiftCard()
+    {
+        $this->gift_card = null;
+        $this->gift_code = null;
+
+        return $this;
+    }
+
+    /**
+     * Remove the coupon and gift card codes that can no longer be applied (see getDiscountError()).
+     *
+     * @return $this
+     */
+    public function dropInvalidDiscounts()
+    {
+        if ( BookingProxy\Coupons::validForBooking( $this ) === false ) {
+            $this->deleteCoupon();
+        }
+        if ( BookingProxy\GiftCards::validForBooking( $this ) === false ) {
+            $this->deleteGiftCard();
+        }
 
         return $this;
     }

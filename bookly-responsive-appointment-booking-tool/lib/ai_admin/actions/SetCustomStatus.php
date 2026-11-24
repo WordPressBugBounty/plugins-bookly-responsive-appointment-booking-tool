@@ -186,8 +186,8 @@ class SetCustomStatus extends ServiceAction implements ActionInterface
             $rule = Access::rule( 'field:custom_status.name' );
             $rows[] = array( 'label' => Format::rowLabel( $object, Format::label( $rule, 'name' ), array( 'name' => true ) ), 'before' => '—', 'after' => trim( $args['name'] ), 'link' => Format::link( $rule ) );
             $rows[] = array( 'label' => Format::rowLabel( $object, Format::label( $busy_rule, 'busy' ) ), 'before' => '—', 'after' => Format::value( $busy_rule, $busy ), 'link' => Format::link( $busy_rule ) );
-            $warnings[] = __( 'Nothing uses this status yet — to give it to new bookings, use it in Appointments settings (default status, successful payment status, automatic change).', 'bookly-responsive-appointment-booking-tool' );
-            $warnings[] = __( 'The new status goes last in the list and gets a random colour; the colour shows in the calendar when Coloring mode is By status (Settings → Calendar).', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'Nothing uses this status yet — to give it to new bookings, use it in Appointments settings (default status, successful payment status, automatic change).';
+            $warnings[] = 'The new status goes last in the list and gets a random colour; the colour shows in the calendar when Coloring mode is By status (Settings → Calendar).';
         } else {
             $rows[] = array(
                 'label' => Format::rowLabel( $object, Format::label( $busy_rule, 'busy' ) ),
@@ -197,8 +197,8 @@ class SetCustomStatus extends ServiceAction implements ActionInterface
             );
             if ( $status['appointments'] > 0 ) {
                 $warnings[] = $busy
-                    ? sprintf( __( '%d appointments with this status start holding a place — some times may no longer be offered; existing overbookings stay.', 'bookly-responsive-appointment-booking-tool' ), $status['appointments'] )
-                    : sprintf( __( '%d appointments with this status stop holding a place — those times become bookable again.', 'bookly-responsive-appointment-booking-tool' ), $status['appointments'] );
+                    ? sprintf( '%d appointments with this status start holding a place — some times may no longer be offered; existing overbookings stay.', $status['appointments'] )
+                    : sprintf( '%d appointments with this status stop holding a place — those times become bookable again.', $status['appointments'] );
             }
         }
         $this->record( $args, $state );

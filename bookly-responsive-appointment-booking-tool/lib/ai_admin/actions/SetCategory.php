@@ -184,7 +184,7 @@ class SetCategory extends ServiceAction implements ActionInterface
         $warnings = array();
         if ( ! $new ) {
             $count = Lib\Entities\Service::query()->where( 'category_id', $id )->count();
-            $warnings[] = sprintf( _n( '%d service is in this category; it stays there.', '%d services are in this category; they stay there.', $count, 'bookly-responsive-appointment-booking-tool' ), $count );
+            $warnings[] = sprintf( ( 1 == $count ? '%d service is in this category; it stays there.' : '%d services are in this category; they stay there.' ), $count );
         }
 
         return array( 'rows' => $rows, 'warnings' => $warnings );

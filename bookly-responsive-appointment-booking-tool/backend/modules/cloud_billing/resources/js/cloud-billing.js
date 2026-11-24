@@ -147,6 +147,7 @@ jQuery(function ($) {
                 variant: 'outline',
                 click: showInvoiceDetails,
             }],
+            noCheckboxes: true,
             rowActions: function (row) {
                 if (!rowHasInvoice(row)) return [];
                 return [{

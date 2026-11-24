@@ -54,9 +54,6 @@ class SMS extends Base
                     ->save();
 
                 if ( $response ) {
-                    if ( array_key_exists( 'notify_low_balance', $response ) && $response['notify_low_balance'] ) {
-                        $this->api->dispatch( Events::ACCOUNT_LOW_BALANCE );
-                    }
                     if ( array_key_exists( 'gateway_status', $response ) ) {
                         if ( in_array( $response['gateway_status'], array( 1, 10, 11, 12, 13 ) ) ) {
                             /* @see SMS::getSmsList */

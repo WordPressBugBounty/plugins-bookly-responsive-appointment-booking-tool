@@ -422,14 +422,14 @@ class SetCustomerGroup extends ServiceAction implements ActionInterface
             $warnings = array_merge( $warnings, Format::warnings( $actions[ $this->name() ], $new ? null : $current['discount'], $after['discount'], $state ) );
         }
         if ( $general ) {
-            $warnings[] = sprintf( _n( '%d customer has no group.', '%d customers have no group.', $current['customers'], 'bookly-responsive-appointment-booking-tool' ), $current['customers'] );
+            $warnings[] = sprintf( ( 1 == $current['customers'] ? '%d customer has no group.' : '%d customers have no group.' ), $current['customers'] );
         } elseif ( ! $new ) {
-            $warnings[] = sprintf( _n( '%d customer is in this group.', '%d customers are in this group.', $current['customers'], 'bookly-responsive-appointment-booking-tool' ), $current['customers'] );
+            $warnings[] = sprintf( ( 1 == $current['customers'] ? '%d customer is in this group.' : '%d customers are in this group.' ), $current['customers'] );
         } else {
-            $warnings[] = __( 'The new group has no customers: customers are put into it in Customers → Edit customer → Group.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'The new group has no customers: customers are put into it in Customers → Edit customer → Group.';
         }
         if ( $after['skip_payment'] && ( $after['discount'] !== '0' || $after['gateways'] !== 'default' ) ) {
-            $warnings[] = __( 'Skip payment step is on: the discount and the payment methods are stored, but the dialog hides them while the box is ticked.', 'bookly-responsive-appointment-booking-tool' );
+            $warnings[] = 'Skip payment step is on: the discount and the payment methods are stored, but the dialog hides them while the box is ticked.';
         }
         $this->record( $args, $state );
 
@@ -449,20 +449,20 @@ class SetCustomerGroup extends ServiceAction implements ActionInterface
         $lines = array();
         if ( in_array( 'appointment_status', $changed, true ) ) {
             $lines[] = $after['appointment_status'] === ''
-                ? __( 'New appointments of these customers get the default appointment status of the site.', 'bookly-responsive-appointment-booking-tool' )
-                : sprintf( __( 'New appointments of these customers get the status "%s".', 'bookly-responsive-appointment-booking-tool' ), CustomerAppointment::statusToString( $after['appointment_status'] ) );
+                ? 'New appointments of these customers get the default appointment status of the site.'
+                : sprintf( 'New appointments of these customers get the status "%s".', CustomerAppointment::statusToString( $after['appointment_status'] ) );
         }
         if ( in_array( 'discount', $changed, true ) && $after['discount'] !== '0' ) {
-            $lines[] = __( 'The discount is taken off the cart total after coupons; the total never goes below 0.', 'bookly-responsive-appointment-booking-tool' );
+            $lines[] = 'The discount is taken off the cart total after coupons; the total never goes below 0.';
         }
         if ( in_array( 'skip_payment', $changed, true ) && ! $after['skip_payment'] ) {
-            $lines[] = __( 'These customers are asked to pay again in the booking form.', 'bookly-responsive-appointment-booking-tool' );
+            $lines[] = 'These customers are asked to pay again in the booking form.';
         }
         if ( in_array( 'gateways', $changed, true ) ) {
-            $lines[] = __( 'A payment method is offered only if the group, the service and the staff member all allow it.', 'bookly-responsive-appointment-booking-tool' );
+            $lines[] = 'A payment method is offered only if the group, the service and the staff member all allow it.';
         }
         if ( $general && $changed ) {
-            $lines[] = __( 'These settings apply to customers without a group and to guests the booking form does not match to a customer.', 'bookly-responsive-appointment-booking-tool' );
+            $lines[] = 'These settings apply to customers without a group and to guests the booking form does not match to a customer.';
         }
 
         return $lines;

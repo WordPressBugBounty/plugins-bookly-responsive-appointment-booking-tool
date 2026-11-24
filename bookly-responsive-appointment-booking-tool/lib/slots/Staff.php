@@ -169,7 +169,8 @@ class Staff
         $staff_preference_settings,
         $staff_preference_order
     ) {
-        $this->services[ $service_id ][ $location_id ] = new Service(
+        // A custom service has no ID and is stored under 0.
+        $this->services[ (int) $service_id ][ $location_id ] = new Service(
             $price,
             $capacity_min,
             $capacity_max,
@@ -237,6 +238,8 @@ class Staff
      */
     public function providesService( $service_id, $location_id )
     {
+        $service_id = (int) $service_id;
+
         return isset ( $this->services[ $service_id ][ $location_id ] );
     }
 
@@ -249,6 +252,8 @@ class Staff
      */
     public function getService( $service_id, $location_id )
     {
+        $service_id = (int) $service_id;
+
         return isset ( $this->services[ $service_id ][ $location_id ] )
             ? $this->services[ $service_id ][ $location_id ]
             : $this->services[ $service_id ][0];

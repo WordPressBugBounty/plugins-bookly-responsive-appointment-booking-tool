@@ -1,9 +1,12 @@
 <?php
 namespace Bookly\Lib\AiAdmin\Actions;
 
+use Bookly\Backend\Components\Dialogs\Service\Edit\Model as ServiceModel;
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\Access;
 use Bookly\Lib\AiAdmin\Format;
+use Bookly\Lib\AiAdmin\Knowledge;
+use Bookly\Lib\AiAdmin\StaffData;
 use Bookly\Lib\AiAdmin\Services\ServiceAction;
 use Bookly\Lib\AiAdmin\Services\ServiceData;
 use Bookly\Lib\AiAdmin\State;
@@ -14,9 +17,6 @@ use Bookly\Lib\AiAdmin\State;
  */
 class SetServiceSubServices extends ServiceAction implements ActionInterface
 {
-    /** Fields a package copies from its simple service. */
-    const PACKAGE_COPY = 'category_id,duration,capacity_min,capacity_max,padding_left,padding_right';
-
     protected function name()
     {
         return 'set_service_sub_services';
@@ -209,6 +209,29 @@ class SetServiceSubServices extends ServiceAction implements ActionInterface
                     'after' => self::staffNames( $added ) . ' (' . Format::price( self::current( $state, $simple_id, 'price' ) ) . ')',
                 );
             }
+            // Staff rows of the package take the capacity of the staff member's row of the new service.
+            if ( is_int( $id ) ) {
+                $simple_rows = array();
+                if ( is_int( $simple_id ) ) {
+                    foreach ( Lib\Entities\StaffService::query()->where( 'service_id', $simple_id )->where( 'location_id', null )->fetchArray() as $simple_row ) {
+                        $simple_rows[ $simple_row['staff_id'] ] = $simple_row;
+                    }
+                }
+                $default = self::current( $state, $simple_id, 'capacity_min' ) . '–' . self::current( $state, $simple_id, 'capacity_max' );
+                foreach ( Lib\Entities\StaffService::query()->where( 'service_id', $id )->where( 'location_id', null )->fetchArray() as $row ) {
+                    $old_capacity = $row['capacity_min'] . '–' . $row['capacity_max'];
+                    $new_capacity = isset( $simple_rows[ $row['staff_id'] ] )
+                        ? $simple_rows[ $row['staff_id'] ]['capacity_min'] . '–' . $simple_rows[ $row['staff_id'] ]['capacity_max']
+                        : $default;
+                    if ( $old_capacity !== $new_capacity ) {
+                        $rows[] = array(
+                            'label' => StaffData::rowLabel( (int) $row['staff_id'], $state, Knowledge::label( 'Services' ), array( 'item' => self::title( $state, $id ) ) ),
+                            'before' => Format::price( $row['price'] ) . ', ' . $old_capacity,
+                            'after' => Format::price( $row['price'] ) . ', ' . $new_capacity,
+                        );
+                    }
+                }
+            }
         } else {
             $total_before = $this->total( $state, $type, $before );
             $rows[] = array(
@@ -247,78 +270,32 @@ class SetServiceSubServices extends ServiceAction implements ActionInterface
     public function apply( array $args )
     {
         $service = Lib\Entities\Service::find( $args['service_id'], false );
-        $service_id = (int) $service->getId();
         $steps = $this->normalize( $args['steps'] );
-        $snapshot = array(
-            'service_id' => $service_id,
-            'rows' => Lib\Entities\SubService::query()->where( 'service_id', $service_id )->sortBy( 'position' )->fetchArray(),
-            'fields' => array(),
-            'created' => array(),
-        );
-
+        // Saved through the model of the edit dialog, as the dialog saves the steps.
+        $model = ServiceModel::load( $service );
+        $loaded = $model;
+        $skip = array();
         if ( $service->getType() === Lib\Entities\Service::TYPE_PACKAGE ) {
-            $simple = Lib\Entities\Service::find( $steps[0]['service_id'], false );
-            if ( count( $snapshot['rows'] ) !== 1 ) {
-                Lib\Entities\SubService::query()->delete()->where( 'service_id', $service_id )->execute();
-                $sub_service = new Lib\Entities\SubService();
-                $sub_service
-                    ->setType( Lib\Entities\SubService::TYPE_SERVICE )
-                    ->setServiceId( $service_id )
-                    ->setSubServiceId( $simple->getId() )
-                    ->setPosition( 0 )
-                    ->save();
-            } elseif ( $snapshot['rows'][0]['sub_service_id'] != $simple->getId() ) {
-                $sub_service = new Lib\Entities\SubService( $snapshot['rows'][0] );
-                $sub_service->setSubServiceId( $simple->getId() )->save();
+            if ( ! isset( $model['package'] ) ) {
+                return array( 'error' => 'model_section_missing: the package dialog has no package section' );
             }
-            $copy = array();
-            foreach ( explode( ',', self::PACKAGE_COPY ) as $field ) {
-                $getter = 'get' . str_replace( ' ', '', ucwords( str_replace( '_', ' ', $field ) ) );
-                $copy[ $field ] = $simple->$getter();
-            }
-            $snapshot['fields'] = array_intersect_key( $service->getFields(), $copy );
-            $service->setFields( $copy )->save();
-            // The package's Providers start performing its service too.
-            $simple_staff = array_map( 'intval', Lib\Entities\StaffService::query()->where( 'service_id', $simple->getId() )->fetchCol( 'staff_id' ) );
-            foreach ( array_diff( ServiceData::staffIds( $service_id ), $simple_staff ) as $staff_id ) {
-                $staff_service = new Lib\Entities\StaffService();
-                $staff_service
-                    ->setStaffId( $staff_id )
-                    ->setServiceId( $simple->getId() )
-                    ->setPrice( $simple->getPrice() )
-                    ->setCapacityMin( $simple->getCapacityMin() )
-                    ->setCapacityMax( $simple->getCapacityMax() )
-                    ->save();
-                $snapshot['created'][] = (int) $staff_service->getId();
+            $model['package']['service_id'] = $steps[0]['service_id'];
+            // The package's staff rows take the capacity of the new service, its Providers start
+            // performing that service too.
+            $sections = isset( $model['staff'] ) ? array( 'package', 'staff' ) : array( 'package' );
+            if ( (int) $model['package']['size'] < 1 ) {
+                // A new package gets its size by a later item (set_service).
+                $skip[] = 'package.size';
             }
         } else {
-            /** @var Lib\Entities\SubService[] $existing */
-            $existing = Lib\Entities\SubService::query()->where( 'service_id', $service_id )->sortBy( 'position' )->find();
-            $ids = array();
-            foreach ( $steps as $position => $step ) {
-                $sub_service = array_shift( $existing );
-                if ( ! $sub_service ) {
-                    $sub_service = new Lib\Entities\SubService();
-                    $sub_service->setServiceId( $service_id );
-                }
-                if ( isset( $step['spare_time'] ) ) {
-                    $sub_service
-                        ->setType( Lib\Entities\SubService::TYPE_SPARE_TIME )
-                        ->setSubServiceId( null )
-                        ->setDuration( $step['spare_time'] );
-                } else {
-                    $sub_service
-                        ->setType( Lib\Entities\SubService::TYPE_SERVICE )
-                        ->setSubServiceId( $step['service_id'] )
-                        ->setDuration( null );
-                }
-                $sub_service->setPosition( $position )->save();
-                $ids[] = $sub_service->getId();
+            if ( ! array_key_exists( 'sub_services', $model ) ) {
+                return array( 'error' => 'model_section_missing: the service dialog has no steps' );
             }
-            Lib\Entities\SubService::query()->delete()->where( 'service_id', $service_id )->whereNotIn( 'id', $ids )->execute();
+            $model['sub_services'] = $steps;
+            $sections = array( 'sub_services' );
         }
 
-        return $snapshot;
+        return self::saveModel( $service, $model, $loaded, $sections, false, $skip );
     }
 
     /**
@@ -326,18 +303,15 @@ class SetServiceSubServices extends ServiceAction implements ActionInterface
      */
     public function undo( array $snapshot )
     {
-        Lib\Entities\SubService::query()->delete()->where( 'service_id', $snapshot['service_id'] )->execute();
-        foreach ( $snapshot['rows'] as $row ) {
-            self::insertRow( '\Bookly\Lib\Entities\SubService', $row );
-        }
-        if ( $snapshot['fields'] ) {
-            $service = Lib\Entities\Service::find( $snapshot['service_id'], false );
-            if ( $service ) {
-                $service->setFields( $snapshot['fields'] )->save();
+        if ( isset( $snapshot['before']['package'] ) && empty( $snapshot['before']['package']['service_id'] ) ) {
+            // A package without a service cannot be saved through the model: its link is removed.
+            unset( $snapshot['before']['package'] );
+            if ( self::undoModel( $snapshot ) ) {
+                Lib\Entities\SubService::query()->delete()->where( 'service_id', $snapshot['service_id'] )->execute();
             }
+
+            return;
         }
-        if ( $snapshot['created'] ) {
-            Lib\Entities\StaffService::query()->delete()->whereIn( 'id', $snapshot['created'] )->execute();
-        }
+        self::undoModel( $snapshot );
     }
 }
