@@ -96,6 +96,7 @@ class Customer extends Lib\Base\Entity
     public function deleteWithWPUser( $with_wp_user )
     {
         if ( $with_wp_user && $this->getWpUserId()
+            && current_user_can( 'delete_users' )
             // Can't delete your WP account
             && ( $this->getWpUserId() != get_current_user_id() ) ) {
             wp_delete_user( $this->getWpUserId() );

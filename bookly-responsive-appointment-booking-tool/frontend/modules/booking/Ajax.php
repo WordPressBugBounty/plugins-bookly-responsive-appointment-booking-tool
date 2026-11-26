@@ -23,7 +23,7 @@ class Ajax extends Lib\Base\Ajax
         $form_processed = false;
         if ( self::hasParameter( 'form_id' ) ) {
             $form_id = self::parameter( 'form_id' );
-            $data = Lib\FormSession::loadSession( $form_id );
+            $data = Lib\FormSession::loadOwnSession( $form_id );
             if ( $data && isset( $data['payment'] ) && ! isset ( $data['payment']['processed'] ) ) {
                 switch ( $data['payment']['status'] ) {
                     case Lib\Base\Gateway::STATUS_COMPLETED:
@@ -43,7 +43,9 @@ class Ajax extends Lib\Base\Ajax
         }
         if ( ! $form_processed ) {
             $form_id = Lib\FormSession::createSession();
-            Lib\FormSession::saveSession( $form_id, self::_prepareFormData( self::parameter( 'form_data' ) ) );
+            $data = self::_prepareFormData( self::parameter( 'form_data' ) );
+            $data['owner'] = Lib\FormSession::visitorHash( true );
+            Lib\FormSession::saveSession( $form_id, $data );
         }
 
         wp_send_json( array( 'success' => true, 'form_id' => $form_id, 'status' => $status ) );
@@ -1509,13 +1511,14 @@ class Ajax extends Lib\Base\Ajax
     }
 
     /**
-     * Override parent method to exclude actions from CSRF token verification.
+     * Override parent method: the booking form has no nonce, instead the form session
+     * must belong to this browser (getFormId() creates the session and checks it itself).
      *
      * @param string $action
      * @return bool
      */
     protected static function csrfTokenValid( $action = null )
     {
-        return true;
+        return $action === 'getFormId' || ! self::hasParameter( 'form_id' ) || Lib\FormSession::isOwnSession( self::parameter( 'form_id' ) );
     }
 }

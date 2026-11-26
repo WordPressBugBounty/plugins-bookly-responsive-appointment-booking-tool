@@ -1,4 +1,4 @@
-const booklyJsVersion="28.9";
+const booklyJsVersion="29.0";
 /*!*/
 var bookly = (function ($) {
 	'use strict';
@@ -24216,13 +24216,18 @@ var bookly = (function ($) {
 	  });
 	}
 
+	// Forms on one page ask for their form_id one after another: the first answer
+	// sets the browser cookie the form sessions are bound to, and parallel requests
+	// from a browser without it would each set a different one.
+	let formIdQueue = null;
+
 	/**
 	 * Main Bookly function.
 	 *
 	 * @param options
 	 */
 	function main (options) {
-	  booklyAjax({
+	  const send = () => booklyAjax({
 	    type: 'POST',
 	    data: {
 	      action: 'bookly_get_form_id',
@@ -24230,7 +24235,9 @@ var bookly = (function ($) {
 	      form_id: options.form_token,
 	      form_data: options.form_data
 	    }
-	  }).then(response => {
+	  });
+	  formIdQueue = formIdQueue ? formIdQueue.then(send, send) : send();
+	  formIdQueue.then(response => {
 	    if (response.success) {
 	      var _context;
 	      let $container = $('#bookly-form-container-' + options.form_id);

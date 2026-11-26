@@ -39,7 +39,17 @@ class Ajax extends Lib\Base\Ajax
             if ( $request->get( 'id' ) ) {
                 $customer->load( $request->get( 'id' ) );
             }
-            $customer->setWpUserId( $request->get( 'wp_user_id' ) );
+            $wp_user_id = $request->get( 'wp_user_id' );
+            if ( $wp_user_id && $wp_user_id !== 'create'
+                && $wp_user_id != get_current_user_id()
+                && $wp_user_id != $customer->getWpUserId()
+                && ! current_user_can( 'edit_users' )
+            ) {
+                $response['errors']['wp_user'] = __( 'You are not allowed to link this WordPress user', 'bookly-responsive-appointment-booking-tool' );
+                $response['success'] = false;
+                wp_send_json( $response );
+            }
+            $customer->setWpUserId( $wp_user_id );
             $response = Proxy\Shared::prepareSaveCustomer( $response, $request, $customer );
             if ( count( $response['errors'] ) === 0 ) {
                 $customer

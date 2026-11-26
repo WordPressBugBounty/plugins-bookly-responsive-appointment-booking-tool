@@ -1192,6 +1192,9 @@
 .bookly-css-root .bookly\:max-h-\[calc\(100\%-32px\)\] {
   max-height: calc(100% - 32px) !important;
 }
+.bookly-css-root .bookly\:max-h-\[min\(20rem\,var\(--bits-dropdown-menu-content-available-height\)\)\] {
+  max-height: min(20rem, var(--bits-dropdown-menu-content-available-height)) !important;
+}
 .bookly-css-root .bookly\:max-h-\[min\(60vh\,520px\)\] {
   max-height: min(60vh, 520px) !important;
 }

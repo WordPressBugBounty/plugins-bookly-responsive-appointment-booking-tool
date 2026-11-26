@@ -108,6 +108,11 @@ class Ajax extends Lib\Base\Ajax
      */
     protected static function csrfTokenValid( $action = null )
     {
+        // Booking form: the order is placed from the form session, which must belong to this browser.
+        if ( $action === 'createPaymentIntent' && Request::getInstance()->isBookingForm() ) {
+            return Lib\FormSession::isOwnSession( Request::getInstance()->getFormId() );
+        }
+
         return true;
     }
 }
