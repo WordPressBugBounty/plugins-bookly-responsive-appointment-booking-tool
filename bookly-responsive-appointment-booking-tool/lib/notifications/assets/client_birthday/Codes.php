@@ -32,8 +32,8 @@ class Codes extends Base\Codes
         $this->client_phone = $customer->getPhone();
         $this->client_note = $customer->getNotes();
         if ( $customer->getBirthday() ) {
-            $this->client_full_birthday = \Bookly\Lib\Utils\DateTime::formatDate( $customer->getBirthday() );
-            $this->client_birthday = date_i18n( 'F j', strtotime( $customer->getBirthday() ) );
+            $this->client_full_birthday = \Bookly\Lib\Utils\DateTime::formatBirthday( $customer->getBirthday() );
+            $this->client_birthday = \Bookly\Lib\Utils\DateTime::formatBirthday( $customer->getBirthday(), false );
         }
     }
 

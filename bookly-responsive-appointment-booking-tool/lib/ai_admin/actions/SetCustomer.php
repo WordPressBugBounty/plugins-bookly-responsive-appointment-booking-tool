@@ -591,7 +591,7 @@ class SetCustomer extends ServiceAction implements ActionInterface
                     return '—';
                 }
 
-                return substr( $value, 0, 4 ) === '0000' ? substr( $value, 5 ) : Lib\Utils\DateTime::formatDate( $value );
+                return Lib\Utils\DateTime::formatBirthday( $value );
             case 'notes':
                 return $value === '' ? '—' : wp_trim_words( wp_strip_all_tags( $value ), 20 );
             case 'tags':

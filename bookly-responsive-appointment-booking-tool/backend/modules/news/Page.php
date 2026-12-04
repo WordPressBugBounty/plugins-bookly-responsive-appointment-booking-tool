@@ -10,12 +10,21 @@ class Page extends Lib\Base\Component
      */
     public static function render()
     {
-        self::enqueueStyles( array(
-            'alias' => array( 'bookly-backend-globals', ),
+        self::enqueueScripts( array(
+            'module' => array(
+                'js/news-feed.js' => array( 'bookly-backend-globals' ),
+                'js/news.js' => array( 'bookly-news-feed.js' ),
+            ),
         ) );
 
-        self::enqueueScripts( array(
-            'module' => array( 'js/news.js' => array( 'bookly-backend-globals' ) ),
+        wp_localize_script( 'bookly-news-feed.js', 'BooklyL10nNews', array(
+            'l10n' => array(
+                'empty' => __( 'No news yet', 'bookly-responsive-appointment-booking-tool' ),
+                'load_failed' => __( 'Couldn\'t load news', 'bookly-responsive-appointment-booking-tool' ),
+                'new' => __( 'New', 'bookly-responsive-appointment-booking-tool' ),
+                'show_more' => __( 'Show more', 'bookly-responsive-appointment-booking-tool' ),
+                'try_again' => __( 'Try again', 'bookly-responsive-appointment-booking-tool' ),
+            ),
         ) );
 
         self::renderTemplate( 'index' );

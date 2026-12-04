@@ -75,7 +75,12 @@ jQuery(function ($) {
                 columns.push({
                     data: column,
                     render: function (data, type, row) {
-                        const name = BooklyDatatables.escapeHtml(data);
+                        let name = BooklyDatatables.escapeHtml(data);
+                        if (row.attention) {
+                            // Something keeps the staff member's calendar from being synchronized, the details are in the staff member's window.
+                            const text = BooklyDatatables.escapeHtml(row.attention);
+                            name += '<span class="bookly:inline-block bookly:ms-2 bookly:size-2 bookly:rounded-full bookly:bg-destructive bookly:align-middle" title="' + text + '" aria-label="' + text + '" role="img"></span>';
+                        }
                         if (row.image) {
                             return '<span class="bookly:inline-flex bookly:items-center bookly:gap-2 bookly:align-middle"><img class="bookly:datatable-thumb" src="' + row.image + '"/>' + name + '</span>';
                         }
@@ -291,7 +296,7 @@ jQuery(function ($) {
     function openStaffPreview(staffId) {
         BooklyStaffDialog.showPreview('bookly-staff-dialog', {
             staffId: staffId,
-            onEdit: function () { openStaffDialog(staffId); },
+            onEdit: function (tab) { openStaffDialog(staffId, tab); },
             onDuplicate: canDuplicate() ? function () { duplicateStaff(staffId); } : null,
             onAppointments: function () { window.location.href = BooklyL10n.appointmentsUrl + '#staff=' + staffId; },
             onDelete: BooklyL10n.isAdmin ? function () { openDeleteModal([staffId]); } : null,

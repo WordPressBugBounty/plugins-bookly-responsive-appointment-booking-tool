@@ -1,4 +1,4 @@
-const booklyJsVersion="29.0";
+const booklyJsVersion="29.1";
 /*!*/
 var bookly = (function ($) {
 	'use strict';

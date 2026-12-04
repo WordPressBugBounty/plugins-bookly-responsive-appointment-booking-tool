@@ -901,17 +901,17 @@ class Appointment extends Lib\Base\Entity
     public function save()
     {
         // Google and Outlook calendars.
-        if ( $this->isLoaded() && ( $this->hasGoogleCalendarEvent() || $this->hasOutlookCalendarEvent() ) ) {
+        $old_staff_events = null;
+        // An ETag without event ID: the event may be on its way to Google Calendar.
+        if ( $this->isLoaded() && ( $this->hasGoogleCalendarEvent() || $this->google_event_etag != '' || $this->hasOutlookCalendarEvent() ) ) {
             $modified = $this->getModified();
             if ( array_key_exists( 'staff_id', $modified ) ) {
-                // Delete event from Google and Outlook calendars of the old staff if the staff was changed.
-                $staff_id = $this->getStaffId();
-                $this->setStaffId( $modified['staff_id'] );
-                Lib\Proxy\Pro::deleteGoogleCalendarEvent( $this );
-                Lib\Proxy\OutlookCalendar::deleteEvent( $this );
-                Lib\Proxy\AppleCalendar::deleteEvent( $this );
+                // The events in the calendars of the old staff are deleted once the appointment is saved:
+                // two-way sync of the old calendar, caused by the deletion, must find the appointment
+                // with the new staff already, otherwise it takes the appointment for one removed in the calendar.
+                $old_staff_events = clone $this;
+                $old_staff_events->setStaffId( $modified['staff_id'] );
                 $this
-                    ->setStaffId( $staff_id )
                     ->setGoogleEventId( null )
                     ->setGoogleEventETag( null )
                     ->setOutlookEventId( null )
@@ -929,7 +929,15 @@ class Appointment extends Lib\Base\Entity
             $this->setUpdatedAt( current_time( 'mysql' ) );
         }
 
-        return parent::save();
+        $result = parent::save();
+
+        if ( $old_staff_events ) {
+            Lib\Proxy\Pro::deleteGoogleCalendarEvent( $old_staff_events );
+            Lib\Proxy\OutlookCalendar::deleteEvent( $old_staff_events );
+            Lib\Proxy\AppleCalendar::deleteEvent( $old_staff_events );
+        }
+
+        return $result;
     }
 
     /**

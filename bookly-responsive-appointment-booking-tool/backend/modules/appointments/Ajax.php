@@ -361,7 +361,7 @@ class Ajax extends Lib\Base\Ajax
                     'full_name' => Lib\Utils\Common::stripWpKses( $row['ca_id'] === null ? __( 'N/A', 'bookly-responsive-appointment-booking-tool' ) : $row['customer_full_name'] ),
                     'phone' => $row['ca_id'] === null ? '' : Lib\Utils\Common::stripWpKses( $row['customer_phone'] ),
                     'email' => $row['ca_id'] === null ? '' : Lib\Utils\Common::stripWpKses( $row['customer_email'] ),
-                    'birthday' => Lib\Utils\Common::stripWpKses( $row['customer_birthday'] ? Lib\Utils\DateTime::formatDate( $row['customer_birthday'] ) : '' ),
+                    'birthday' => Lib\Utils\Common::stripWpKses( $row['customer_birthday'] ? Lib\Utils\DateTime::formatBirthday( $row['customer_birthday'] ) : '' ),
                     'address' => Lib\Proxy\Pro::getFullAddressByCustomerData( array(
                         'country' => Lib\Utils\Common::stripWpKses( $row['customer_country'] ),
                         'state' => Lib\Utils\Common::stripWpKses( $row['customer_state'] ),

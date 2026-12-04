@@ -6,16 +6,14 @@ use Bookly\Lib;
 class Dialog extends Lib\Base\Component
 {
     /**
-     * Render customer dialog.
+     * Render customer dialog: the edit window and the preview card (window.BooklyCustomerDialog).
      *
-     * @param bool $show_wp_users
+     * @param bool $show_wp_users whether the dialog shows the WordPress user of the customer
      */
     public static function render( $show_wp_users = true )
     {
-        /** @global */
-        global $wpdb;
-
         $tel_input_enabled = get_option( 'bookly_cst_phone_default_country' ) != 'disabled';
+        // The media library is there only in wp-admin: on the site the dialog has no photo.
         is_admin() && wp_enqueue_media();
         self::enqueueStyles(
             $tel_input_enabled
@@ -27,33 +25,13 @@ class Dialog extends Lib\Base\Component
             'frontend' => $tel_input_enabled
                 ? array( 'js/intlTelInput.min.js' => array( 'jquery' ) )
                 : array(),
-            'module' => array( 'js/customer.js' => is_admin() ? array( 'bookly-backend-globals', 'media-views' ) : array( 'bookly-backend-globals' ) ),
+            'module' => array( 'js/customer-dialog.js' => is_admin() ? array( 'bookly-backend-globals', 'media-views' ) : array( 'bookly-backend-globals' ) ),
         ) );
 
-        if ( $show_wp_users ) {
-            $query = 'SELECT COUNT(*) FROM ' . $wpdb->users . ' AS u';
-            if ( is_multisite() ) {
-                $query .= ' INNER JOIN ' . $wpdb->usermeta . ' AS usermeta ON ( u.ID = usermeta.user_id ) WHERE usermeta.meta_key = \'' . $wpdb->prefix . 'capabilities\'';
-            }
-            $wp_users_remote = $wpdb->get_var( $query ) >= Lib\Entities\Customer::REMOTE_LIMIT;
-            $wp_users = $wp_users_remote
-                ? array()
-                : $wpdb->get_results( self::getWPUsersQuery() . ' ORDER BY u.display_name', ARRAY_A );
-        }
-
-        wp_localize_script( 'bookly-customer.js', 'BooklyL10nCustomerDialog', Proxy\Shared::prepareL10n( array(
-            'wpUsers' => $show_wp_users ? $wp_users : array(),
-            'wpUsersRemote' => $show_wp_users ? $wp_users_remote : false,
-            'moment_format_time' => Lib\Utils\DateTime::convertFormat( 'time', Lib\Utils\DateTime::FORMAT_MOMENT_JS ),
-            'intlTelInput' => array(
-                'enabled' => $tel_input_enabled,
-                'country' => get_option( 'bookly_cst_phone_default_country' ),
-            ),
-            'datePicker' => Lib\Utils\DateTime::datePickerOptions( array(
-                'yearRange' => sprintf( '%s:%s', date_create()->modify( '-100 years' )->format( 'Y' ), date( 'Y' ) ),
-                'changeYear' => true,
-            ) ),
-            'fullName' => ! Lib\Config::showFirstLastName(),
+        wp_localize_script( 'bookly-customer-dialog.js', 'BooklyL10nCustomerDialog', Proxy\Shared::prepareL10n( array(
+            'media' => is_admin(),
+            'wp_users' => (bool) $show_wp_users,
+            'start_of_week' => (int) get_option( 'start_of_week' ),
             'l10n' => array(
                 'editCustomer' => __( 'Edit customer', 'bookly-responsive-appointment-booking-tool' ),
                 'newCustomer' => __( 'New customer', 'bookly-responsive-appointment-booking-tool' ),
@@ -69,10 +47,47 @@ class Dialog extends Lib\Base\Component
                 'create' => __( 'Create', 'bookly-responsive-appointment-booking-tool' ),
                 'cancel' => __( 'Cancel', 'bookly-responsive-appointment-booking-tool' ),
                 'required' => __( 'Required', 'bookly-responsive-appointment-booking-tool' ),
+                'failed' => __( 'Something went wrong. Please try again.', 'bookly-responsive-appointment-booking-tool' ),
                 'no_result_found' => __( 'No results found', 'bookly-responsive-appointment-booking-tool' ),
-                'searching' => __( 'Searching', 'bookly-responsive-appointment-booking-tool' ),
+                'search' => __( 'Search', 'bookly-responsive-appointment-booking-tool' ),
+                'show_more' => __( 'Show more', 'bookly-responsive-appointment-booking-tool' ),
                 'image' => __( 'Image', 'bookly-responsive-appointment-booking-tool' ),
-                'delete' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' )
+                'delete' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' ),
+                'remove' => __( 'Remove', 'bookly-responsive-appointment-booking-tool' ),
+                'clear' => __( 'Clear', 'bookly-responsive-appointment-booking-tool' ),
+                'select_date' => __( 'Select date', 'bookly-responsive-appointment-booking-tool' ),
+                'month' => __( 'Month', 'bookly-responsive-appointment-booking-tool' ),
+                'year' => __( 'Year', 'bookly-responsive-appointment-booking-tool' ),
+                'no_year' => __( 'No year', 'bookly-responsive-appointment-booking-tool' ),
+                'add_tag' => __( 'Add tag', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                // The dialog deleting customers, the texts of the former one.
+                'delete_customers' => array(
+                    'title' => __( 'Delete customers', 'bookly-responsive-appointment-booking-tool' ),
+                    'question' => __( 'You are going to delete customers, are you sure?', 'bookly-responsive-appointment-booking-tool' ),
+                    'question_with_bookings' => __( 'You are going to delete customers with existing bookings. Notifications will not be sent to them.', 'bookly-responsive-appointment-booking-tool' ),
+                    'with_bookings' => __( 'Delete customers with existing bookings', 'bookly-responsive-appointment-booking-tool' ),
+                    'with_wp_users' => __( 'Delete customers\' WordPress accounts if there are any', 'bookly-responsive-appointment-booking-tool' ),
+                    'remember' => __( 'Remember my choice', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+                'preview' => array(
+                    // Items opening a dialog get an ellipsis after the original text.
+                    'edit' => __( 'Edit', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'new_appointment' => __( 'New appointment', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'appointments' => __( 'Appointments', 'bookly-responsive-appointment-booking-tool' ),
+                    'payments' => __( 'Payments', 'bookly-responsive-appointment-booking-tool' ),
+                    'delete' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'more' => __( 'More', 'bookly-responsive-appointment-booking-tool' ),
+                    'close' => __( 'Close', 'bookly-responsive-appointment-booking-tool' ),
+                    'wp_user' => __( 'WordPress user', 'bookly-responsive-appointment-booking-tool' ),
+                    'notes' => __( 'Notes', 'bookly-responsive-appointment-booking-tool' ),
+                    'download' => __( 'Download', 'bookly-responsive-appointment-booking-tool' ),
+                    'upcoming' => __( 'Upcoming', 'bookly-responsive-appointment-booking-tool' ),
+                    'past' => __( 'Past', 'bookly-responsive-appointment-booking-tool' ),
+                    /* translators: %d: number of all bookings in the list */
+                    'show_all' => __( 'Show all (%d)', 'bookly-responsive-appointment-booking-tool' ),
+                    /* translators: %s: date the customer was added */
+                    'since' => __( 'Customer since %s', 'bookly-responsive-appointment-booking-tool' ),
+                ),
             ),
         ) ) );
     }

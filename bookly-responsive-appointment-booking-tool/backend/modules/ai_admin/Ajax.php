@@ -38,7 +38,9 @@ class Ajax extends Lib\Base\Ajax
     }
 
     /**
-     * Expects: message, token (optional — a new conversation without it).
+     * Expects: message, token (optional — a new conversation without it), setting (optional —
+     * the option a field's button on the Settings page asks about: the model gets its name in
+     * a note, the chat shows only the question).
      */
     public static function aiAdminSend()
     {
@@ -64,6 +66,11 @@ class Ajax extends Lib\Base\Ajax
         $conversation->setStatus( Lib\Entities\AiConversation::STATUS_PROCESSING )->save();
 
         self::pinSiteLine( $conversation->getId() );
+
+        $setting = sanitize_key( (string) self::parameter( 'setting', '' ) );
+        if ( $setting !== '' ) {
+            self::note( $conversation->getId(), 'The user asked from the Settings page, about the option ' . $setting . '.' );
+        }
 
         $message = new Lib\Entities\AiMessage();
         $message

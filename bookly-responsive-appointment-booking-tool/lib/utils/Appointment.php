@@ -937,6 +937,7 @@ class Appointment
     private static function _getAppointmentForCalendar( $appointment_id, $display_tz )
     {
         $query = Entities\Appointment::query( 'a' )
+            ->select( '' )
             ->where( 'a.id', $appointment_id );
 
         $appointments = Calendar\Page::buildAppointmentsForCalendar( $query, $display_tz );

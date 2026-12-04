@@ -4,7 +4,7 @@ namespace Bookly\Backend\Modules\Calendar;
 use Bookly\Lib;
 use Bookly\Lib\Config;
 use Bookly\Lib\Entities\Staff;
-use Bookly\Lib\Utils\DateTime;
+use Bookly\Lib\Slots;
 use Bookly\Lib\Utils\Common;
 
 class Ajax extends Page
@@ -52,7 +52,7 @@ class Ajax extends Page
 
         if ( ! empty ( $staff_members ) ) {
             $query = self::getAppointmentsQueryForCalendar( $staff_members, $start_date, $end_date, $location_ids );
-            $appointments = self::buildAppointmentsForCalendar( $query, $display_tz );
+            $appointments = self::buildAppointmentsForCalendar( $query, $display_tz, (bool) self::parameter( 'structured' ) );
             $result = array_merge( $result, $appointments );
             $result = Proxy\Events::buildEventsForCalendar( $result, $staff_members, $start_date, $end_date, $location_ids );
             $schedule = self::buildStaffSchedule( $staff_members, $start_date, $end_date, $location_ids );
@@ -88,7 +88,10 @@ class Ajax extends Page
             return $staff->getId();
         }, $staff_members );
 
+        // Columns are listed by Page::getAppointmentsForCalendar(); the default a.* would hold every appointment
+        // column in memory for each row, which on a busy calendar exhausts the memory limit.
         $query = Lib\Entities\Appointment::query( 'a' )
+            ->select( '' )
             ->whereIn( 'st.id', $staff_ids )
             ->whereLt( 'a.start_date', $end_date->format( 'Y-m-d H:i:s' ) )
             ->whereRaw( 'DATE_ADD(a.end_date, INTERVAL a.extras_duration SECOND) >= \'%s\'', array( $start_date->format( 'Y-m-d H:i:s' ) ) );
@@ -117,144 +120,203 @@ class Ajax extends Page
     }
 
     /**
+     * Off hours of staff members as background events.
+     *
+     * Working hours are read the way the time slot search reads them: the location's own schedule and
+     * special days when the staff member has them there (Locations add-on, custom settings for location),
+     * days off, breaks, and special days over the weekly schedule. Each schedule in use (a chosen location,
+     * or the main one) gives its own layer, the way several staff members do.
+     *
      * @param Staff[] $staff_members
-     * @param $start_date
-     * @param $end_date
-     * @param $location_ids
+     * @param \DateTime $start_date
+     * @param \DateTime $end_date
+     * @param array $location_ids Location filter: ids, 'no' (without location), 'all'; empty for all
      * @return array
      */
     public static function buildStaffSchedule( $staff_members, $start_date, $end_date, $location_ids )
     {
-        $one_day = new \DateInterval( 'P1D' );
-
-        // Determine display time zone
-        $display_tz = Common::getCurrentUserTimeZone();
-
         $result = array();
-
-        // Load special days.
-        $special_days = array();
-        $staff_ids = array_map( function( $staff ) {
-            return $staff->getId();
-        }, $staff_members );
-        $schedule = Lib\Proxy\SpecialDays::getSchedule( $staff_ids, $start_date, $end_date ) ?: array();
-        foreach ( $schedule as $day ) {
-            $staff_location_ids = is_array( $location_ids )
-                ? array_unique(
-                    array_map( function( $l ) use ( $day ) {
-                        return Lib\Proxy\Locations::prepareStaffSpecialDaysLocationId( $l, $day['staff_id'] ) ?: null;
-                    }, $location_ids )
-                )
-                : array();
-            if ( ! $location_ids
-                || in_array( 'all', $location_ids, false )
-                || in_array( Lib\Proxy\Locations::prepareStaffSpecialDaysLocationId( $day['location_id'], $day['staff_id'] ) ?: null, $staff_location_ids, true ) ) {
-                $special_days[ $day['staff_id'] ][ $day['date'] ][] = $day;
-            }
+        if ( ! $staff_members ) {
+            return $result;
         }
 
+        $display_tz = Common::getCurrentUserTimeZone();
+        $per_location = Config::locationsActive() && Lib\Proxy\Locations::servicesPerLocationAllowed();
+        $staff_ids = array_map( function( $staff ) {
+            return (int) $staff->getId();
+        }, $staff_members );
+        // A night shift of the day before may reach into the shown range.
+        $from = clone $start_date;
+        $from->sub( new \DateInterval( 'P1D' ) );
+
+        $schedules = self::loadSchedules( $staff_ids, $from, $end_date, false );
+        // Without per-location settings every schedule is the main one: the location filter does not change hours.
+        $all = ! $per_location || ! $location_ids || in_array( 'all', $location_ids, false );
+        $numeric = array_map( 'intval', array_filter( (array) $location_ids, 'is_numeric' ) );
+        $main_ids = array();
+        $keys = array();
+        foreach ( $staff_ids as $staff_id ) {
+            $locations = array_diff( $schedules[ $staff_id ]->getScheduleLocations(), array( 0 ) );
+            $mine = $all ? $locations : array_intersect( $locations, $numeric );
+            // The main schedule: without per-location settings, for a staff member without locations,
+            // and for "No location" when none of the chosen locations is the staff member's.
+            if ( ! $per_location || ( ! $mine && ( $all ? ! $locations : in_array( 'no', $location_ids, true ) ) ) ) {
+                $main_ids[] = $staff_id;
+            }
+            $keys[ $staff_id ] = $mine;
+        }
+        // With per-location settings the main schedule and special days are not among the loaded ones.
+        $main = $per_location && $main_ids ? self::loadSchedules( $main_ids, $from, $end_date, true ) : $schedules;
+
+        $window_start = Slots\DatePoint::fromStrInTz( $start_date->format( 'Y-m-d H:i:s' ), $display_tz );
+        $window_end = Slots\DatePoint::fromStrInTz( $end_date->format( 'Y-m-d H:i:s' ), $display_tz );
+        $one_day = new \DateInterval( 'P1D' );
+
         foreach ( $staff_members as $staff ) {
-            // Schedule
-            $schedule = array();
-            $items = $staff->getScheduleItems();
-            $day = clone $start_date;
-            // Find previous day end time.
-            $last_end = clone $day;
-            $last_end->sub( $one_day );
-            $end_time = $items[ (int) $last_end->format( 'w' ) + 1 ]->getEndTime();
-            if ( $end_time !== null ) {
-                $end_time = explode( ':', $end_time );
-                $last_end->setTime( $end_time[0], $end_time[1] );
-            } else {
-                $last_end->setTime( 24, 0 );
+            $staff_id = (int) $staff->getId();
+            $used = array();
+            foreach ( $keys[ $staff_id ] as $location_id ) {
+                $used[] = $schedules[ $staff_id ]->getSchedule( $location_id );
             }
-            // Do the loop.
-            while ( $day < $end_date ) {
-                $start = $last_end->format( 'Y-m-d H:i:s' );
-                // Check if $day is Special Day for current staff.
-                if ( isset ( $special_days[ $staff->getId() ][ $day->format( 'Y-m-d' ) ] ) ) {
-                    $sp_days = $special_days[ $staff->getId() ][ $day->format( 'Y-m-d' ) ];
-                    $end = $sp_days[0]['date'] . ' ' . $sp_days[0]['start_time'];
-                    if ( $start < $end ) {
-                        $schedule[] = compact( 'start', 'end' );
-                    }
-                    // Breaks.
-                    foreach ( $sp_days as $sp_day ) {
-                        if ( $sp_day['break_start'] ) {
-                            $break_start = date(
-                                'Y-m-d H:i:s',
-                                strtotime( $sp_day['date'] ) + DateTime::timeToSeconds( $sp_day['break_start'] )
-                            );
-                            $break_end = date(
-                                'Y-m-d H:i:s',
-                                strtotime( $sp_day['date'] ) + DateTime::timeToSeconds( $sp_day['break_end'] )
-                            );
-                            $schedule[] = array(
-                                'start' => $break_start,
-                                'end' => $break_end,
-                            );
-                        }
-                    }
-                    $end_time = explode( ':', $sp_days[0]['end_time'] );
-                    $last_end = clone $day;
-                    $last_end->setTime( $end_time[0], $end_time[1] );
-                } else {
-                    $item = $items[ (int) $day->format( 'w' ) + 1 ];
-                    if ( $item->getStartTime() && ! $staff->isOnHoliday( $day ) ) {
-                        $end = $day->format( 'Y-m-d ' . $item->getStartTime() );
-                        if ( $start < $end ) {
-                            $schedule[] = compact( 'start', 'end' );
-                        }
-                        $last_end = clone $day;
-                        $end_time = explode( ':', $item->getEndTime() );
-                        $last_end->setTime( $end_time[0], $end_time[1] );
-
-                        // Breaks.
-                        foreach ( $item->getBreaksList() as $break ) {
-                            $break_start = date(
-                                'Y-m-d H:i:s',
-                                $day->getTimestamp() + DateTime::timeToSeconds( $break['start_time'] )
-                            );
-                            $break_end = date(
-                                'Y-m-d H:i:s',
-                                $day->getTimestamp() + DateTime::timeToSeconds( $break['end_time'] )
-                            );
-                            $schedule[] = array(
-                                'start' => $break_start,
-                                'end' => $break_end,
-                            );
-                        }
-                    }
-                }
-
-                $day->add( $one_day );
+            if ( in_array( $staff_id, $main_ids, true ) && in_array( 0, $main[ $staff_id ]->getScheduleLocations(), true ) ) {
+                $used[] = $main[ $staff_id ]->getSchedule( 0 );
             }
 
-            if ( $last_end->format( 'Ymd' ) !== $day->format( 'Ymd' ) ) {
-                $schedule[] = array(
-                    'start' => $last_end->format( 'Y-m-d H:i:s' ),
-                    'end' => $day->format( 'Y-m-d 24:00:00' ),
-                );
+            // None of the chosen locations is the staff member's: off the whole range.
+            if ( ! $used ) {
+                $used[] = null;
             }
-
-            // Add schedule to result,
-            // with appropriate time zone shift if needed
             $staff_tz = $staff->getTimeZone();
-            $convert_tz = $staff_tz && $staff_tz !== $display_tz;
-            foreach ( $schedule as $item ) {
-                if ( $convert_tz ) {
-                    $item['start'] = DateTime::convertTimeZone( $item['start'], $staff_tz, $display_tz );
-                    $item['end'] = DateTime::convertTimeZone( $item['end'], $staff_tz, $display_tz );
+            // One layer per schedule: shades stack, so the darkest is where the staff member works in none of them.
+            // Locations with the same hours give one layer, so that alike schedules do not darken the hours twice.
+            $layers = array();
+            foreach ( $used as $schedule ) {
+                $layer = array();
+                $work = array();
+                if ( $schedule ) {
+                    $day = clone $from;
+                    while ( $day < $end_date ) {
+                        $dp = Slots\DatePoint::fromStr( $day->format( 'Y-m-d' ) );
+                        if ( ! $schedule->isDayOff( $dp ) ) {
+                            foreach ( $schedule->getRanges( $dp, null, $staff_id, null, $staff_tz ) as $range ) {
+                                $work[] = $range;
+                            }
+                        }
+                        $day->add( $one_day );
+                    }
+                    usort( $work, function( $a, $b ) {
+                        return $a->start()->value()->getTimestamp() - $b->start()->value()->getTimestamp();
+                    } );
                 }
-                $result[] = array(
-                    'start' => $item['start'],
-                    'end' => $item['end'],
-                    'display' => 'background',
-                    'resourceId' => $staff->getId(),
-                );
+
+                // Gaps between working ranges within the shown range.
+                $cursor = $window_start;
+                foreach ( $work as $range ) {
+                    if ( $range->start()->gt( $cursor ) ) {
+                        $layer[] = self::offEvent( $cursor, $range->start()->lt( $window_end ) ? $range->start() : $window_end, $display_tz, $staff_id );
+                    }
+                    if ( $range->end()->gt( $cursor ) ) {
+                        $cursor = $range->end();
+                    }
+                    if ( $cursor->gte( $window_end ) ) {
+                        break;
+                    }
+                }
+                if ( $cursor->lt( $window_end ) ) {
+                    $layer[] = self::offEvent( $cursor, $window_end, $display_tz, $staff_id );
+                }
+                $layers[ md5( json_encode( $layer ) ) ] = $layer;
+            }
+            foreach ( $layers as $layer ) {
+                foreach ( $layer as $event ) {
+                    $result[] = $event;
+                }
             }
         }
 
         return $result;
+    }
+
+    /**
+     * @param Slots\DatePoint $start
+     * @param Slots\DatePoint $end
+     * @param string $display_tz
+     * @param int $staff_id
+     * @return array
+     */
+    private static function offEvent( Slots\DatePoint $start, Slots\DatePoint $end, $display_tz, $staff_id )
+    {
+        return array(
+            'start' => $start->toTz( $display_tz )->format( 'Y-m-d H:i:s' ),
+            'end' => $end->toTz( $display_tz )->format( 'Y-m-d H:i:s' ),
+            'display' => 'background',
+            'resourceId' => $staff_id,
+        );
+    }
+
+    /**
+     * Weekly schedules, days off and special days of staff members, loaded the way Slots\Finder loads them:
+     * one schedule per location (Locations add-on with custom settings for location), 0 for the main one.
+     *
+     * @param int[] $staff_ids
+     * @param \DateTime $from
+     * @param \DateTime $to
+     * @param bool $main_only Only the main schedule and special days without location, under 0
+     * @return Slots\Staff[] indexed by staff id
+     */
+    private static function loadSchedules( array $staff_ids, \DateTime $from, \DateTime $to, $main_only )
+    {
+        $staff = array();
+        foreach ( $staff_ids as $staff_id ) {
+            $staff[ $staff_id ] = new Slots\Staff();
+        }
+
+        // Working schedule.
+        $working_schedule = Lib\Entities\StaffScheduleItem::query( 'ssi' )
+            ->select( 'ssi.*, break.start_time AS break_start, break.end_time AS break_end' )
+            ->leftJoin( 'ScheduleItemBreak', 'break', 'break.staff_schedule_item_id = ssi.id' )
+            ->whereIn( 'ssi.staff_id', $staff_ids )
+            ->where( 'ssi.location_id', null )
+            ->whereNot( 'ssi.start_time', null );
+        if ( ! $main_only ) {
+            $working_schedule = Lib\Proxy\Locations::prepareWorkingSchedule( $working_schedule, $staff_ids );
+        }
+        foreach ( $working_schedule->fetchArray() as $item ) {
+            $location_id = $main_only ? 0 : (int) $item['location_id'];
+            $member = $staff[ $item['staff_id'] ];
+            if ( ! in_array( $location_id, $member->getScheduleLocations(), true ) ) {
+                $member->setSchedule( new Slots\Schedule(), $location_id );
+            }
+            $weekday = $item['day_index'] - 1;
+            $schedule = $member->getSchedule( $location_id );
+            if ( ! $schedule->hasDay( $weekday ) ) {
+                $schedule->addDay( $weekday, $item['start_time'], $item['end_time'] );
+            }
+            if ( $item['break_start'] ) {
+                $schedule->addBreak( $weekday, $item['break_start'], $item['break_end'] );
+            }
+        }
+
+        // Days off.
+        $holidays = Lib\Entities\Holiday::query( 'h' )
+            ->select( 'IF(h.repeat_event = ' . Lib\Entities\Holiday::TYPE_YEARLY . ', DATE_FORMAT(h.date, \'%%m-%%d\'), h.date) as date, h.repeat_event, h.staff_id' )
+            ->whereIn( 'h.staff_id', $staff_ids )
+            ->whereRaw( 'h.repeat_event = %d OR h.date BETWEEN %s AND %s', array( Lib\Entities\Holiday::TYPE_YEARLY, $from->format( 'Y-m-d' ), $to->format( 'Y-m-d' ) ) )
+            ->fetchArray();
+        foreach ( $holidays as $holiday ) {
+            if ( $holiday['repeat_event'] == Lib\Entities\Holiday::TYPE_EXCEPTION ) {
+                $staff[ $holiday['staff_id'] ]->addHolidayException( $holiday['date'] );
+            } else {
+                $staff[ $holiday['staff_id'] ]->addHoliday( $holiday['date'] );
+            }
+        }
+
+        // Special days; with per-location settings the search reads only the locations' ones,
+        // so the main schedule asks for the days without location.
+        foreach ( Lib\Proxy\SpecialDays::getSchedule( $staff_ids, $from, $to, $main_only ) ?: array() as $day ) {
+            $staff[ $day['staff_id'] ]->addSpecialDay( $day );
+        }
+
+        return $staff;
     }
 }

@@ -39,7 +39,8 @@ class Ajax extends Lib\Base\Ajax
         $payment->loadBy( array( 'id' => self::parameter( 'payment_id' ) ) );
 
         $payment = $payment->getId() ? $payment : false;
-        if ( $payment && ! Lib\Utils\Common::currentUserCanManagePayment( $payment->getId() ) ) {
+        $can_manage = $payment && Lib\Utils\Common::currentUserCanManagePayment( $payment->getId() );
+        if ( $payment && ! $can_manage ) {
             // Check if customer trying to get his own payment.
             $customer = Lib\Entities\Customer::query( 'c' )
                 ->select( 'c.wp_user_id' )
@@ -85,6 +86,8 @@ class Ajax extends Lib\Base\Ajax
             );
 
             $data['payment']['created_at'] = Lib\Utils\DateTime::applyStaffTimeZone( $data['payment']['created_at'] );
+            // Dates are shown as the payments list shows them: in the language of the site, with its declension.
+            $data['payment']['created_format'] = Lib\Utils\DateTime::formatDateTime( $data['payment']['created_at'] );
             if ( isset( $data['payment']['gateway_ref_id'] )
                 && $payment->getType() === Lib\Entities\Payment::TYPE_WOOCOMMERCE
                 && current_user_can( 'edit_post', $data['payment']['gateway_ref_id'] )
@@ -104,12 +107,19 @@ class Ajax extends Lib\Base\Ajax
                 }
             }
             $data['refundable'] = $refundable;
+            // What the current user may do with this payment: a customer only looks at own payments,
+            // a staff member changes payments of own appointments, the invoice number is for supervisors.
+            $data['can'] = array(
+                'manage' => $can_manage,
+                'invoice' => $can_manage && Lib\Utils\Common::isCurrentUserSupervisor(),
+            );
 
             foreach ( $data['payment']['items'] as &$item ) {
                 if ( isset( $item['units'], $item['duration'] ) && $item['units'] > 1 ) {
                     $item['service_name'] .= ' (' . Lib\Utils\DateTime::secondsToInterval( $item['duration'] ) . ')';
                 }
                 $item['appointment_date'] = isset( $item['appointment_date'] ) ? Lib\Utils\DateTime::applyStaffTimeZone( $item['appointment_date'] ) : '';
+                $item['appointment_format'] = $item['appointment_date'] ? Lib\Utils\DateTime::formatDateTime( $item['appointment_date'] ) : '';
             }
             $data = Proxy\Shared::preparePaymentDetails( $data, $payment );
 
@@ -120,6 +130,7 @@ class Ajax extends Lib\Base\Ajax
                 ->fetchArray();
             foreach ( $data['child_payments'] as &$item ) {
                 $item['type_text'] = Lib\Entities\Payment::typeToString( $item['type'] );
+                $item['created_format'] = Lib\Utils\DateTime::formatDate( $item['created_at'] );
             }
             wp_send_json_success( $data );
         }

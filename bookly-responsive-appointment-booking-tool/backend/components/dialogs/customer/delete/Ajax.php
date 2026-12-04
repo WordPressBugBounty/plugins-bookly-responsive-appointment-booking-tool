@@ -97,9 +97,16 @@ class Ajax extends Lib\Base\Ajax
             $with_events   = false;
             $with_wp_users = false;
         }
+        // The WordPress accounts the current user may delete with the customers (see Customer::deleteWithWPUser()).
+        $wp_users = current_user_can( 'delete_users' ) && Lib\Entities\Customer::query()
+            ->whereIn( 'id', $customer_ids )
+            ->whereNot( 'wp_user_id', null )
+            ->whereNot( 'wp_user_id', get_current_user_id() )
+            ->count() > 0;
         wp_send_json_success( array(
             'with_events'   => $with_events,
             'with_wp_users' => $with_wp_users,
+            'wp_users'      => $wp_users,
             'remember'      => $remember,
             'exists_events' => $events || $tasks,
         ) );

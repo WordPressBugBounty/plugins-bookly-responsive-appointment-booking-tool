@@ -40,7 +40,7 @@ use Bookly\Lib\Utils\Common;
     </div>
     <?php Proxy\Pro::renderImportDialog() ?>
     <?php Proxy\Pro::renderExportDialog( $datatable['settings'], $datatable['titles'] ) ?>
-    <?php Dialogs\Customer\Delete\Dialog::render() ?>
     <?php Dialogs\TableSettings\Dialog::render() ?>
     <?php Dialogs\Customer\Edit\Dialog::render() ?>
+    <?php Dialogs\Appointment\Card\Dialog::render() ?>
 </div>

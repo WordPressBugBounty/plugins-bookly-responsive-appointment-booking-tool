@@ -376,6 +376,8 @@
                 popoverDropOrphan();
             },
             theme: function (theme) {
+                // The classic calendar styles (bootstrap/scss/bookly/_eventcalendar.scss) apply to this class only.
+                theme.calendar += ' bookly-ec-classic';
                 theme.button = 'btn btn-default';
                 theme.buttonGroup = 'btn-group';
                 theme.active = 'active';

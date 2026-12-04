@@ -22,6 +22,56 @@ jQuery(function ($) {
         }
     }
 
+    // New tags of a saved customer join the tag filter of the list.
+    function customerSaved(result) {
+        if (result && result.new_tags.length) {
+            BooklyL10n.tagsData.list = BooklyL10n.tagsData.list.concat(result.new_tags);
+        }
+        bt.reload();
+    }
+
+    /**
+     * Customer card of a row. Every action closes it. Editing ends on the list, as for
+     * services and staff; a new appointment and an appointment opened from the card bring
+     * the card back when they are closed.
+     */
+    function showPreview(row) {
+        const back = function () { showPreview(row); };
+        BooklyCustomerDialog.showPreview({
+            customerId: row.id,
+            onEdit: function () {
+                BooklyCustomerDialog.showDialog({
+                    customerId: row.id,
+                    onDone: function (customer, result) { customerSaved(result); },
+                });
+            },
+            onNewAppointment: BooklyL10n.createWithWizard && typeof BooklyBookingWizard !== 'undefined' ? function () {
+                BooklyBookingWizard.showDialog({
+                    customer: { id: row.id, full_name: row.full_name, email: row.email, phone: row.phone },
+                    onSaved: function () { bt.reload(); },
+                    onClose: back,
+                });
+            } : null,
+            onAppointments: function () {
+                window.location.href = BooklyL10n.appointmentsUrl + '#customer=' + row.id;
+            },
+            onPayments: function () {
+                window.location.href = BooklyL10n.paymentsUrl + '#customer=' + row.id;
+            },
+            onDelete: function () {
+                $customersList.trigger('bookly:customers-delete', [[row.id]]);
+            },
+            onOpenAppointment: typeof BooklyAppointmentCard !== 'undefined' ? function (appointmentId) {
+                BooklyAppointmentCard.showCard(getBooklyModalContainer('bookly-appointment-card'), {
+                    appointmentId: appointmentId,
+                    onChanged: function () { bt.reload(); },
+                    onDeleted: function () { bt.reload(); },
+                    onClose: back,
+                });
+            } : null,
+        });
+    }
+
     /**
      * Init Columns. The `image` column is rendered inline inside `full_name` so it
      * shares vertical space with the customer name.
@@ -83,7 +133,7 @@ jQuery(function ($) {
                     data: column,
                     render: function (data) {
                         return data
-                            ? '<span style="white-space: nowrap;">'
+                            ? '<span style="white-space: nowrap;" dir="ltr">'
                                 + window.booklyIntlTelInput.utils.formatNumber(BooklyDatatables.escapeHtml(data), null, window.booklyIntlTelInput.utils.numberFormat.INTERNATIONAL)
                                 + '</span>'
                             : '';
@@ -166,16 +216,7 @@ jQuery(function ($) {
             actions: ['bookly-new-customer', 'bookly-import-customers']
         },
         edit: function (row) {
-            BooklyCustomerDialog.showDialog({
-                action: 'load',
-                customerId: row.id,
-                onDone: function (customer, result) {
-                    bt.reload();
-                    if (result && result.new_tags.length) {
-                        BooklyL10n.tagsData.list = BooklyL10n.tagsData.list.concat(result.new_tags);
-                    }
-                }
-            });
+            showPreview(row);
         },
         checked: function (rows) {
             const actions = [];
@@ -240,12 +281,7 @@ jQuery(function ($) {
                 click: function () {
                     BooklyCustomerDialog.showDialog({
                         action: 'create',
-                        onDone: function (customer, result) {
-                            if (result && result.new_tags.length) {
-                                BooklyL10n.tagsData.list = BooklyL10n.tagsData.list.concat(result.new_tags);
-                            }
-                            bt.reload();
-                        }
+                        onDone: function (customer, result) { customerSaved(result); }
                     });
                 }
             });
@@ -263,6 +299,20 @@ jQuery(function ($) {
     $customersList.on('click', '[data-download-file]', function (e) {
         e.preventDefault();
         window.open(ajaxurl + (ajaxurl.indexOf('?') > 0 ? '&' : '?') + 'action=bookly_files_download&slug=' + $(this).data('download-file') + '&csrf_token=' + BooklyL10nGlobal.csrf_token, '_blank');
+    });
+
+    /**
+     * Delete customers: the checked rows, or the ids given with the event (the customer card).
+     */
+    $customersList.on('bookly:customers-delete', function (e, ids) {
+        const customers = ids || bt.getCheckedRows().map(function (row) { return row.id; });
+        if (!customers.length) {
+            return;
+        }
+        BooklyCustomerDialog.showDelete({
+            ids: customers,
+            onDeleted: function () { bt.reload(); },
+        });
     });
 
     /**

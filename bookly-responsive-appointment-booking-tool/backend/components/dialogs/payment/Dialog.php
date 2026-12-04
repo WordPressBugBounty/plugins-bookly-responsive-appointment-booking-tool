@@ -16,7 +16,7 @@ class Dialog extends Lib\Base\Component
         ) );
 
         self::enqueueScripts( array(
-            'module' => array( 'js/payment-details-dialog.js' => array( 'bookly-backend-globals' ), ),
+            'module' => array( 'js/payment-details-dialog.js' => array( 'bookly-backend-globals', 'moment' ), ),
         ) );
 
         $types = array();
@@ -35,7 +35,6 @@ class Dialog extends Lib\Base\Component
             'moment_format_date' => Lib\Utils\DateTime::convertFormat( 'date', Lib\Utils\DateTime::FORMAT_MOMENT_JS ),
             'moment_format_time' => Lib\Utils\DateTime::convertFormat( 'time', Lib\Utils\DateTime::FORMAT_MOMENT_JS ),
             'format_price' => Lib\Utils\Price::formatOptions(),
-            'can_edit' => (int) ( Lib\Utils\Common::isCurrentUserSupervisor() || Lib\Utils\Common::isCurrentUserStaff() ),
             'l10n' => array(
                 'amount' => __( 'Amount', 'bookly-responsive-appointment-booking-tool' ),
                 'apply' => __( 'Apply', 'bookly-responsive-appointment-booking-tool' ),
@@ -47,10 +46,15 @@ class Dialog extends Lib\Base\Component
                 'gift_card_discount' => __( 'Gift card discount', 'bookly-responsive-appointment-booking-tool' ),
                 'customer' => __( 'Customer', 'bookly-responsive-appointment-booking-tool' ),
                 'date' => __( 'Date', 'bookly-responsive-appointment-booking-tool' ),
+                'delete' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' ),
                 'deposit' => _x( 'Deposit', 'portion of the payment', 'bookly-responsive-appointment-booking-tool' ),
+                'edit' => __( 'Edit', 'bookly-responsive-appointment-booking-tool' ),                'failed' => __( 'Something went wrong. Please try again.', 'bookly-responsive-appointment-booking-tool' ),
+                'more' => __( 'More', 'bookly-responsive-appointment-booking-tool' ),
+                'required' => __( 'Required', 'bookly-responsive-appointment-booking-tool' ),
                 'discount' => __( 'Discount', 'bookly-responsive-appointment-booking-tool' ),
                 'child_payment' => __( 'Additional payment', 'bookly-responsive-appointment-booking-tool' ),
                 'checkout_url' => __( 'Copy checkout URL', 'bookly-responsive-appointment-booking-tool' ),
+                'copied' => __( 'Copied to clipboard', 'bookly-responsive-appointment-booking-tool' ),
                 'due' => __( 'Due', 'bookly-responsive-appointment-booking-tool' ),
                 'group_discount' => __( 'Group discount', 'bookly-responsive-appointment-booking-tool' ),
                 'manual_adjustment' => __( 'Manual adjustment', 'bookly-responsive-appointment-booking-tool' ),
@@ -68,6 +72,8 @@ class Dialog extends Lib\Base\Component
                 'status' => __( 'Status', 'bookly-responsive-appointment-booking-tool' ),
                 'subtotal' => __( 'Subtotal', 'bookly-responsive-appointment-booking-tool' ),
                 'tax' => __( 'Tax', 'bookly-responsive-appointment-booking-tool' ),
+                'tax_included' => __( 'Prices include tax.', 'bookly-responsive-appointment-booking-tool' ),
+                'tax_excluded' => __( 'Tax is added to the prices.', 'bookly-responsive-appointment-booking-tool' ),
                 'tips' => __( 'Tips', 'bookly-responsive-appointment-booking-tool' ),
                 'total' => __( 'Total', 'bookly-responsive-appointment-booking-tool' ),
                 'type' => __( 'Type', 'bookly-responsive-appointment-booking-tool' ),

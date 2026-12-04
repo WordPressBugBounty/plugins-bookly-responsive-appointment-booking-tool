@@ -12,7 +12,7 @@ namespace Bookly\Lib\AiAdmin;
 abstract class Rules
 {
     /** Plugin version the knowledge base was built for. */
-    const PLUGIN_VERSION = '28.9';
+    const PLUGIN_VERSION = '29.1';
 
     /**
      * Options and entity fields, keyed "option:<name>" or "field:<entity>.<field>".
@@ -267,7 +267,7 @@ abstract class Rules
                         'step' => 1
                     )
                 ),
-                'label' => 'Sync appointments history (past and future)',
+                'label' => 'Days in the future',
                 'path' => array( 'Settings', 'Apple Calendar' ),
                 'page' => 'settings',
                 'tab' => 'apple_calendar',
@@ -302,7 +302,7 @@ abstract class Rules
                         'step' => 1
                     )
                 ),
-                'label' => 'Sync appointments history (past and future)',
+                'label' => 'Days in the past',
                 'path' => array( 'Settings', 'Apple Calendar' ),
                 'page' => 'settings',
                 'tab' => 'apple_calendar',
@@ -2322,7 +2322,7 @@ abstract class Rules
                 'values' => array(
                     'codes' => true
                 ),
-                'label' => 'Calendar',
+                'label' => 'Appointment with one participant',
                 'path' => array( 'Settings', 'Calendar' ),
                 'page' => 'settings',
                 'tab' => 'calendar'
@@ -2781,7 +2781,7 @@ abstract class Rules
                 'edit' => array(),
                 'save' => 'set_option',
                 'type' => 'int',
-                'label' => 'Image',
+                'label' => 'Company logo',
                 'path' => array( 'Settings', 'Company' ),
                 'page' => 'settings',
                 'tab' => 'company'
@@ -3880,7 +3880,7 @@ abstract class Rules
                         'step' => 1
                     )
                 ),
-                'label' => 'Sync appointments history (past and future)',
+                'label' => 'Show events ahead, days',
                 'path' => array( 'Settings', 'Google Calendar' ),
                 'page' => 'settings',
                 'tab' => 'google_calendar',
@@ -3911,7 +3911,7 @@ abstract class Rules
                         'step' => 1
                     )
                 ),
-                'label' => 'Sync appointments history (past and future)',
+                'label' => 'Import past events, days',
                 'path' => array( 'Settings', 'Google Calendar' ),
                 'page' => 'settings',
                 'tab' => 'google_calendar',
@@ -3946,20 +3946,49 @@ abstract class Rules
                 'tab' => 'google_calendar',
                 'addon' => 'advanced-google-calendar'
             ),
-            'option:bookly_gc_limit_events' => array(
+            'option:bookly_gc_hidden_statuses' => array(
                 'read' => array( 'admin' ),
-                'edit' => array( 'admin' ),
+                'edit' => array(),
                 'save' => 'set_option',
-                'warnings' => array(
-                    array(
-                        'id' => 'option:bookly_gc_limit_events#1',
-                        'when' => 'always',
-                        'while' => array(
-                            'ref' => 'option:bookly_gc_sync_mode',
-                            'is' => '1.5-way'
+                'type' => 'list',
+                'values' => array(
+                    'pairs' => array(
+                        array(
+                            'value' => 'pending',
+                            'label' => 'Pending'
+                        ),
+                        array(
+                            'value' => 'approved',
+                            'label' => 'Approved'
+                        ),
+                        array(
+                            'value' => 'cancelled',
+                            'label' => 'Cancelled'
+                        ),
+                        array(
+                            'value' => 'rejected',
+                            'label' => 'Rejected'
+                        ),
+                        array(
+                            'value' => 'waitlisted',
+                            'label' => 'On waiting list'
+                        ),
+                        array(
+                            'value' => 'done',
+                            'label' => 'Done'
                         )
                     )
                 ),
+                'label' => 'Appointment statuses shown in Google Calendar',
+                'path' => array( 'Settings', 'Google Calendar' ),
+                'page' => 'settings',
+                'tab' => 'google_calendar',
+                'addon' => 'pro'
+            ),
+            'option:bookly_gc_limit_events' => array(
+                'read' => array( 'admin' ),
+                'edit' => array(),
+                'save' => 'set_option',
                 'type' => 'enum',
                 'values' => array(
                     'pairs' => array(
@@ -4001,6 +4030,22 @@ abstract class Rules
                 'path' => array( 'Settings', 'Google Calendar' ),
                 'page' => 'settings',
                 'tab' => 'google_calendar',
+                'addon' => 'pro'
+            ),
+            'option:bookly_gc_problems' => array(
+                'hidden' => true,
+                'addon' => 'pro'
+            ),
+            'option:bookly_gc_push_asked' => array(
+                'hidden' => true,
+                'addon' => 'pro'
+            ),
+            'option:bookly_gc_push_key' => array(
+                'hidden' => true,
+                'addon' => 'pro'
+            ),
+            'option:bookly_gc_statuses_changed' => array(
+                'hidden' => true,
                 'addon' => 'pro'
             ),
             'option:bookly_gc_sync_mode' => array(
@@ -6790,7 +6835,7 @@ abstract class Rules
                         'step' => 1
                     )
                 ),
-                'label' => 'Sync appointments history (past and future)',
+                'label' => 'Days in the future',
                 'path' => array( 'Settings', 'Outlook Calendar' ),
                 'page' => 'settings',
                 'tab' => 'outlook_calendar',
@@ -6821,7 +6866,7 @@ abstract class Rules
                         'step' => 1
                     )
                 ),
-                'label' => 'Sync appointments history (past and future)',
+                'label' => 'Days in the past',
                 'path' => array( 'Settings', 'Outlook Calendar' ),
                 'page' => 'settings',
                 'tab' => 'outlook_calendar',
@@ -8857,6 +8902,17 @@ abstract class Rules
                 'read' => array( 'admin' ),
                 'edit' => array( 'admin' ),
                 'save' => 'set_option',
+                'constraints' => array(
+                    array(
+                        'id' => 'needs_booking_product_when_wc_on',
+                        'when' => array(
+                            'ref' => 'option:bookly_wc_enabled',
+                            'is' => '1'
+                        ),
+                        'not_in' => array( '0', '' ),
+                        'message' => 'While WooCommerce is enabled a Booking product must stay selected.'
+                    )
+                ),
                 'type' => 'int',
                 'values' => array(
                     'resolver' => array(
@@ -9750,12 +9806,7 @@ abstract class Rules
             'field:custom_status.id' => array(
                 'read' => array( 'admin' ),
                 'edit' => array(),
-                'type' => 'int',
-                'label' => 'ID',
-                'path' => array( 'Settings', 'Custom Statuses' ),
-                'page' => 'settings',
-                'tab' => 'custom_statuses',
-                'addon' => 'custom-statuses'
+                'type' => 'int'
             ),
             'field:custom_status.name' => array(
                 'read' => array( 'admin' ),
@@ -9773,7 +9824,7 @@ abstract class Rules
                 'edit' => array( 'admin' ),
                 'save' => 'sync_custom_statuses_order',
                 'type' => 'int',
-                'label' => 'Order…',
+                'label' => 'Custom Statuses',
                 'path' => array( 'Settings', 'Custom Statuses' ),
                 'page' => 'settings',
                 'tab' => 'custom_statuses',

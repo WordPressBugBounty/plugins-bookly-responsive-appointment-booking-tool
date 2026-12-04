@@ -4,7 +4,7 @@ namespace Bookly\Lib\Proxy;
 use Bookly\Lib\Base;
 
 /**
- * @method static array getSchedule( array $staff_ids, \DateTime $start_date, \DateTime $end_date ) Get special days with breaks for given staff ids.
+ * @method static array getSchedule( array $staff_ids, \DateTime $start_date, \DateTime $end_date, bool $main_only = false ) Get special days with breaks for given staff ids; $main_only - only days without location, even with custom settings for location.
  * @method static array getServiceSchedule( int|array $service_id, \DateTime $start_date, \DateTime $end_date ) Get service schedule ( working time & breaks ).
  * @method static array getDaysAndTimes() Get days and times for the first step of booking.
  * @method static array getServiceSpecialDays( int $service_id ) Special days of a service sorted by date: array( array( 'id', 'date', 'start_time', 'end_time', 'breaks' => array( array( 'start_time', 'end_time' ) ) ) ).

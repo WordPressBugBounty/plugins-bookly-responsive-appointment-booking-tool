@@ -14,7 +14,8 @@ use Bookly\Lib;
  * @method static string getFullAddressByCustomerData( array $data ) Get address string from customer data.
  * @method static string getCustomerTimezone( string|null $time_zone, string $time_zone_offset ) Get last appointment timezone for customer.
  * @method static array  getDisplayedAddressFields() Get displayed address fields.
- * @method static array  getGoogleCalendarBookings( array $staff_ids, Lib\Slots\DatePoint $dp ) Get bookings fromGoogle Calendar  for Finder.
+ * @method static array  getGoogleCalendarBookings( array $staff_ids, Lib\Slots\DatePoint $dp, Lib\Slots\DatePoint $end_dp = null ) Get bookings from Google Calendar for Finder within given period.
+ * @method static array  getGoogleCalendarProblems() Staff members whose Google Calendar needs the admin, staff id => revoked | copied | calendar.
  * @method static string getGoogleCalendarSyncMode() Get Google Calendar synchronization mode ( 1-way, 1.5-way, 2-way. null means Google Calendar integration is not configured ).
  * @method static string|null getLastCustomerLocale( int $customer_id ) Get last appointment locale for customer.
  * @method static string getLastCustomerTimezone( int $customer_id ) Get last appointment timezone for customer.

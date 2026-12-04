@@ -97,6 +97,12 @@ namespace Bookly\Backend\Modules\Payments\Proxy
     abstract class Taxes extends \Bookly\Lib\Base\Proxy{}
 }
 
+namespace Bookly\Backend\Modules\Settings\Proxy
+{
+    abstract class CustomStatuses extends \Bookly\Lib\Base\Proxy{}
+    abstract class Mailchimp extends \Bookly\Lib\Base\Proxy{}
+}
+
 namespace Bookly\Backend\Modules\Sms\Proxy
 {
     abstract class Shared extends \Bookly\Lib\Base\Proxy{}

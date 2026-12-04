@@ -2,7 +2,7 @@
 namespace Bookly\Backend\Modules\Settings;
 
 use Bookly\Lib;
-use Bookly\Backend\Components\Schedule\Component as ScheduleComponent;
+use Bookly\Backend\Components\Settings\Schema;
 use Bookly\Lib\Entities\CustomerAppointment;
 
 class Page extends Lib\Base\Ajax
@@ -12,87 +12,84 @@ class Page extends Lib\Base\Ajax
      */
     public static function render()
     {
-        /** @var \WP_Locale $wp_locale */
-        global $wp_locale;
-
         wp_enqueue_media();
         self::enqueueStyles( array(
-            'wp' => array( 'wp-color-picker' ),
             'backend' => array( 'css/fontawesome-all.min.css' ),
             'alias' => array( 'bookly-backend-globals', ),
         ) );
 
         self::enqueueScripts( array(
-            'wp' => array( 'wp-color-picker' ),
-            'backend' => array(
-                'js/sortable.min.js' => array( 'jquery' ),
-                'js/jCal.js' => array( 'jquery' ),
-                'js/range-tools.js' => array( 'bookly-backend-globals' ),
+            'module' => array(
+                // The country lists of the form are taken from intlTelInput.
+                'js/settings-form.js' => array( 'bookly-backend-globals', 'bookly-intlTelInput.min.js' ),
+                'js/settings.js' => array( 'bookly-settings-form.js' ),
             ),
-            'module' => array( 'js/settings.js' => array( 'bookly-intlTelInput.min.js', 'bookly-sortable.min.js', 'bookly-range-tools.js' ) ),
             'frontend' => array( 'js/intlTelInput.min.js' => array( 'jquery' ), ),
         ) );
 
-        $current_tab = self::hasParameter( 'tab' ) ? self::parameter( 'tab' ) : 'general';
-        $alert = array( 'success' => array(), 'error' => array() );
-
-        // Save the settings.
-        if ( ! empty ( $_POST ) && self::csrfTokenValid() ) {
-            $alert = self::saveTab( self::parameter( 'tab' ), self::parameters() );
-        }
-
         Proxy\Shared::enqueueAssets();
 
-        wp_localize_script( 'bookly-settings.js', 'BooklyL10n', array(
-            'alert' => $alert,
-            'current_tab' => $current_tab,
-            'default_country' => get_option( 'bookly_cst_phone_default_country' ),
-            'holidays' => self::_getHolidays(),
-            'loading_img' => plugins_url( 'bookly-responsive-appointment-booking-tool/backend/resources/images/loading.gif' ),
-            'firstDay' => get_option( 'start_of_week' ),
-            'days' => array_values( $wp_locale->weekday_abbrev ),
-            'months' => array_values( $wp_locale->month ),
-            'close' => __( 'Close', 'bookly-responsive-appointment-booking-tool' ),
-            'repeat' => __( 'Repeat every year', 'bookly-responsive-appointment-booking-tool' ),
-            'we_are_not_working' => __( 'We are not working on this day', 'bookly-responsive-appointment-booking-tool' ),
-            'excluded_from_repeat' => __( 'This day is excluded from the repeating day off', 'bookly-responsive-appointment-booking-tool' ),
-            'sample_price' => number_format_i18n( 10, 3 ),
-            'are_you_sure' => __( 'Are you sure?', 'bookly-responsive-appointment-booking-tool' ),
-            'datePicker' => Lib\Utils\DateTime::datePickerOptions(),
-            'dateRange' => Lib\Utils\DateTime::dateRangeOptions( array( 'lastMonth' => __( 'Last month', 'bookly-responsive-appointment-booking-tool' ), ) ),
-            'stripeCloudMetadata' => get_option( 'bookly_cloud_stripe_metadata', array() ),
-            'zeroRecords' => __( 'No records for selected period.', 'bookly-responsive-appointment-booking-tool' ),
-            'processing' => __( 'Processing', 'bookly-responsive-appointment-booking-tool' ) . '…',
-            'emptyTable' => __( 'No data available in table', 'bookly-responsive-appointment-booking-tool' ),
-            'showMore' => __( 'Show more', 'bookly-responsive-appointment-booking-tool' ),
-            'noResultsFound' => __( 'No results found', 'bookly-responsive-appointment-booking-tool' ),
-        ) );
-        $values = array();
-        foreach ( Lib\Config::getTimeSlotLengthOptions() as $duration ) {
-            $values['bookly_gen_time_slot_length'][] = array( $duration, Lib\Utils\DateTime::secondsToInterval( $duration * MINUTE_IN_SECONDS ) );
-        }
-        foreach (
-            Lib\Proxy\CustomStatuses::prepareAllStatuses( array(
-                Lib\Entities\CustomerAppointment::STATUS_APPROVED,
-                Lib\Entities\CustomerAppointment::STATUS_PENDING,
-            ) ) as $status
-        ) {
-            $values['statuses'][] = array( $status, Lib\Entities\CustomerAppointment::statusToString( $status ) );
-        }
-        $values['colors_status'] = Lib\Proxy\Shared::prepareColorsStatuses( array(
-            CustomerAppointment::STATUS_PENDING => get_option( 'bookly_appointment_status_pending_color' ),
-            CustomerAppointment::STATUS_APPROVED => get_option( 'bookly_appointment_status_approved_color' ),
-            CustomerAppointment::STATUS_CANCELLED => get_option( 'bookly_appointment_status_cancelled_color' ),
-            CustomerAppointment::STATUS_REJECTED => get_option( 'bookly_appointment_status_rejected_color' ),
-        ) );
-        if ( Lib\Config::proActive() ) {
-            $values['colors_status']['mixed'] = get_option( 'bookly_appointment_status_mixed_color' );
+        $tabs = self::schemaData();
+        $menu = self::menu( $tabs );
+        $current = self::parameter( 'tab' );
+        if ( ! in_array( $current, array_map( function ( $item ) { return $item['tab']; }, $menu ), true ) ) {
+            $current = 'general';
         }
 
-        $payments = self::_getPayments();
-        $business_hours = self::_getBusinessHours();
+        wp_localize_script( 'bookly-settings-form.js', 'BooklySettingsFormL10n', array(
+            'tabs' => $tabs,
+            'menu' => $menu,
+            'groups' => array(
+                'business' => __( 'Business', 'bookly-responsive-appointment-booking-tool' ),
+                'booking' => __( 'Booking', 'bookly-responsive-appointment-booking-tool' ),
+                'calendars' => __( 'Calendars', 'bookly-responsive-appointment-booking-tool' ),
+                'integrations' => __( 'Integrations', 'bookly-responsive-appointment-booking-tool' ),
+            ),
+            'current' => $current,
+            'assistant' => \Bookly\Backend\Modules\AiAdmin\Launcher::shown(),
+            'l10n' => array(
+                'askAssistant' => __( 'Ask the assistant about this setting', 'bookly-responsive-appointment-booking-tool' ),
+                /* translators: %s: label of a setting */
+                'askAssistantQuestion' => __( 'Explain the setting "%s".', 'bookly-responsive-appointment-booking-tool' ),
+                'save' => __( 'Save', 'bookly-responsive-appointment-booking-tool' ),
+                'saved' => __( 'Settings saved.', 'bookly-responsive-appointment-booking-tool' ),
+                'changes' => __( 'Unsaved changes', 'bookly-responsive-appointment-booking-tool' ),
+                'noChanges' => __( 'No changes', 'bookly-responsive-appointment-booking-tool' ),
+                'changed' => __( 'changed', 'bookly-responsive-appointment-booking-tool' ),
+                'revert' => __( 'Undo this change', 'bookly-responsive-appointment-booking-tool' ),
+                'empty' => __( 'empty', 'bookly-responsive-appointment-booking-tool' ),
+                'enabled' => __( 'Enabled', 'bookly-responsive-appointment-booking-tool' ),
+                'disabled' => __( 'Disabled', 'bookly-responsive-appointment-booking-tool' ),
+                'show' => __( 'Show', 'bookly-responsive-appointment-booking-tool' ),
+                'hide' => __( 'Hide', 'bookly-responsive-appointment-booking-tool' ),
+                'search' => __( 'Search', 'bookly-responsive-appointment-booking-tool' ),
+                'noResults' => __( 'No results found', 'bookly-responsive-appointment-booking-tool' ),
+                'remove' => __( 'Remove', 'bookly-responsive-appointment-booking-tool' ),
+                'codes' => __( 'Codes', 'bookly-responsive-appointment-booking-tool' ),
+                'copy' => __( 'Copy', 'bookly-responsive-appointment-booking-tool' ),
+                'openLink' => __( 'Open in a new tab', 'bookly-responsive-appointment-booking-tool' ),
+                'image' => __( 'Image', 'bookly-responsive-appointment-booking-tool' ),
+                'delete' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' ),
+                'close' => __( 'Close', 'bookly-responsive-appointment-booking-tool' ),
+                'smtpTestTitle' => __( 'Test email', 'bookly-responsive-appointment-booking-tool' ),
+                'smtpTestTo' => __( 'Recipient email', 'bookly-responsive-appointment-booking-tool' ),
+                'smtpTestSend' => __( 'Send', 'bookly-responsive-appointment-booking-tool' ),
+                'smtpTestSuccess' => __( 'Success', 'bookly-responsive-appointment-booking-tool' ),
+                'smtpTestFailed' => __( 'Failed', 'bookly-responsive-appointment-booking-tool' ),
+                'order' => __( 'Order of payment methods', 'bookly-responsive-appointment-booking-tool' ),
+                'orderHelp' => __( 'Drag the cards to change the order in which customers see the payment methods.', 'bookly-responsive-appointment-booking-tool' ),
+                'fixErrors' => __( 'Please correct the highlighted fields.', 'bookly-responsive-appointment-booking-tool' ),
+                'error' => __( 'Error', 'bookly-responsive-appointment-booking-tool' ),
+                'leave' => __( 'You have unsaved changes. Leave the page?', 'bookly-responsive-appointment-booking-tool' ),
+                'none' => __( 'None', 'bookly-responsive-appointment-booking-tool' ),
+                'all' => __( 'All', 'bookly-responsive-appointment-booking-tool' ),
+                /* translators: %s: number of selected items */
+                'selectedN' => __( '%s selected', 'bookly-responsive-appointment-booking-tool' ),
+                'codeEditor' => Lib\Utils\Codes::editorL10n(),
+            ),
+        ) );
 
-        self::renderTemplate( 'index', compact( 'values', 'payments', 'business_hours' ) );
+        self::renderTemplate( 'index' );
     }
 
     /**
@@ -133,7 +130,6 @@ class Page extends Lib\Base\Ajax
                 update_option( 'bookly_cal_month_view_style', $request->get( 'bookly_cal_month_view_style' ) );
                 update_option( 'bookly_cal_coloring_mode', $request->get( 'bookly_cal_coloring_mode' ) );
                 update_option( 'bookly_cal_show_new_appointments_badge', $request->get( 'bookly_cal_show_new_appointments_badge' ) );
-                update_option( 'bookly_cal_last_seen_appointment', $request->get( 'bookly_cal_last_seen_appointment' ) );
                 update_option( 'bookly_cal_scrollable_calendar', $request->get( 'bookly_cal_scrollable_calendar' ) );
                 update_option( 'bookly_legacy_calendar', $request->get( 'bookly_legacy_calendar' ) );
                 foreach ( $request->get( 'status' ) as $status => $color ) {
@@ -236,6 +232,10 @@ class Page extends Lib\Base\Ajax
                 update_option( 'bookly_appointments_create_with_wizard', $request->get( 'bookly_appointments_create_with_wizard' ) );
                 $alert['success'][] = __( 'Settings saved.', 'bookly-responsive-appointment-booking-tool' );
                 break;
+            case 'holidays':
+                Lib\Utils\Holidays::setCompanyList( (array) $request->get( 'days_off', array() ) );
+                $alert['success'][] = __( 'Settings saved.', 'bookly-responsive-appointment-booking-tool' );
+                break;
             case 'company':  // Company form.
                 update_option( 'bookly_co_address', $request->get( 'bookly_co_address' ) );
                 update_option( 'bookly_co_logo_attachment_id', $request->get( 'bookly_co_logo_attachment_id' ) );
@@ -254,88 +254,64 @@ class Page extends Lib\Base\Ajax
     }
 
     /**
-     * Get holidays.
+     * Tabs drawn by the Svelte settings form.
      *
-     * @return array
+     * @return array tab => description (Components\Settings\Schema)
      */
-    protected static function _getHolidays()
+    protected static function schemaTabs()
     {
-        $collection = Lib\Entities\Holiday::query()->where( 'staff_id', null )->fetchArray();
-        $holidays = array();
-        if ( count( $collection ) ) {
-            foreach ( $collection as $holiday ) {
-                $holidays[ $holiday['id'] ] = array(
-                    'm' => (int) date( 'm', strtotime( $holiday['date'] ) ),
-                    'd' => (int) date( 'd', strtotime( $holiday['date'] ) ),
-                );
-                // If not repeated holiday, add the year
-                if ( $holiday['repeat_event'] != Lib\Entities\Holiday::TYPE_YEARLY ) {
-                    $holidays[ $holiday['id'] ]['y'] = (int) date( 'Y', strtotime( $holiday['date'] ) );
-                }
-                // The day is excluded from a repeated holiday
-                if ( $holiday['repeat_event'] == Lib\Entities\Holiday::TYPE_EXCEPTION ) {
-                    $holidays[ $holiday['id'] ]['exception'] = true;
-                }
-            }
-        }
-
-        return $holidays;
+        return Proxy\Shared::prepareSchemaTabs( array(
+            'general' => GeneralSchema::items(),
+            'payments' => PaymentsSchema::items(),
+            'customers' => CustomersSchema::items(),
+            'calendar' => CalendarSchema::items(),
+            'business_hours' => BusinessHoursSchema::items(),
+            'holidays' => HolidaysSchema::items(),
+            'url' => UrlSchema::items(),
+            'company' => CompanySchema::items(),
+            'appointments' => AppointmentsSchema::items(),
+        ) );
     }
 
     /**
-     * @return ScheduleComponent
+     * Menu of the page: the Settings submenu of the page header (its order and groups)
+     * limited to the tabs drawn here; a tab missing there goes to the end of the booking group.
+     *
+     * @param array $tabs tab => data
+     * @return array list of array( tab, title, group )
      */
-    protected static function _getBusinessHours()
+    protected static function menu( array $tabs )
     {
-        $business_hours = new ScheduleComponent( 'bookly_bh_{index}_start', 'bookly_bh_{index}_end', false );
-        $week_days = array(
-            1 => 'sunday',
-            'monday',
-            'tuesday',
-            'wednesday',
-            'thursday',
-            'friday',
-            'saturday',
-        );
-        $start_of_week = (int) get_option( 'start_of_week' );
-        for ( $i = 1; $i <= 7; $i++ ) {
-            $index = ( $start_of_week + $i ) < 8 ? $start_of_week + $i : $start_of_week + $i - 7;
-            $day = $week_days[ $index ];
-            $business_hours->addHours( $day, $index, get_option( 'bookly_bh_' . $day . '_start' ), get_option( 'bookly_bh_' . $day . '_end' ) );
+        $menu = array();
+        $submenus = Lib\Utils\Common::getSubmenus();
+        foreach ( isset( $submenus['bookly-settings'] ) ? $submenus['bookly-settings'] : array() as $item ) {
+            if ( isset( $tabs[ $item['tab'] ] ) ) {
+                $menu[ $item['tab'] ] = array( 'tab' => $item['tab'], 'title' => $item['label'], 'group' => $item['group'] );
+            }
+        }
+        foreach ( array_diff_key( $tabs, $menu ) as $tab => $data ) {
+            $menu[ $tab ] = array( 'tab' => $tab, 'title' => ucwords( str_replace( '_', ' ', $tab ) ), 'group' => 'booking' );
         }
 
-        return $business_hours;
+        return array_values( $menu );
     }
 
     /**
-     * @return array
+     * Description, current values and search anchors of the Svelte tabs.
+     *
+     * @return array tab => array( items, values, anchors )
      */
-    protected static function _getPayments()
+    protected static function schemaData()
     {
-        $payments = array();
-        $local = Lib\Entities\Payment::TYPE_LOCAL;
-        $payment_data = array(
-            $local => self::renderTemplate( '_payment_local', array( 'type' => $local ), false ),
-        );
-        if ( Lib\Cloud\API::getInstance()->account->productActive( Lib\Cloud\Account::PRODUCT_STRIPE ) ) {
-            $stripe = Lib\Entities\Payment::TYPE_CLOUD_STRIPE;
-            $payment_data[ $stripe ] = self::renderTemplate( '_cloud_stripe_settings', array( 'type' => $stripe ), false );
+        $data = array();
+        foreach ( self::schemaTabs() as $tab => $items ) {
+            $data[ $tab ] = array(
+                'items' => $items,
+                'values' => Schema::values( $items ),
+                'anchors' => Schema::anchors( $items ),
+            );
         }
 
-        $payment_data = Proxy\Shared::preparePaymentGatewaySettings( $payment_data );
-
-        $order = Lib\Config::getGatewaysPreference();
-        foreach ( $order as $payment_system ) {
-            if ( array_key_exists( $payment_system, $payment_data ) ) {
-                $payments[] = $payment_data[ $payment_system ];
-            }
-        }
-        foreach ( $payment_data as $slug => $data ) {
-            if ( ! $order || ! in_array( $slug, $order ) ) {
-                $payments[] = $data;
-            }
-        }
-
-        return $payments;
+        return $data;
     }
 }

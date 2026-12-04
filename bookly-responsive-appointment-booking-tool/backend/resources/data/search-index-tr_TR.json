@@ -429,23 +429,239 @@
         "weight": 60
     },
     {
-        "type": "tab",
+        "type": "section",
         "page": "bookly-settings",
-        "tab": "url",
-        "title": "URL Settings",
-        "anchor": null,
+        "tab": "general",
+        "title": "Booking",
+        "anchor": "bookly_gen_time_slot_length",
         "addon": "core",
-        "weight": 60
+        "weight": 50
     },
     {
-        "type": "tab",
+        "type": "label",
         "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Takvim",
-        "anchor": null,
+        "tab": "general",
+        "title": "Time slot length",
+        "anchor": "bookly_gen_time_slot_length",
         "addon": "core",
-        "weight": 60,
-        "alt": "Calendar"
+        "group": "Booking",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Set slot length as service duration",
+        "anchor": "bookly_gen_service_duration_as_slot_length",
+        "addon": "core",
+        "group": "Booking",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Minimum time requirement prior to booking",
+        "anchor": "bookly_gen_min_time_prior_booking",
+        "addon": "bookly-addon-pro",
+        "group": "Booking",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Minimum time requirement prior to canceling",
+        "anchor": "bookly_gen_min_time_prior_cancel",
+        "addon": "bookly-addon-pro",
+        "group": "Booking",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Number of days available for booking",
+        "anchor": "bookly_gen_max_days_for_booking",
+        "addon": "core",
+        "group": "Booking",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Display available time slots in client's time zone",
+        "anchor": "bookly_gen_use_client_time_zone",
+        "addon": "core",
+        "group": "Booking",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Staff members",
+        "anchor": "bookly_gen_allow_staff_edit_profile",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Allow staff members to edit their profiles",
+        "anchor": "bookly_gen_allow_staff_edit_profile",
+        "addon": "core",
+        "group": "Staff members",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Email",
+        "anchor": "bookly_email_gateway",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Mail gateway",
+        "anchor": "bookly_email_gateway",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Hostname",
+        "anchor": "bookly_smtp_host",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Port",
+        "anchor": "bookly_smtp_port",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Username",
+        "anchor": "bookly_smtp_user",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Password",
+        "anchor": "bookly_smtp_password",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Secure",
+        "anchor": "bookly_smtp_secure",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Website",
+        "anchor": "bookly_gen_link_assets_method",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Method to include Bookly JavaScript and CSS files on the page",
+        "anchor": "bookly_gen_link_assets_method",
+        "addon": "core",
+        "group": "Website",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Prevent caching of pages with booking form",
+        "anchor": "bookly_gen_prevent_caching",
+        "addon": "core",
+        "group": "Website",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Powered by Bookly",
+        "anchor": "bookly_gen_show_powered_by",
+        "addon": "core",
+        "group": "Website",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Bookly",
+        "anchor": "bookly_gen_badge_consider_news",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Show news notifications",
+        "anchor": "bookly_gen_badge_consider_news",
+        "addon": "core",
+        "group": "Bookly",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Help us improve Bookly by sending anonymous usage stats",
+        "anchor": "bookly_gen_collect_stats",
+        "addon": "core",
+        "group": "Bookly",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Bookly data upon deleting Bookly items",
+        "anchor": "bookly_gen_delete_data_on_uninstall",
+        "addon": "core",
+        "group": "Bookly",
+        "weight": 30
     },
     {
         "type": "tab",
@@ -457,602 +673,13 @@
         "weight": 60
     },
     {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Müşteriler",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60,
-        "alt": "Customers"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Randevular",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60,
-        "alt": "Appointments"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Google Calendar",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "WooCommerce",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "facebook",
-        "title": "Facebook",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "cart",
-        "title": "Cart",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Apple Calendar",
-        "anchor": null,
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "coupons",
-        "title": "Coupons",
-        "anchor": null,
-        "addon": "bookly-addon-coupons",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "custom_statuses",
-        "title": "Custom Statuses",
-        "anchor": null,
-        "addon": "bookly-addon-custom-statuses",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "files",
-        "title": "Files",
-        "anchor": null,
-        "addon": "bookly-addon-files",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "google_maps",
-        "title": "Google Maps",
-        "anchor": null,
-        "addon": "bookly-addon-google-maps-address",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Invoices",
-        "anchor": null,
-        "addon": "bookly-addon-invoices",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "locations",
-        "title": "Locations",
-        "anchor": null,
-        "addon": "bookly-addon-locations",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Outlook Calendar",
-        "anchor": null,
-        "addon": "bookly-addon-outlook-calendar",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "ratings",
-        "title": "Ratings",
-        "anchor": null,
-        "addon": "bookly-addon-ratings",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "recurring_appointments",
-        "title": "Recurring Appointments",
-        "anchor": null,
-        "addon": "bookly-addon-recurring-appointments",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "service_extras",
-        "title": "Service Extras",
-        "anchor": null,
-        "addon": "bookly-addon-service-extras",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "online_meetings",
-        "title": "Online Meetings",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "user_permissions",
-        "title": "User Permissions",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "payments",
-        "title": "Ödemeler",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60,
-        "alt": "Payments"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Additional",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "business_hours",
-        "title": "Business Hours",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "holidays",
-        "title": "Holidays",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60
-    },
-    {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "general",
-        "title": "Bookly data upon deleting Bookly items",
-        "anchor": "bookly_gen_delete_data_on_uninstall",
+        "tab": "company",
+        "title": "Company logo",
+        "anchor": "bookly_co_logo_attachment_id",
         "addon": "core",
         "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Time slot length",
-        "anchor": "bookly_gen_time_slot_length",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Set slot length as service duration",
-        "anchor": "bookly_gen_service_duration_as_slot_length",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Minimum time requirement prior to booking",
-        "anchor": "bookly_gen_min_time_prior_booking",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Minimum time requirement prior to canceling",
-        "anchor": "bookly_gen_min_time_prior_cancel",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Number of days available for booking",
-        "anchor": "bookly_gen_max_days_for_booking",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Display available time slots in client's time zone",
-        "anchor": "bookly_gen_use_client_time_zone",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Allow staff members to edit their profiles",
-        "anchor": "bookly_gen_allow_staff_edit_profile",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Method to include Bookly JavaScript and CSS files on the page",
-        "anchor": "bookly_gen_link_assets_method",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Help us improve Bookly by sending anonymous usage stats",
-        "anchor": "bookly_gen_collect_stats",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Powered by Bookly",
-        "anchor": "bookly_gen_show_powered_by",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Prevent caching of pages with booking form",
-        "anchor": "bookly_gen_prevent_caching",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Show news notifications",
-        "anchor": "bookly_gen_badge_consider_news",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Mail gateway",
-        "anchor": "bookly_email_gateway",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Hostname",
-        "anchor": "bookly_smtp_host",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Port",
-        "anchor": "bookly_smtp_port",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Username",
-        "anchor": "bookly_smtp_user",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Password",
-        "anchor": "bookly_smtp_password",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Secure",
-        "anchor": "bookly_smtp_secure",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Recipient email",
-        "anchor": "bookly-smtp-to",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Approve appointment URL (success)",
-        "anchor": "bookly_url_approve_page_url",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Approve appointment URL (denied)",
-        "anchor": "bookly_url_approve_denied_page_url",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Cancel appointment URL (success)",
-        "anchor": "bookly_url_cancel_page_url",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Cancel appointment URL (denied)",
-        "anchor": "bookly_url_cancel_denied_page_url",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Appointment cancellation confirmation URL",
-        "anchor": "bookly_url_cancel_confirm_page_url",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Reject appointment URL (success)",
-        "anchor": "bookly_url_reject_page_url",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Reject appointment URL (denied)",
-        "anchor": "bookly_url_reject_denied_page_url",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Final step URL",
-        "anchor": "bookly_settings_final_step_url_mode",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Enter a URL",
-        "anchor": "bookly_url_final_step_url",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Rating page URL",
-        "anchor": "bookly_ratings_page_url",
-        "addon": "bookly-addon-ratings",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Approve recurring appointment URL (success)",
-        "anchor": "bookly_recurring_appointments_approve_page_url",
-        "addon": "bookly-addon-recurring-appointments",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Approve recurring appointment URL (denied)",
-        "anchor": "bookly_recurring_appointments_approve_denied_page_url",
-        "addon": "bookly-addon-recurring-appointments",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Set appointment from waiting list (success)",
-        "anchor": "bookly_url_confirm_from_waitlisted_page_url",
-        "addon": "bookly-addon-waiting-list",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Set appointment from waiting list (denied)",
-        "anchor": "bookly_url_confirm_from_waitlisted_denied_page_url",
-        "addon": "bookly-addon-waiting-list",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Show only business days in the calendar",
-        "anchor": "bookly_cal_show_only_business_days",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Show only business hours in the calendar",
-        "anchor": "bookly_cal_show_only_business_hours",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Show only staff members with appointments in Day view",
-        "anchor": "bookly_cal_show_only_staff_with_appointments",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Show new appointments notifications",
-        "anchor": "bookly_cal_show_new_appointments_badge",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Legacy mode",
-        "anchor": "bookly_legacy_calendar",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Scrollable calendar",
-        "anchor": "bookly_cal_scrollable_calendar",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Month view style",
-        "anchor": "bookly_cal_month_view_style",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Coloring mode",
-        "anchor": "bookly_cal_coloring_mode",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Takvim",
-        "anchor": "bookly_appointment_participants",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Calendar"
     },
     {
         "type": "label",
@@ -1119,477 +746,231 @@
         "weight": 30
     },
     {
-        "type": "label",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Create WordPress user account for customers",
-        "anchor": "bookly_cst_create_account",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "New user account role",
-        "anchor": "bookly_cst_new_account_role",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Phone field default country",
-        "anchor": "bookly_cst_phone_default_country",
+        "tab": "business_hours",
+        "title": "Business Hours",
+        "anchor": null,
         "addon": "core",
-        "weight": 30
+        "weight": 60
     },
     {
-        "type": "label",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Default country code",
-        "anchor": "bookly_cst_default_country_code",
+        "tab": "holidays",
+        "title": "Holidays",
+        "anchor": null,
         "addon": "core",
-        "weight": 30
+        "weight": 60
     },
     {
-        "type": "label",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Make birthday mandatory",
-        "anchor": "bookly_cst_required_birthday",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Make address mandatory",
-        "anchor": "bookly_cst_required_address",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Customer's address fields",
-        "anchor": "bookly_cst_address_show_fields",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Customer address",
-        "anchor": "bookly-settings-customers-editor",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Remember personal information in cookies",
-        "anchor": "bookly_cst_remember_in_cookie",
+        "tab": "url",
+        "title": "URL Settings",
+        "anchor": null,
         "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Allow duplicate customers",
-        "anchor": "bookly_cst_allow_duplicates",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Show confirmation dialog before updating customer's data",
-        "anchor": "bookly_cst_show_update_details_dialog",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Verify customer's contact information at Details step",
-        "anchor": "bookly_cst_verify_customer_details",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Use the booking wizard",
-        "anchor": "bookly_appointments_create_with_wizard",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Default appointment status",
-        "anchor": "bookly_appointment_default_status",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Successful payment appointment status",
-        "anchor": "bookly_successful_payment_appointment_status",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "First value for newly created appointments via backend",
-        "anchor": "bookly_appointments_main_value",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Displayed time slots",
-        "anchor": "bookly_appointments_displayed_time_slots",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Time delimiter",
-        "anchor": "bookly_appointments_time_delimiter",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Cancel appointment action",
-        "anchor": "bookly_appointment_cancel_action",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Automatically change status of appointment",
-        "anchor": "bookly_auto_change_status",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Initial status",
-        "anchor": "bookly_auto_change_status_from",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Status to be set",
-        "anchor": "bookly_auto_change_status_to",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Description for customer's calendar",
-        "anchor": "bookly-ics-customer-editor",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "ICS description for staff",
-        "anchor": "bookly-ics-staff-editor",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "The value returned by {appointment_end_date} placeholder",
-        "anchor": "bookly_appointment_end_date_method",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "WooCommerce",
-        "anchor": "bookly_wc_enabled",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "Booking product",
-        "anchor": "bookly_wc_product",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "Create a WooCommerce order from backend",
-        "anchor": "bookly_wc_create_order_via_backend",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "Create a WooCommerce order if the cost of the service is zero",
-        "anchor": "bookly_wc_create_order_at_zero_cost",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "Cart item data",
-        "anchor": "bookly_l10n_wc_cart_info_name",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "facebook",
-        "title": "App ID",
-        "anchor": "bookly_fb_app_id",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "cart",
-        "title": "Columns",
-        "anchor": "bookly_cart_show_columns",
-        "addon": "bookly-addon-pro",
-        "weight": 30
+        "weight": 60
     },
     {
         "type": "section",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Collaborative services",
-        "anchor": "bookly_add-collaborative_services",
-        "addon": "bookly-addon-collaborative-services",
+        "tab": "url",
+        "title": "Booking form",
+        "anchor": "bookly_url_final_step_url",
+        "addon": "bookly-addon-pro",
         "weight": 50
     },
     {
-        "type": "section",
+        "type": "label",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Events",
-        "anchor": "bookly_add-events",
-        "addon": "bookly-addon-events",
-        "weight": 50
+        "tab": "url",
+        "title": "Final step URL",
+        "anchor": "bookly_url_final_step_url",
+        "addon": "bookly-addon-pro",
+        "group": "Booking form",
+        "weight": 30
     },
     {
         "type": "section",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Group Booking",
-        "anchor": "bookly_add-group-booking",
-        "addon": "bookly-addon-group-booking",
+        "tab": "url",
+        "title": "Approve appointment",
+        "anchor": "bookly_url_approve_page_url",
+        "addon": "core",
         "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Approve appointment URL (success)",
+        "anchor": "bookly_url_approve_page_url",
+        "addon": "core",
+        "group": "Approve appointment",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Approve appointment URL (denied)",
+        "anchor": "bookly_url_approve_denied_page_url",
+        "addon": "core",
+        "group": "Approve appointment",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Approve recurring appointment URL (success)",
+        "anchor": "bookly_recurring_appointments_approve_page_url",
+        "addon": "bookly-addon-recurring-appointments",
+        "group": "Approve appointment",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Approve recurring appointment URL (denied)",
+        "anchor": "bookly_recurring_appointments_approve_denied_page_url",
+        "addon": "bookly-addon-recurring-appointments",
+        "group": "Approve appointment",
+        "weight": 30
     },
     {
         "type": "section",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Multiply Appointments",
-        "anchor": "bookly_add-multiply-appointments",
-        "addon": "bookly-addon-multiply-appointments",
+        "tab": "url",
+        "title": "Cancel appointment",
+        "anchor": "bookly_url_cancel_confirm_page_url",
+        "addon": "bookly-addon-pro",
         "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Appointment cancellation confirmation URL",
+        "anchor": "bookly_url_cancel_confirm_page_url",
+        "addon": "bookly-addon-pro",
+        "group": "Cancel appointment",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Cancel appointment URL (success)",
+        "anchor": "bookly_url_cancel_page_url",
+        "addon": "bookly-addon-pro",
+        "group": "Cancel appointment",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Cancel appointment URL (denied)",
+        "anchor": "bookly_url_cancel_denied_page_url",
+        "addon": "bookly-addon-pro",
+        "group": "Cancel appointment",
+        "weight": 30
     },
     {
         "type": "section",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Packages",
-        "anchor": "bookly_add-pkg",
-        "addon": "bookly-addon-packages",
+        "tab": "url",
+        "title": "Reject appointment",
+        "anchor": "bookly_url_reject_page_url",
+        "addon": "core",
         "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Reject appointment URL (success)",
+        "anchor": "bookly_url_reject_page_url",
+        "addon": "core",
+        "group": "Reject appointment",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Reject appointment URL (denied)",
+        "anchor": "bookly_url_reject_denied_page_url",
+        "addon": "core",
+        "group": "Reject appointment",
+        "weight": 30
     },
     {
         "type": "section",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Waiting List",
-        "anchor": "bookly_add-waiting-list",
+        "tab": "url",
+        "title": "Waiting list",
+        "anchor": "bookly_url_confirm_from_waitlisted_page_url",
         "addon": "bookly-addon-waiting-list",
         "weight": 50
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Display front-end calendar",
-        "anchor": "bookly_cal_frontend_enabled",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Display only busy slots",
-        "anchor": "bookly_cal_frontend_display_only_busy_slots",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Price calculation method for combined services",
-        "anchor": "bookly_combined_price_method",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Do not allow to select a specific staff member",
-        "anchor": "bookly_collaborative_hide_staff",
-        "addon": "bookly-addon-collaborative-services",
-        "group": "Collaborative services",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Default ticket mask",
-        "anchor": "bookly_event_ticked_default_code_mask",
-        "addon": "bookly-addon-events",
-        "group": "Events",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Group bookings information format",
-        "anchor": "bookly_group_booking_nop_format",
-        "addon": "bookly-addon-group-booking",
-        "group": "Group Booking",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Max quantity",
-        "anchor": "bookly_multiply_appointments_quantity_max",
-        "addon": "bookly-addon-multiply-appointments",
-        "group": "Multiply Appointments",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Show packages without payments in a packages list",
-        "anchor": "bookly_packages_show_without_payments",
-        "addon": "bookly-addon-packages",
-        "group": "Packages",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Show packages with payments",
-        "anchor": "bookly_packages_show_with_payments",
-        "addon": "bookly-addon-packages",
-        "group": "Packages",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Add customers to the waiting list despite the capacity value",
-        "anchor": "bookly_waiting_list_despite_capacity",
+        "tab": "url",
+        "title": "Set appointment from waiting list (success)",
+        "anchor": "bookly_url_confirm_from_waitlisted_page_url",
         "addon": "bookly-addon-waiting-list",
-        "group": "Waiting List",
+        "group": "Waiting list",
         "weight": 30
     },
     {
-        "type": "provider",
+        "type": "label",
         "page": "bookly-settings",
-        "tab": "online_meetings",
-        "title": "Zoom",
-        "anchor": "bookly_om_zoom",
-        "addon": "bookly-addon-pro",
+        "tab": "url",
+        "title": "Set appointment from waiting list (denied)",
+        "anchor": "bookly_url_confirm_from_waitlisted_denied_page_url",
+        "addon": "bookly-addon-waiting-list",
+        "group": "Waiting list",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Ratings",
+        "anchor": "bookly_ratings_page_url",
+        "addon": "bookly-addon-ratings",
         "weight": 50
     },
     {
-        "type": "provider",
+        "type": "label",
         "page": "bookly-settings",
-        "tab": "online_meetings",
-        "title": "BigBlueButton",
-        "anchor": "bookly_om_bbb",
-        "addon": "bookly-addon-pro",
-        "weight": 50
+        "tab": "url",
+        "title": "Rating page URL",
+        "anchor": "bookly_ratings_page_url",
+        "addon": "bookly-addon-ratings",
+        "group": "Ratings",
+        "weight": 30
     },
     {
-        "type": "provider",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "online_meetings",
-        "title": "Jitsi Meet",
-        "anchor": "bookly_om_jitsi",
+        "tab": "user_permissions",
+        "title": "User Permissions",
+        "anchor": null,
         "addon": "bookly-addon-pro",
-        "weight": 50
+        "weight": 60
     },
     {
         "type": "label",
         "page": "bookly-settings",
         "tab": "user_permissions",
         "title": "Select who can manage Bookly appointments",
-        "anchor": null,
+        "anchor": "manage_bookly_appointments",
         "addon": "bookly-addon-pro",
         "weight": 30
     },
@@ -1598,7 +979,7 @@
         "page": "bookly-settings",
         "tab": "user_permissions",
         "title": "Select who can administrate Bookly",
-        "anchor": null,
+        "anchor": "manage_bookly",
         "addon": "bookly-addon-pro",
         "weight": 30
     },
@@ -1612,427 +993,420 @@
         "weight": 30
     },
     {
-        "type": "label",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Client ID",
-        "anchor": "bookly_gc_client_id",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Client secret",
-        "anchor": "bookly_gc_client_secret",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Redirect URI",
-        "anchor": "bookly-redirect-uri",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Synchronization mode",
-        "anchor": "bookly_gc_sync_mode",
-        "addon": "bookly-addon-advanced-google-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Sync appointments history (past and future)",
-        "anchor": "bookly_gc_full_sync_offset_days_before",
-        "addon": "bookly-addon-advanced-google-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Copy Google Calendar event titles",
-        "anchor": "bookly_gc_full_sync_titles",
-        "addon": "bookly-addon-advanced-google-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Overwrite the description of the original Google Calendar events",
-        "anchor": "bookly_gc_force_update_description",
-        "addon": "bookly-addon-advanced-google-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Limit number of fetched events",
-        "anchor": "bookly_gc_limit_events",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Template for event title",
-        "anchor": "bookly_gc_event_title",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Template for event description",
-        "anchor": "bookly_gc_event_description",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Synchronization mode",
-        "anchor": "bookly_ac_sync_mode",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Sync appointments history (past and future)",
-        "anchor": "bookly_ac_full_sync_offset_days_before",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Copy Apple Calendar event titles",
-        "anchor": "bookly_ac_full_sync_titles",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Limit number of fetched events",
-        "anchor": "bookly_ac_limit_events",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Template for event title",
-        "anchor": "bookly_ac_event_title",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Template for event description",
-        "anchor": "bookly_ac_event_description",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "coupons",
-        "title": "Default code mask",
-        "anchor": "bookly_coupons_default_code_mask",
-        "addon": "bookly-addon-coupons",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "files",
-        "title": "Upload directory",
-        "anchor": "bookly_files_directory",
-        "addon": "bookly-addon-files",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "files",
-        "title": "Allowed file extensions",
-        "anchor": "bookly_files_extensions",
-        "addon": "bookly-addon-files",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_maps",
-        "title": "API Key",
-        "anchor": "bookly_google_api_key",
-        "addon": "bookly-addon-google-maps-address",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Invoice due days",
-        "anchor": "bookly_invoices_due_days",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Font",
-        "anchor": "bookly_invoices_font_name",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Invoice file name prefix",
-        "anchor": "bookly_invoices_file_prefix",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Sequential numbering",
-        "anchor": "bookly_invoices_id_fill_gaps",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Initial invoice number",
-        "anchor": "bookly_invoices_id_start_number",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Show manual adjustments",
-        "anchor": "bookly_invoices_show_adjustments",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Invoice template",
+        "tab": "appointments",
+        "title": "Randevular",
         "anchor": null,
-        "addon": "bookly-addon-invoices",
+        "addon": "core",
+        "weight": 60,
+        "alt": "Appointments"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Yeni randevu",
+        "anchor": "bookly_appointments_create_with_wizard",
+        "addon": "core",
+        "weight": 50,
+        "alt": "New appointment"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Use the booking wizard",
+        "anchor": "bookly_appointments_create_with_wizard",
+        "addon": "core",
+        "group": "Yeni randevu",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "locations",
-        "title": "Custom settings for location",
-        "anchor": "bookly_locations_allow_services_per_location",
-        "addon": "bookly-addon-locations",
+        "tab": "appointments",
+        "title": "First value for newly created appointments via backend",
+        "anchor": "bookly_appointments_main_value",
+        "addon": "bookly-addon-pro",
+        "group": "Yeni randevu",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Application ID",
-        "anchor": "bookly_oc_app_id",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "Displayed time slots",
+        "anchor": "bookly_appointments_displayed_time_slots",
+        "addon": "bookly-addon-pro",
+        "group": "Yeni randevu",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Application secret",
-        "anchor": "bookly_oc_app_secret",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "Time delimiter",
+        "anchor": "bookly_appointments_time_delimiter",
+        "addon": "bookly-addon-pro",
+        "group": "Yeni randevu",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Statuses",
+        "anchor": "bookly_appointment_default_status",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Default appointment status",
+        "anchor": "bookly_appointment_default_status",
+        "addon": "core",
+        "group": "Statuses",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Redirect URI",
-        "anchor": "bookly-redirect-uri",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "Successful payment appointment status",
+        "anchor": "bookly_successful_payment_appointment_status",
+        "addon": "core",
+        "group": "Statuses",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Synchronization mode",
-        "anchor": "bookly_oc_sync_mode",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "Cancel appointment action",
+        "anchor": "bookly_appointment_cancel_action",
+        "addon": "bookly-addon-pro",
+        "group": "Statuses",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Sync appointments history (past and future)",
-        "anchor": "bookly_oc_full_sync_offset_days_before",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "Automatically change status of appointment",
+        "anchor": "bookly_auto_change_status",
+        "addon": "bookly-addon-pro",
+        "group": "Statuses",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Copy Outlook Calendar event titles",
-        "anchor": "bookly_oc_full_sync_titles",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "Initial status",
+        "anchor": "bookly_auto_change_status_from",
+        "addon": "bookly-addon-pro",
+        "group": "Statuses",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Limit number of fetched events",
-        "anchor": "bookly_oc_limit_events",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "Status to be set",
+        "anchor": "bookly_auto_change_status_to",
+        "addon": "bookly-addon-pro",
+        "group": "Statuses",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Calendar files (ICS)",
+        "anchor": "bookly_l10n_ics_customer_template",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Description for customer's calendar",
+        "anchor": "bookly_l10n_ics_customer_template",
+        "addon": "core",
+        "group": "Calendar files (ICS)",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Template for event title",
-        "anchor": "bookly_oc_event_title",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "ICS description for staff",
+        "anchor": "bookly_ics_staff_template",
+        "addon": "core",
+        "group": "Calendar files (ICS)",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Codes",
+        "anchor": "bookly_appointment_end_date_method",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "The value returned by {appointment_end_date} placeholder",
+        "anchor": "bookly_appointment_end_date_method",
+        "addon": "core",
+        "group": "Codes",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Müşteriler",
+        "anchor": null,
+        "addon": "core",
+        "weight": 60,
+        "alt": "Customers"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "User accounts",
+        "anchor": "bookly_cst_create_account",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Create WordPress user account for customers",
+        "anchor": "bookly_cst_create_account",
+        "addon": "bookly-addon-pro",
+        "group": "User accounts",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Template for event description",
-        "anchor": "bookly_oc_event_description",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "customers",
+        "title": "New user account role",
+        "anchor": "bookly_cst_new_account_role",
+        "addon": "bookly-addon-pro",
+        "group": "User accounts",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Cep",
+        "anchor": "bookly_cst_phone_default_country",
+        "addon": "core",
+        "weight": 50,
+        "alt": "Phone"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Phone field default country",
+        "anchor": "bookly_cst_phone_default_country",
+        "addon": "core",
+        "group": "Cep",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "ratings",
-        "title": "Displaying appointments rating in the backend",
-        "anchor": "bookly_ratings_show_at_backend",
-        "addon": "bookly-addon-ratings",
+        "tab": "customers",
+        "title": "Default country code",
+        "anchor": "bookly_cst_default_country_code",
+        "addon": "core",
+        "group": "Cep",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Details step",
+        "anchor": "bookly_cst_remember_in_cookie",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Remember personal information in cookies",
+        "anchor": "bookly_cst_remember_in_cookie",
+        "addon": "core",
+        "group": "Details step",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "ratings",
-        "title": "Timeout for rating appointment",
-        "anchor": "bookly_ratings_timeout",
-        "addon": "bookly-addon-ratings",
+        "tab": "customers",
+        "title": "Allow duplicate customers",
+        "anchor": "bookly_cst_allow_duplicates",
+        "addon": "core",
+        "group": "Details step",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "ratings",
-        "title": "Period for calculating rating average",
-        "anchor": "bookly_ratings_period",
-        "addon": "bookly-addon-ratings",
+        "tab": "customers",
+        "title": "Show confirmation dialog before updating customer's data",
+        "anchor": "bookly_cst_show_update_details_dialog",
+        "addon": "core",
+        "group": "Details step",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "recurring_appointments",
-        "title": "Online Payments",
-        "anchor": "bookly_recurring_appointments_payment",
-        "addon": "bookly-addon-recurring-appointments",
+        "tab": "customers",
+        "title": "Verify customer's contact information at Details step",
+        "anchor": "bookly_cst_verify_customer_details",
+        "addon": "core",
+        "group": "Details step",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "recurring_appointments",
-        "title": "Group appointments",
-        "anchor": "bookly_recurring_appointments_use_groups",
-        "addon": "bookly-addon-recurring-appointments",
+        "tab": "customers",
+        "title": "Make birthday mandatory",
+        "anchor": "bookly_cst_required_birthday",
+        "addon": "bookly-addon-pro",
+        "group": "Details step",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Address",
+        "anchor": "bookly_cst_required_address",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Make address mandatory",
+        "anchor": "bookly_cst_required_address",
+        "addon": "bookly-addon-pro",
+        "group": "Address",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "service_extras",
-        "title": "Multiply extras by number of persons",
-        "anchor": "bookly_service_extras_multiply_nop",
-        "addon": "bookly-addon-service-extras",
+        "tab": "customers",
+        "title": "Customer's address fields",
+        "anchor": "bookly_cst_address_show_fields",
+        "addon": "bookly-addon-pro",
+        "group": "Address",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "service_extras",
-        "title": "Extras Step",
-        "anchor": "bookly_service_extras_after_step_time",
-        "addon": "bookly-addon-service-extras",
+        "tab": "customers",
+        "title": "Customer address",
+        "anchor": "bookly_l10n_cst_address_template",
+        "addon": "bookly-addon-pro",
+        "group": "Address",
         "weight": 30
     },
     {
-        "type": "label",
+        "type": "section",
         "page": "bookly-settings",
-        "tab": "service_extras",
-        "title": "Show",
-        "anchor": "bookly_service_extras_show",
-        "addon": "bookly-addon-service-extras",
-        "weight": 30
+        "tab": "customers",
+        "title": "Appointments limit",
+        "anchor": "bookly_cst_limit_statuses",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "custom_statuses",
+        "title": "Custom Statuses",
+        "anchor": null,
+        "addon": "bookly-addon-custom-statuses",
+        "weight": 60
     },
     {
         "type": "label",
         "page": "bookly-settings",
         "tab": "custom_statuses",
-        "title": "İsim",
-        "anchor": "bookly-custom-statuses-name",
+        "title": "Custom statuses",
+        "anchor": "bookly_custom_statuses",
         "addon": "bookly-addon-custom-statuses",
-        "weight": 30,
-        "alt": "Name"
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Ödemeler",
+        "anchor": null,
+        "addon": "core",
+        "weight": 60,
+        "alt": "Payments"
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "custom_statuses",
-        "title": "Free/Busy",
-        "anchor": "bookly-custom-statuses-busy",
-        "addon": "bookly-addon-custom-statuses",
+        "tab": "payments",
+        "title": "Currency",
+        "anchor": "bookly_pmt_currency",
+        "addon": "core",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Price format",
+        "anchor": "bookly_pmt_price_format",
+        "addon": "core",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Deposit options",
+        "anchor": "bookly_deposit_allow_full_payment",
+        "addon": "bookly-addon-deposit-payments",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Price settings and display",
+        "anchor": "bookly_taxes_in_price",
+        "addon": "bookly-addon-taxes",
         "weight": 30
     },
     {
@@ -2050,8 +1424,18 @@
         "tab": "payments",
         "title": "Stripe Cloud",
         "anchor": "bookly_pmt_cloud_stripe",
-        "addon": "core",
+        "addon": "cloud:stripe",
         "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Price correction",
+        "anchor": "bookly_cloud_stripe_increase",
+        "addon": "cloud:stripe",
+        "group": "Stripe Cloud",
+        "weight": 30
     },
     {
         "type": "label",
@@ -2059,7 +1443,7 @@
         "tab": "payments",
         "title": "Time interval of payment gateway",
         "anchor": "bookly_cloud_stripe_timeout",
-        "addon": "core",
+        "addon": "cloud:stripe",
         "group": "Stripe Cloud",
         "weight": 30
     },
@@ -2069,7 +1453,7 @@
         "tab": "payments",
         "title": "Add custom metadata to payment",
         "anchor": "bookly_cloud_stripe_custom_metadata",
-        "addon": "core",
+        "addon": "cloud:stripe",
         "group": "Stripe Cloud",
         "weight": 30
     },
@@ -2118,7 +1502,7 @@
         "tab": "payments",
         "title": "PayPal ID",
         "anchor": "bookly_paypal_id",
-        "addon": "bookly-addon-pro",
+        "addon": "bookly-addon-paypal-payments-standard",
         "group": "PayPal",
         "weight": 30
     },
@@ -2138,6 +1522,16 @@
         "tab": "payments",
         "title": "Send tax information",
         "anchor": "bookly_paypal_send_tax",
+        "addon": "bookly-addon-pro",
+        "group": "PayPal",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Price correction",
+        "anchor": "bookly_paypal_increase",
         "addon": "bookly-addon-pro",
         "group": "PayPal",
         "weight": 30
@@ -2205,6 +1599,16 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Price correction",
+        "anchor": "bookly_2checkout_increase",
+        "addon": "bookly-addon-2checkout",
+        "group": "2Checkout",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "Time interval of payment gateway",
         "anchor": "bookly_2checkout_timeout",
         "addon": "bookly-addon-2checkout",
@@ -2264,6 +1668,16 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Price correction",
+        "anchor": "bookly_authorize_net_increase",
+        "addon": "bookly-addon-authorize-net",
+        "group": "Authorize.Net",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "Time interval of payment gateway",
         "anchor": "bookly_authorize_net_timeout",
         "addon": "bookly-addon-authorize-net",
@@ -2285,6 +1699,16 @@
         "tab": "payments",
         "title": "API Key",
         "anchor": "bookly_mollie_api_key",
+        "addon": "bookly-addon-mollie",
+        "group": "Mollie",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Price correction",
+        "anchor": "bookly_mollie_increase",
         "addon": "bookly-addon-mollie",
         "group": "Mollie",
         "weight": 30
@@ -2342,6 +1766,16 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Price correction",
+        "anchor": "bookly_payson_increase",
+        "addon": "bookly-addon-payson",
+        "group": "Payson",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "Time interval of payment gateway",
         "anchor": "bookly_payson_timeout",
         "addon": "bookly-addon-payson",
@@ -2383,6 +1817,16 @@
         "tab": "payments",
         "title": "Merchant Salt",
         "anchor": "bookly_payu_biz_api_salt",
+        "addon": "bookly-addon-payu-biz",
+        "group": "PayUbiz",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Price correction",
+        "anchor": "bookly_payu_biz_increase",
         "addon": "bookly-addon-payu-biz",
         "group": "PayUbiz",
         "weight": 30
@@ -2470,6 +1914,16 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Price correction",
+        "anchor": "bookly_payu_latam_increase",
+        "addon": "bookly-addon-payu-latam",
+        "group": "PayU Latam",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "Time interval of payment gateway",
         "anchor": "bookly_payu_latam_timeout",
         "addon": "bookly-addon-payu-latam",
@@ -2520,7 +1974,7 @@
         "page": "bookly-settings",
         "tab": "payments",
         "title": "Notification URL",
-        "anchor": "bookly-notification-url",
+        "anchor": null,
         "addon": "bookly-addon-square",
         "group": "Square",
         "weight": 30
@@ -2531,6 +1985,16 @@
         "tab": "payments",
         "title": "Sandbox Mode",
         "anchor": "bookly_cloud_square_sandbox",
+        "addon": "bookly-addon-square",
+        "group": "Square",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Price correction",
+        "anchor": "bookly_cloud_square_increase",
         "addon": "bookly-addon-square",
         "group": "Square",
         "weight": 30
@@ -2578,8 +2042,8 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
-        "title": "Time interval of payment gateway",
-        "anchor": "bookly_stripe_timeout",
+        "title": "Price correction",
+        "anchor": "bookly_stripe_increase",
         "addon": "bookly-addon-stripe",
         "group": "Stripe",
         "weight": 30
@@ -2588,36 +2052,1264 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
-        "title": "Currency",
-        "anchor": "bookly_pmt_currency",
+        "title": "Time interval of payment gateway",
+        "anchor": "bookly_stripe_timeout",
+        "addon": "bookly-addon-stripe",
+        "group": "Stripe",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "cart",
+        "title": "Cart",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "cart",
+        "title": "Columns",
+        "anchor": "bookly_cart_show_columns",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "coupons",
+        "title": "Coupons",
+        "anchor": null,
+        "addon": "bookly-addon-coupons",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "coupons",
+        "title": "Default code mask",
+        "anchor": "bookly_coupons_default_code_mask",
+        "addon": "bookly-addon-coupons",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Invoices",
+        "anchor": null,
+        "addon": "bookly-addon-invoices",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Invoice due days",
+        "anchor": "bookly_invoices_due_days",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Font",
+        "anchor": "bookly_invoices_font_name",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Invoice file name prefix",
+        "anchor": "bookly_invoices_file_prefix",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Sequential numbering",
+        "anchor": "bookly_invoices_id_fill_gaps",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Initial invoice number",
+        "anchor": "bookly_invoices_id_start_number",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Show manual adjustments",
+        "anchor": "bookly_invoices_show_adjustments",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Invoice template",
+        "anchor": "bookly_invoices_header_attachment_id",
+        "addon": "bookly-addon-invoices",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Header image",
+        "anchor": "bookly_invoices_header_attachment_id",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Logo",
+        "anchor": "bookly_l10n_invoice_company_logo",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Title",
+        "anchor": "bookly_l10n_invoice_label",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Heading above the company details",
+        "anchor": "bookly_l10n_invoice_label_top",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Company heading",
+        "anchor": "bookly_l10n_invoice_company_label",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Company heading, right",
+        "anchor": "bookly_l10n_invoice_company_label_right",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Company details",
+        "anchor": "bookly_l10n_invoice_company_data",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Company details, right",
+        "anchor": "bookly_l10n_invoice_info_data",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Heading above the billing details",
+        "anchor": "bookly_l10n_invoice_label_bottom",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Billing heading",
+        "anchor": "bookly_l10n_invoice_bill_to_label",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Billing heading, right",
+        "anchor": "bookly_l10n_invoice_bill_to_label_right",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Billing details",
+        "anchor": "bookly_l10n_invoice_bill_to_data",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Billing details, right",
+        "anchor": "bookly_l10n_invoice_bill_to_data_right",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Closing text",
+        "anchor": "bookly_l10n_invoice_thank_you",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Footer image",
+        "anchor": "bookly_invoices_footer_attachment_id",
+        "addon": "bookly-addon-invoices",
+        "group": "Invoice template",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "service_extras",
+        "title": "Service Extras",
+        "anchor": null,
+        "addon": "bookly-addon-service-extras",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "service_extras",
+        "title": "Multiply extras by number of persons",
+        "anchor": "bookly_service_extras_multiply_nop",
+        "addon": "bookly-addon-service-extras",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "service_extras",
+        "title": "Extras Step",
+        "anchor": "bookly_service_extras_after_step_time",
+        "addon": "bookly-addon-service-extras",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "service_extras",
+        "title": "Show",
+        "anchor": "bookly_service_extras_show",
+        "addon": "bookly-addon-service-extras",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "recurring_appointments",
+        "title": "Recurring Appointments",
+        "anchor": null,
+        "addon": "bookly-addon-recurring-appointments",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "recurring_appointments",
+        "title": "Online Payments",
+        "anchor": "bookly_recurring_appointments_payment",
+        "addon": "bookly-addon-recurring-appointments",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "recurring_appointments",
+        "title": "Group appointments",
+        "anchor": "bookly_recurring_appointments_use_groups",
+        "addon": "bookly-addon-recurring-appointments",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "locations",
+        "title": "Locations",
+        "anchor": null,
+        "addon": "bookly-addon-locations",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "locations",
+        "title": "Custom settings for location",
+        "anchor": "bookly_locations_allow_services_per_location",
+        "addon": "bookly-addon-locations",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "ratings",
+        "title": "Ratings",
+        "anchor": null,
+        "addon": "bookly-addon-ratings",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "ratings",
+        "title": "Displaying appointments rating in the backend",
+        "anchor": "bookly_ratings_show_at_backend",
+        "addon": "bookly-addon-ratings",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "ratings",
+        "title": "Timeout for rating appointment",
+        "anchor": "bookly_ratings_timeout",
+        "addon": "bookly-addon-ratings",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "ratings",
+        "title": "Period for calculating rating average",
+        "anchor": "bookly_ratings_period",
+        "addon": "bookly-addon-ratings",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "files",
+        "title": "Files",
+        "anchor": null,
+        "addon": "bookly-addon-files",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "files",
+        "title": "Upload directory",
+        "anchor": "bookly_files_directory",
+        "addon": "bookly-addon-files",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "files",
+        "title": "Allowed file extensions",
+        "anchor": "bookly_files_extensions",
+        "addon": "bookly-addon-files",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Additional",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Display front-end calendar",
+        "anchor": "bookly_cal_frontend_enabled",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Display only busy slots",
+        "anchor": "bookly_cal_frontend_display_only_busy_slots",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Price calculation method for combined services",
+        "anchor": "bookly_combined_price_method",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Collaborative services",
+        "anchor": "bookly_collaborative_hide_staff",
+        "addon": "bookly-addon-collaborative-services",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Do not allow to select a specific staff member",
+        "anchor": "bookly_collaborative_hide_staff",
+        "addon": "bookly-addon-collaborative-services",
+        "group": "Collaborative services",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Events",
+        "anchor": "bookly_event_ticked_default_code_mask",
+        "addon": "bookly-addon-events",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Default ticket mask",
+        "anchor": "bookly_event_ticked_default_code_mask",
+        "addon": "bookly-addon-events",
+        "group": "Events",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Group Booking",
+        "anchor": "bookly_group_booking_nop_format",
+        "addon": "bookly-addon-group-booking",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Group bookings information format",
+        "anchor": "bookly_group_booking_nop_format",
+        "addon": "bookly-addon-group-booking",
+        "group": "Group Booking",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Multiply Appointments",
+        "anchor": "bookly_multiply_appointments_quantity_max",
+        "addon": "bookly-addon-multiply-appointments",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Max quantity",
+        "anchor": "bookly_multiply_appointments_quantity_max",
+        "addon": "bookly-addon-multiply-appointments",
+        "group": "Multiply Appointments",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Packages",
+        "anchor": "bookly_packages_show_without_payments",
+        "addon": "bookly-addon-packages",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Show packages without payments in a packages list",
+        "anchor": "bookly_packages_show_without_payments",
+        "addon": "bookly-addon-packages",
+        "group": "Packages",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Show packages with payments",
+        "anchor": "bookly_packages_show_with_payments",
+        "addon": "bookly-addon-packages",
+        "group": "Packages",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Waiting List",
+        "anchor": "bookly_waiting_list_despite_capacity",
+        "addon": "bookly-addon-waiting-list",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Add customers to the waiting list despite the capacity value",
+        "anchor": "bookly_waiting_list_despite_capacity",
+        "addon": "bookly-addon-waiting-list",
+        "group": "Waiting List",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Takvim",
+        "anchor": null,
         "addon": "core",
-        "weight": 30
+        "weight": 60,
+        "alt": "Calendar"
     },
     {
-        "type": "label",
+        "type": "section",
         "page": "bookly-settings",
-        "tab": "payments",
-        "title": "Price format",
-        "anchor": "bookly_pmt_price_format",
+        "tab": "calendar",
+        "title": "View",
+        "anchor": "bookly_cal_show_only_business_days",
         "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Show only business days in the calendar",
+        "anchor": "bookly_cal_show_only_business_days",
+        "addon": "core",
+        "group": "View",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "payments",
-        "title": "Deposit options",
-        "anchor": "bookly_deposit_allow_full_payment",
-        "addon": "bookly-addon-deposit-payments",
+        "tab": "calendar",
+        "title": "Show only business hours in the calendar",
+        "anchor": "bookly_cal_show_only_business_hours",
+        "addon": "core",
+        "group": "View",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "payments",
-        "title": "Price settings and display",
-        "anchor": "bookly_taxes_in_price",
-        "addon": "bookly-addon-taxes",
+        "tab": "calendar",
+        "title": "Show only staff members with appointments in Day view",
+        "anchor": "bookly_cal_show_only_staff_with_appointments",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Show new appointments notifications",
+        "anchor": "bookly_cal_show_new_appointments_badge",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Legacy mode",
+        "anchor": "bookly_legacy_calendar",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Scrollable calendar",
+        "anchor": "bookly_cal_scrollable_calendar",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Month view style",
+        "anchor": "bookly_cal_month_view_style",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Colors",
+        "anchor": "bookly_cal_coloring_mode",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Coloring mode",
+        "anchor": "bookly_cal_coloring_mode",
+        "addon": "core",
+        "group": "Colors",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Appointment text",
+        "anchor": "bookly_cal_one_participant",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Appointment with one participant",
+        "anchor": "bookly_cal_one_participant",
+        "addon": "core",
+        "group": "Appointment text",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Appointment with many participants",
+        "anchor": "bookly_cal_many_participants",
+        "addon": "core",
+        "group": "Appointment text",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Google Calendar",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Connection",
+        "anchor": "bookly_gc_client_id",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Client ID",
+        "anchor": "bookly_gc_client_id",
+        "addon": "bookly-addon-pro",
+        "group": "Connection",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Client secret",
+        "anchor": "bookly_gc_client_secret",
+        "addon": "bookly-addon-pro",
+        "group": "Connection",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Redirect URI",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "group": "Connection",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Synchronization",
+        "anchor": "bookly_gc_sync_mode",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Synchronization mode",
+        "anchor": "bookly_gc_sync_mode",
+        "addon": "bookly-addon-pro",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Import past events, days",
+        "anchor": "bookly_gc_full_sync_offset_days_before",
+        "addon": "bookly-addon-advanced-google-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Show events ahead, days",
+        "anchor": "bookly_gc_full_sync_offset_days_after",
+        "addon": "bookly-addon-advanced-google-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Copy Google Calendar event titles",
+        "anchor": "bookly_gc_full_sync_titles",
+        "addon": "bookly-addon-advanced-google-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Overwrite the description of the original Google Calendar events",
+        "anchor": "bookly_gc_force_update_description",
+        "addon": "bookly-addon-advanced-google-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Limit number of fetched events",
+        "anchor": "bookly_gc_limit_events",
+        "addon": "bookly-addon-pro",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Event",
+        "anchor": "bookly_gc_event_title",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Template for event title",
+        "anchor": "bookly_gc_event_title",
+        "addon": "bookly-addon-pro",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Template for event description",
+        "anchor": "bookly_gc_event_description",
+        "addon": "bookly-addon-pro",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Appointment statuses shown in Google Calendar",
+        "anchor": "bookly_gc_statuses",
+        "addon": "bookly-addon-pro",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Outlook Calendar",
+        "anchor": null,
+        "addon": "bookly-addon-outlook-calendar",
+        "weight": 60
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Connection",
+        "anchor": "bookly_oc_app_id",
+        "addon": "bookly-addon-outlook-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Application ID",
+        "anchor": "bookly_oc_app_id",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Connection",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Application secret",
+        "anchor": "bookly_oc_app_secret",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Connection",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Redirect URI",
+        "anchor": null,
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Connection",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Synchronization",
+        "anchor": "bookly_oc_sync_mode",
+        "addon": "bookly-addon-outlook-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Synchronization mode",
+        "anchor": "bookly_oc_sync_mode",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Sync appointments history (past and future)",
+        "anchor": "bookly_oc_full_sync_offset_days_before",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Copy Outlook Calendar event titles",
+        "anchor": "bookly_oc_full_sync_titles",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Limit number of fetched events",
+        "anchor": "bookly_oc_limit_events",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Event",
+        "anchor": "bookly_oc_event_title",
+        "addon": "bookly-addon-outlook-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Template for event title",
+        "anchor": "bookly_oc_event_title",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Template for event description",
+        "anchor": "bookly_oc_event_description",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Apple Calendar",
+        "anchor": null,
+        "addon": "bookly-addon-apple-calendar",
+        "weight": 60
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Synchronization",
+        "anchor": "bookly_ac_sync_mode",
+        "addon": "bookly-addon-apple-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Synchronization mode",
+        "anchor": "bookly_ac_sync_mode",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Sync appointments history (past and future)",
+        "anchor": "bookly_ac_full_sync_offset_days_before",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Copy Apple Calendar event titles",
+        "anchor": "bookly_ac_full_sync_titles",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Limit number of fetched events",
+        "anchor": "bookly_ac_limit_events",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Event",
+        "anchor": "bookly_ac_event_title",
+        "addon": "bookly-addon-apple-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Template for event title",
+        "anchor": "bookly_ac_event_title",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Template for event description",
+        "anchor": "bookly_ac_event_description",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Online Meetings",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "provider",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Zoom",
+        "anchor": "bookly_zoom_oauth_client_id",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Client ID",
+        "anchor": "bookly_zoom_oauth_client_id",
+        "addon": "bookly-addon-pro",
+        "group": "Zoom",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Client Secret",
+        "anchor": "bookly_zoom_oauth_client_secret",
+        "addon": "bookly-addon-pro",
+        "group": "Zoom",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Redirect URL for OAuth",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "group": "Zoom",
+        "weight": 30
+    },
+    {
+        "type": "provider",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "BigBlueButton",
+        "anchor": "bookly_bbb_server_end_point",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Server",
+        "anchor": "bookly_bbb_server_end_point",
+        "addon": "bookly-addon-pro",
+        "group": "BigBlueButton",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Shared secret",
+        "anchor": "bookly_bbb_shared_secret",
+        "addon": "bookly-addon-pro",
+        "group": "BigBlueButton",
+        "weight": 30
+    },
+    {
+        "type": "provider",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Jitsi Meet",
+        "anchor": "bookly_jitsi_server",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Server",
+        "anchor": "bookly_jitsi_server",
+        "addon": "bookly-addon-pro",
+        "group": "Jitsi Meet",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "WooCommerce",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "WooCommerce",
+        "anchor": "bookly_wc_enabled",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "Booking product",
+        "anchor": "bookly_wc_product",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "Create a WooCommerce order from backend",
+        "anchor": "bookly_wc_create_order_via_backend",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "Create a WooCommerce order if the cost of the service is zero",
+        "anchor": "bookly_wc_create_order_at_zero_cost",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "Cart item data",
+        "anchor": "bookly_l10n_wc_cart_info_name",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "facebook",
+        "title": "Facebook",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "facebook",
+        "title": "App ID",
+        "anchor": "bookly_fb_app_id",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "google_maps",
+        "title": "Google Maps",
+        "anchor": null,
+        "addon": "bookly-addon-google-maps-address",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_maps",
+        "title": "API Key",
+        "anchor": "bookly_google_api_key",
+        "addon": "bookly-addon-google-maps-address",
         "weight": 30
     },
     {
@@ -2780,16 +3472,6 @@
         "anchor": null,
         "addon": "bookly-addon-coupons",
         "action": "bookly-add",
-        "weight": 45
-    },
-    {
-        "type": "action",
-        "page": "bookly-settings",
-        "tab": "custom_statuses",
-        "title": "Add status",
-        "anchor": null,
-        "addon": "bookly-addon-custom-statuses",
-        "action": "bookly-add-status",
         "weight": 45
     },
     {

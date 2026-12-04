@@ -436,24 +436,250 @@
         "alt": "General"
     },
     {
-        "type": "tab",
+        "type": "section",
         "page": "bookly-settings",
-        "tab": "url",
-        "title": "URL-i seaded",
-        "anchor": null,
+        "tab": "general",
+        "title": "Booking",
+        "anchor": "bookly_gen_time_slot_length",
         "addon": "core",
-        "weight": 60,
-        "alt": "URL Settings"
+        "weight": 50
     },
     {
-        "type": "tab",
+        "type": "label",
         "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Kalender",
-        "anchor": null,
+        "tab": "general",
+        "title": "Ajapilu pikkus",
+        "anchor": "bookly_gen_time_slot_length",
         "addon": "core",
-        "weight": 60,
-        "alt": "Calendar"
+        "group": "Booking",
+        "weight": 30,
+        "alt": "Time slot length"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Seadke pesa pikkus teenuse kestusena",
+        "anchor": "bookly_gen_service_duration_as_slot_length",
+        "addon": "core",
+        "group": "Booking",
+        "weight": 30,
+        "alt": "Set slot length as service duration"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Minimaalne aeg enne broneerimist",
+        "anchor": "bookly_gen_min_time_prior_booking",
+        "addon": "bookly-addon-pro",
+        "group": "Booking",
+        "weight": 30,
+        "alt": "Minimum time requirement prior to booking"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Minimaalne aeg enne tühistamist",
+        "anchor": "bookly_gen_min_time_prior_cancel",
+        "addon": "bookly-addon-pro",
+        "group": "Booking",
+        "weight": 30,
+        "alt": "Minimum time requirement prior to canceling"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Broneerimiseks saadaval olevate päevade arv",
+        "anchor": "bookly_gen_max_days_for_booking",
+        "addon": "core",
+        "group": "Booking",
+        "weight": 30,
+        "alt": "Number of days available for booking"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Kuva saadaolevad ajapilud kliendi ajavööndis",
+        "anchor": "bookly_gen_use_client_time_zone",
+        "addon": "core",
+        "group": "Booking",
+        "weight": 30,
+        "alt": "Display available time slots in client's time zone"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Staff members",
+        "anchor": "bookly_gen_allow_staff_edit_profile",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Luba töötajad muuta oma profiile",
+        "anchor": "bookly_gen_allow_staff_edit_profile",
+        "addon": "core",
+        "group": "Staff members",
+        "weight": 30,
+        "alt": "Allow staff members to edit their profiles"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Email",
+        "anchor": "bookly_email_gateway",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Mail gateway",
+        "anchor": "bookly_email_gateway",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Hostname",
+        "anchor": "bookly_smtp_host",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Port",
+        "anchor": "bookly_smtp_port",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Username",
+        "anchor": "bookly_smtp_user",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Parool",
+        "anchor": "bookly_smtp_password",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30,
+        "alt": "Password"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Secure",
+        "anchor": "bookly_smtp_secure",
+        "addon": "core",
+        "group": "Email",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Veebileht",
+        "anchor": "bookly_gen_link_assets_method",
+        "addon": "core",
+        "weight": 50,
+        "alt": "Website"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Bookly JavaScripti ja CSS-failide kaasamise meetod lehele",
+        "anchor": "bookly_gen_link_assets_method",
+        "addon": "core",
+        "group": "Veebileht",
+        "weight": 30,
+        "alt": "Method to include Bookly JavaScript and CSS files on the page"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Prevent caching of pages with booking form",
+        "anchor": "bookly_gen_prevent_caching",
+        "addon": "core",
+        "group": "Veebileht",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Powered by Bookly",
+        "anchor": "bookly_gen_show_powered_by",
+        "addon": "core",
+        "group": "Veebileht",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Bookly",
+        "anchor": "bookly_gen_badge_consider_news",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Show news notifications",
+        "anchor": "bookly_gen_badge_consider_news",
+        "addon": "core",
+        "group": "Bookly",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Aidake meil Booklyt täiustada, saates anonüümset kasutusstatistikat",
+        "anchor": "bookly_gen_collect_stats",
+        "addon": "core",
+        "group": "Bookly",
+        "weight": 30,
+        "alt": "Help us improve Bookly by sending anonymous usage stats"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "general",
+        "title": "Bookly data upon deleting Bookly items",
+        "anchor": "bookly_gen_delete_data_on_uninstall",
+        "addon": "core",
+        "group": "Bookly",
+        "weight": 30
     },
     {
         "type": "tab",
@@ -466,638 +692,13 @@
         "alt": "Company"
     },
     {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Kliendid",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60,
-        "alt": "Customers"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Kohtumised",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60,
-        "alt": "Appointments"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Google Kalender",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60,
-        "alt": "Google Calendar"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "WooCommerce",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "facebook",
-        "title": "Facebook",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "cart",
-        "title": "Ostukorv",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60,
-        "alt": "Cart"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Apple Calendar",
-        "anchor": null,
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "coupons",
-        "title": "Kupongid",
-        "anchor": null,
-        "addon": "bookly-addon-coupons",
-        "weight": 60,
-        "alt": "Coupons"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "custom_statuses",
-        "title": "Kohandatud olekud",
-        "anchor": null,
-        "addon": "bookly-addon-custom-statuses",
-        "weight": 60,
-        "alt": "Custom Statuses"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "files",
-        "title": "Failid",
-        "anchor": null,
-        "addon": "bookly-addon-files",
-        "weight": 60,
-        "alt": "Files"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "google_maps",
-        "title": "Google Kaart",
-        "anchor": null,
-        "addon": "bookly-addon-google-maps-address",
-        "weight": 60,
-        "alt": "Google Maps"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Arved",
-        "anchor": null,
-        "addon": "bookly-addon-invoices",
-        "weight": 60,
-        "alt": "Invoices"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "locations",
-        "title": "Asukohad",
-        "anchor": null,
-        "addon": "bookly-addon-locations",
-        "weight": 60,
-        "alt": "Locations"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Outlooki Kalender",
-        "anchor": null,
-        "addon": "bookly-addon-outlook-calendar",
-        "weight": 60,
-        "alt": "Outlook Calendar"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "ratings",
-        "title": "Hinnangud",
-        "anchor": null,
-        "addon": "bookly-addon-ratings",
-        "weight": 60,
-        "alt": "Ratings"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "recurring_appointments",
-        "title": "Korduvad Kohtumised",
-        "anchor": null,
-        "addon": "bookly-addon-recurring-appointments",
-        "weight": 60,
-        "alt": "Recurring Appointments"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "service_extras",
-        "title": "Teenuse lisad",
-        "anchor": null,
-        "addon": "bookly-addon-service-extras",
-        "weight": 60,
-        "alt": "Service Extras"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "online_meetings",
-        "title": "Online Meetings",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "user_permissions",
-        "title": "User Permissions",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "payments",
-        "title": "Maksed",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60,
-        "alt": "Payments"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Additional",
-        "anchor": null,
-        "addon": "bookly-addon-pro",
-        "weight": 60
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "business_hours",
-        "title": "Äritunnid",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60,
-        "alt": "Business Hours"
-    },
-    {
-        "type": "tab",
-        "page": "bookly-settings",
-        "tab": "holidays",
-        "title": "Pühad",
-        "anchor": null,
-        "addon": "core",
-        "weight": 60,
-        "alt": "Holidays"
-    },
-    {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "general",
-        "title": "Bookly data upon deleting Bookly items",
-        "anchor": "bookly_gen_delete_data_on_uninstall",
+        "tab": "company",
+        "title": "Company logo",
+        "anchor": "bookly_co_logo_attachment_id",
         "addon": "core",
         "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Ajapilu pikkus",
-        "anchor": "bookly_gen_time_slot_length",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Time slot length"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Seadke pesa pikkus teenuse kestusena",
-        "anchor": "bookly_gen_service_duration_as_slot_length",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Set slot length as service duration"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Minimaalne aeg enne broneerimist",
-        "anchor": "bookly_gen_min_time_prior_booking",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Minimum time requirement prior to booking"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Minimaalne aeg enne tühistamist",
-        "anchor": "bookly_gen_min_time_prior_cancel",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Minimum time requirement prior to canceling"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Broneerimiseks saadaval olevate päevade arv",
-        "anchor": "bookly_gen_max_days_for_booking",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Number of days available for booking"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Kuva saadaolevad ajapilud kliendi ajavööndis",
-        "anchor": "bookly_gen_use_client_time_zone",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Display available time slots in client's time zone"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Luba töötajad muuta oma profiile",
-        "anchor": "bookly_gen_allow_staff_edit_profile",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Allow staff members to edit their profiles"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Bookly JavaScripti ja CSS-failide kaasamise meetod lehele",
-        "anchor": "bookly_gen_link_assets_method",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Method to include Bookly JavaScript and CSS files on the page"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Aidake meil Booklyt täiustada, saates anonüümset kasutusstatistikat",
-        "anchor": "bookly_gen_collect_stats",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Help us improve Bookly by sending anonymous usage stats"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Powered by Bookly",
-        "anchor": "bookly_gen_show_powered_by",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Prevent caching of pages with booking form",
-        "anchor": "bookly_gen_prevent_caching",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Show news notifications",
-        "anchor": "bookly_gen_badge_consider_news",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Mail gateway",
-        "anchor": "bookly_email_gateway",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Hostname",
-        "anchor": "bookly_smtp_host",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Port",
-        "anchor": "bookly_smtp_port",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Username",
-        "anchor": "bookly_smtp_user",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Parool",
-        "anchor": "bookly_smtp_password",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Password"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Secure",
-        "anchor": "bookly_smtp_secure",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "general",
-        "title": "Recipient email",
-        "anchor": "bookly-smtp-to",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Kohtumise URL-i kinnitamine (edu)",
-        "anchor": "bookly_url_approve_page_url",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Approve appointment URL (success)"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Kohtumise URL kinnitamine (tagasi lükatud)",
-        "anchor": "bookly_url_approve_denied_page_url",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Approve appointment URL (denied)"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Tühista kohtumise URL (edu)",
-        "anchor": "bookly_url_cancel_page_url",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Cancel appointment URL (success)"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Tühista kohtumise URL (tagasi lükatud)",
-        "anchor": "bookly_url_cancel_denied_page_url",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Cancel appointment URL (denied)"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Kohtumise tühistamise kinnituse URL",
-        "anchor": "bookly_url_cancel_confirm_page_url",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Appointment cancellation confirmation URL"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Kohtumise URL keeldumine (edu)",
-        "anchor": "bookly_url_reject_page_url",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Reject appointment URL (success)"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Kohtumise URL keeldumine (tagasi lükatud)",
-        "anchor": "bookly_url_reject_denied_page_url",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Reject appointment URL (denied)"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Viimase sammu URL",
-        "anchor": "bookly_settings_final_step_url_mode",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Final step URL"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Sisestage URL",
-        "anchor": "bookly_url_final_step_url",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Enter a URL"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Reitingulehe URL",
-        "anchor": "bookly_ratings_page_url",
-        "addon": "bookly-addon-ratings",
-        "weight": 30,
-        "alt": "Rating page URL"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Korduva kohtumise URL-i kinnitamine (edu)",
-        "anchor": "bookly_recurring_appointments_approve_page_url",
-        "addon": "bookly-addon-recurring-appointments",
-        "weight": 30,
-        "alt": "Approve recurring appointment URL (success)"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Korduva kohtumise URL-i kinnitamine (tagasi lükatud)",
-        "anchor": "bookly_recurring_appointments_approve_denied_page_url",
-        "addon": "bookly-addon-recurring-appointments",
-        "weight": 30,
-        "alt": "Approve recurring appointment URL (denied)"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Set appointment from waiting list (success)",
-        "anchor": "bookly_url_confirm_from_waitlisted_page_url",
-        "addon": "bookly-addon-waiting-list",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "url",
-        "title": "Set appointment from waiting list (denied)",
-        "anchor": "bookly_url_confirm_from_waitlisted_denied_page_url",
-        "addon": "bookly-addon-waiting-list",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Show only business days in the calendar",
-        "anchor": "bookly_cal_show_only_business_days",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Show only business hours in the calendar",
-        "anchor": "bookly_cal_show_only_business_hours",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Show only staff members with appointments in Day view",
-        "anchor": "bookly_cal_show_only_staff_with_appointments",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Show new appointments notifications",
-        "anchor": "bookly_cal_show_new_appointments_badge",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Legacy mode",
-        "anchor": "bookly_legacy_calendar",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Scrollable calendar",
-        "anchor": "bookly_cal_scrollable_calendar",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Month view style",
-        "anchor": "bookly_cal_month_view_style",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Coloring mode",
-        "anchor": "bookly_cal_coloring_mode",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "calendar",
-        "title": "Kalender",
-        "anchor": "bookly_appointment_participants",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Calendar"
     },
     {
         "type": "label",
@@ -1167,497 +768,248 @@
         "weight": 30
     },
     {
-        "type": "label",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Looge WordPressi kasutajakonto klientidele",
-        "anchor": "bookly_cst_create_account",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Create WordPress user account for customers"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Uus kasutajakonto roll",
-        "anchor": "bookly_cst_new_account_role",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "New user account role"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Telefonivälja vaikeriik",
-        "anchor": "bookly_cst_phone_default_country",
+        "tab": "business_hours",
+        "title": "Äritunnid",
+        "anchor": null,
         "addon": "core",
-        "weight": 30,
-        "alt": "Phone field default country"
+        "weight": 60,
+        "alt": "Business Hours"
     },
     {
-        "type": "label",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Riigi vaikekood",
-        "anchor": "bookly_cst_default_country_code",
+        "tab": "holidays",
+        "title": "Pühad",
+        "anchor": null,
         "addon": "core",
-        "weight": 30,
-        "alt": "Default country code"
+        "weight": 60,
+        "alt": "Holidays"
     },
     {
-        "type": "label",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Muutke sünnipäev kohustuslikuks",
-        "anchor": "bookly_cst_required_birthday",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Make birthday mandatory"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Muutke aadress kohustuslikuks",
-        "anchor": "bookly_cst_required_address",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Make address mandatory"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Kliendi aadressiväljad",
-        "anchor": "bookly_cst_address_show_fields",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Customer's address fields"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Customer address",
-        "anchor": "bookly-settings-customers-editor",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Pidage meeles küpsiste isiklikku teavet",
-        "anchor": "bookly_cst_remember_in_cookie",
+        "tab": "url",
+        "title": "URL-i seaded",
+        "anchor": null,
         "addon": "core",
-        "weight": 30,
-        "alt": "Remember personal information in cookies"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Luba topeltkliente",
-        "anchor": "bookly_cst_allow_duplicates",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Allow duplicate customers"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Enne klientide andmete värskendamist kuvage kinnitusdialoogi",
-        "anchor": "bookly_cst_show_update_details_dialog",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Show confirmation dialog before updating customer's data"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "customers",
-        "title": "Verify customer's contact information at Details step",
-        "anchor": "bookly_cst_verify_customer_details",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Use the booking wizard",
-        "anchor": "bookly_appointments_create_with_wizard",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Kohtumise vaikeolek",
-        "anchor": "bookly_appointment_default_status",
-        "addon": "core",
-        "weight": 30,
-        "alt": "Default appointment status"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Successful payment appointment status",
-        "anchor": "bookly_successful_payment_appointment_status",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "First value for newly created appointments via backend",
-        "anchor": "bookly_appointments_main_value",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Displayed time slots",
-        "anchor": "bookly_appointments_displayed_time_slots",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Time delimiter",
-        "anchor": "bookly_appointments_time_delimiter",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Tühista kohtumise toiming",
-        "anchor": "bookly_appointment_cancel_action",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Cancel appointment action"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Automatically change status of appointment",
-        "anchor": "bookly_auto_change_status",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Initial status",
-        "anchor": "bookly_auto_change_status_from",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Status to be set",
-        "anchor": "bookly_auto_change_status_to",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "Description for customer's calendar",
-        "anchor": "bookly-ics-customer-editor",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "ICS description for staff",
-        "anchor": "bookly-ics-staff-editor",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "appointments",
-        "title": "The value returned by {appointment_end_date} placeholder",
-        "anchor": "bookly_appointment_end_date_method",
-        "addon": "core",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "WooCommerce",
-        "anchor": "bookly_wc_enabled",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "Broneerimine toode",
-        "anchor": "bookly_wc_product",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Booking product"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "Create a WooCommerce order from backend",
-        "anchor": "bookly_wc_create_order_via_backend",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "Create a WooCommerce order if the cost of the service is zero",
-        "anchor": "bookly_wc_create_order_at_zero_cost",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "woo_commerce",
-        "title": "Ostukorvi andmed",
-        "anchor": "bookly_l10n_wc_cart_info_name",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Cart item data"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "facebook",
-        "title": "Äppi ID",
-        "anchor": "bookly_fb_app_id",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "App ID"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "cart",
-        "title": "Veerud",
-        "anchor": "bookly_cart_show_columns",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Columns"
+        "weight": 60,
+        "alt": "URL Settings"
     },
     {
         "type": "section",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Collaborative services",
-        "anchor": "bookly_add-collaborative_services",
-        "addon": "bookly-addon-collaborative-services",
-        "weight": 50
-    },
-    {
-        "type": "section",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Events",
-        "anchor": "bookly_add-events",
-        "addon": "bookly-addon-events",
-        "weight": 50
-    },
-    {
-        "type": "section",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Rühma broneerimine",
-        "anchor": "bookly_add-group-booking",
-        "addon": "bookly-addon-group-booking",
+        "tab": "url",
+        "title": "Broneerimisvorm",
+        "anchor": "bookly_url_final_step_url",
+        "addon": "bookly-addon-pro",
         "weight": 50,
-        "alt": "Group Booking"
+        "alt": "Booking form"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Viimase sammu URL",
+        "anchor": "bookly_url_final_step_url",
+        "addon": "bookly-addon-pro",
+        "group": "Broneerimisvorm",
+        "weight": 30,
+        "alt": "Final step URL"
     },
     {
         "type": "section",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Multiply Appointments",
-        "anchor": "bookly_add-multiply-appointments",
-        "addon": "bookly-addon-multiply-appointments",
+        "tab": "url",
+        "title": "Approve appointment",
+        "anchor": "bookly_url_approve_page_url",
+        "addon": "core",
         "weight": 50
     },
     {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Kohtumise URL-i kinnitamine (edu)",
+        "anchor": "bookly_url_approve_page_url",
+        "addon": "core",
+        "group": "Approve appointment",
+        "weight": 30,
+        "alt": "Approve appointment URL (success)"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Kohtumise URL kinnitamine (tagasi lükatud)",
+        "anchor": "bookly_url_approve_denied_page_url",
+        "addon": "core",
+        "group": "Approve appointment",
+        "weight": 30,
+        "alt": "Approve appointment URL (denied)"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Korduva kohtumise URL-i kinnitamine (edu)",
+        "anchor": "bookly_recurring_appointments_approve_page_url",
+        "addon": "bookly-addon-recurring-appointments",
+        "group": "Approve appointment",
+        "weight": 30,
+        "alt": "Approve recurring appointment URL (success)"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Korduva kohtumise URL-i kinnitamine (tagasi lükatud)",
+        "anchor": "bookly_recurring_appointments_approve_denied_page_url",
+        "addon": "bookly-addon-recurring-appointments",
+        "group": "Approve appointment",
+        "weight": 30,
+        "alt": "Approve recurring appointment URL (denied)"
+    },
+    {
         "type": "section",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Paketid",
-        "anchor": "bookly_add-pkg",
-        "addon": "bookly-addon-packages",
+        "tab": "url",
+        "title": "Cancel appointment",
+        "anchor": "bookly_url_cancel_confirm_page_url",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Kohtumise tühistamise kinnituse URL",
+        "anchor": "bookly_url_cancel_confirm_page_url",
+        "addon": "bookly-addon-pro",
+        "group": "Cancel appointment",
+        "weight": 30,
+        "alt": "Appointment cancellation confirmation URL"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Tühista kohtumise URL (edu)",
+        "anchor": "bookly_url_cancel_page_url",
+        "addon": "bookly-addon-pro",
+        "group": "Cancel appointment",
+        "weight": 30,
+        "alt": "Cancel appointment URL (success)"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Tühista kohtumise URL (tagasi lükatud)",
+        "anchor": "bookly_url_cancel_denied_page_url",
+        "addon": "bookly-addon-pro",
+        "group": "Cancel appointment",
+        "weight": 30,
+        "alt": "Cancel appointment URL (denied)"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Reject appointment",
+        "anchor": "bookly_url_reject_page_url",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Kohtumise URL keeldumine (edu)",
+        "anchor": "bookly_url_reject_page_url",
+        "addon": "core",
+        "group": "Reject appointment",
+        "weight": 30,
+        "alt": "Reject appointment URL (success)"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Kohtumise URL keeldumine (tagasi lükatud)",
+        "anchor": "bookly_url_reject_denied_page_url",
+        "addon": "core",
+        "group": "Reject appointment",
+        "weight": 30,
+        "alt": "Reject appointment URL (denied)"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Ootenimikiri",
+        "anchor": "bookly_url_confirm_from_waitlisted_page_url",
+        "addon": "bookly-addon-waiting-list",
         "weight": 50,
-        "alt": "Packages"
+        "alt": "Waiting list"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Set appointment from waiting list (success)",
+        "anchor": "bookly_url_confirm_from_waitlisted_page_url",
+        "addon": "bookly-addon-waiting-list",
+        "group": "Ootenimikiri",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "url",
+        "title": "Set appointment from waiting list (denied)",
+        "anchor": "bookly_url_confirm_from_waitlisted_denied_page_url",
+        "addon": "bookly-addon-waiting-list",
+        "group": "Ootenimikiri",
+        "weight": 30
     },
     {
         "type": "section",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Waiting List",
-        "anchor": "bookly_add-waiting-list",
-        "addon": "bookly-addon-waiting-list",
-        "weight": 50
+        "tab": "url",
+        "title": "Hinnangud",
+        "anchor": "bookly_ratings_page_url",
+        "addon": "bookly-addon-ratings",
+        "weight": 50,
+        "alt": "Ratings"
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Display front-end calendar",
-        "anchor": "bookly_cal_frontend_enabled",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Display only busy slots",
-        "anchor": "bookly_cal_frontend_display_only_busy_slots",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Price calculation method for combined services",
-        "anchor": "bookly_combined_price_method",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Do not allow to select a specific staff member",
-        "anchor": "bookly_collaborative_hide_staff",
-        "addon": "bookly-addon-collaborative-services",
-        "group": "Collaborative services",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Default ticket mask",
-        "anchor": "bookly_event_ticked_default_code_mask",
-        "addon": "bookly-addon-events",
-        "group": "Events",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Rühmabroneeringute teabe vorming",
-        "anchor": "bookly_group_booking_nop_format",
-        "addon": "bookly-addon-group-booking",
-        "group": "Rühma broneerimine",
+        "tab": "url",
+        "title": "Reitingulehe URL",
+        "anchor": "bookly_ratings_page_url",
+        "addon": "bookly-addon-ratings",
+        "group": "Hinnangud",
         "weight": 30,
-        "alt": "Group bookings information format"
+        "alt": "Rating page URL"
     },
     {
-        "type": "label",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Maksimaalne kogus",
-        "anchor": "bookly_multiply_appointments_quantity_max",
-        "addon": "bookly-addon-multiply-appointments",
-        "group": "Multiply Appointments",
-        "weight": 30,
-        "alt": "Max quantity"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Show packages without payments in a packages list",
-        "anchor": "bookly_packages_show_without_payments",
-        "addon": "bookly-addon-packages",
-        "group": "Paketid",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Show packages with payments",
-        "anchor": "bookly_packages_show_with_payments",
-        "addon": "bookly-addon-packages",
-        "group": "Paketid",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "additional",
-        "title": "Add customers to the waiting list despite the capacity value",
-        "anchor": "bookly_waiting_list_despite_capacity",
-        "addon": "bookly-addon-waiting-list",
-        "group": "Waiting List",
-        "weight": 30
-    },
-    {
-        "type": "provider",
-        "page": "bookly-settings",
-        "tab": "online_meetings",
-        "title": "Zoom",
-        "anchor": "bookly_om_zoom",
+        "tab": "user_permissions",
+        "title": "User Permissions",
+        "anchor": null,
         "addon": "bookly-addon-pro",
-        "weight": 50
-    },
-    {
-        "type": "provider",
-        "page": "bookly-settings",
-        "tab": "online_meetings",
-        "title": "BigBlueButton",
-        "anchor": "bookly_om_bbb",
-        "addon": "bookly-addon-pro",
-        "weight": 50
-    },
-    {
-        "type": "provider",
-        "page": "bookly-settings",
-        "tab": "online_meetings",
-        "title": "Jitsi Meet",
-        "anchor": "bookly_om_jitsi",
-        "addon": "bookly-addon-pro",
-        "weight": 50
+        "weight": 60
     },
     {
         "type": "label",
         "page": "bookly-settings",
         "tab": "user_permissions",
         "title": "Select who can manage Bookly appointments",
-        "anchor": null,
+        "anchor": "manage_bookly_appointments",
         "addon": "bookly-addon-pro",
         "weight": 30
     },
@@ -1666,7 +1018,7 @@
         "page": "bookly-settings",
         "tab": "user_permissions",
         "title": "Select who can administrate Bookly",
-        "anchor": null,
+        "anchor": "manage_bookly",
         "addon": "bookly-addon-pro",
         "weight": 30
     },
@@ -1680,460 +1032,441 @@
         "weight": 30
     },
     {
-        "type": "label",
+        "type": "tab",
         "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Klient ID",
-        "anchor": "bookly_gc_client_id",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Client ID"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Kliendisaladus",
-        "anchor": "bookly_gc_client_secret",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Client secret"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "URI ümbersuunamine",
-        "anchor": "bookly-redirect-uri",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Redirect URI"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Sünkroonimisrežiim",
-        "anchor": "bookly_gc_sync_mode",
-        "addon": "bookly-addon-advanced-google-calendar",
-        "weight": 30,
-        "alt": "Synchronization mode"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Sync appointments history (past and future)",
-        "anchor": "bookly_gc_full_sync_offset_days_before",
-        "addon": "bookly-addon-advanced-google-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Google'i kalendri sündmuste pealkirjade kopeerimine",
-        "anchor": "bookly_gc_full_sync_titles",
-        "addon": "bookly-addon-advanced-google-calendar",
-        "weight": 30,
-        "alt": "Copy Google Calendar event titles"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Overwrite the description of the original Google Calendar events",
-        "anchor": "bookly_gc_force_update_description",
-        "addon": "bookly-addon-advanced-google-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Toodavate sündmuste arvu piiramine",
-        "anchor": "bookly_gc_limit_events",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Limit number of fetched events"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Ürituse pealkirja mall",
-        "anchor": "bookly_gc_event_title",
-        "addon": "bookly-addon-pro",
-        "weight": 30,
-        "alt": "Template for event title"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_calendar",
-        "title": "Template for event description",
-        "anchor": "bookly_gc_event_description",
-        "addon": "bookly-addon-pro",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Sünkroonimisrežiim",
-        "anchor": "bookly_ac_sync_mode",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30,
-        "alt": "Synchronization mode"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Sync appointments history (past and future)",
-        "anchor": "bookly_ac_full_sync_offset_days_before",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Copy Apple Calendar event titles",
-        "anchor": "bookly_ac_full_sync_titles",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Toodavate sündmuste arvu piiramine",
-        "anchor": "bookly_ac_limit_events",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30,
-        "alt": "Limit number of fetched events"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Ürituse pealkirja mall",
-        "anchor": "bookly_ac_event_title",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30,
-        "alt": "Template for event title"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "apple_calendar",
-        "title": "Template for event description",
-        "anchor": "bookly_ac_event_description",
-        "addon": "bookly-addon-apple-calendar",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "coupons",
-        "title": "Vaikekoodi mask",
-        "anchor": "bookly_coupons_default_code_mask",
-        "addon": "bookly-addon-coupons",
-        "weight": 30,
-        "alt": "Default code mask"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "files",
-        "title": "Üleslaadimise kataloog",
-        "anchor": "bookly_files_directory",
-        "addon": "bookly-addon-files",
-        "weight": 30,
-        "alt": "Upload directory"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "files",
-        "title": "Allowed file extensions",
-        "anchor": "bookly_files_extensions",
-        "addon": "bookly-addon-files",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "google_maps",
-        "title": "API Võtti",
-        "anchor": "bookly_google_api_key",
-        "addon": "bookly-addon-google-maps-address",
-        "weight": 30,
-        "alt": "API Key"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Arve tasumise päevad",
-        "anchor": "bookly_invoices_due_days",
-        "addon": "bookly-addon-invoices",
-        "weight": 30,
-        "alt": "Invoice due days"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Font",
-        "anchor": "bookly_invoices_font_name",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Invoice file name prefix",
-        "anchor": "bookly_invoices_file_prefix",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Sequential numbering",
-        "anchor": "bookly_invoices_id_fill_gaps",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Initial invoice number",
-        "anchor": "bookly_invoices_id_start_number",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Show manual adjustments",
-        "anchor": "bookly_invoices_show_adjustments",
-        "addon": "bookly-addon-invoices",
-        "weight": 30
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "invoices",
-        "title": "Arve mall",
+        "tab": "appointments",
+        "title": "Kohtumised",
         "anchor": null,
-        "addon": "bookly-addon-invoices",
-        "weight": 30,
-        "alt": "Invoice template"
+        "addon": "core",
+        "weight": 60,
+        "alt": "Appointments"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Uus kohtumine",
+        "anchor": "bookly_appointments_create_with_wizard",
+        "addon": "core",
+        "weight": 50,
+        "alt": "New appointment"
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "locations",
-        "title": "Asukoha kohandatud sätted",
-        "anchor": "bookly_locations_allow_services_per_location",
-        "addon": "bookly-addon-locations",
-        "weight": 30,
-        "alt": "Custom settings for location"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Rakenduse ID",
-        "anchor": "bookly_oc_app_id",
-        "addon": "bookly-addon-outlook-calendar",
-        "weight": 30,
-        "alt": "Application ID"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Rakenduse saladus",
-        "anchor": "bookly_oc_app_secret",
-        "addon": "bookly-addon-outlook-calendar",
-        "weight": 30,
-        "alt": "Application secret"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "URI ümbersuunamine",
-        "anchor": "bookly-redirect-uri",
-        "addon": "bookly-addon-outlook-calendar",
-        "weight": 30,
-        "alt": "Redirect URI"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Sünkroonimisrežiim",
-        "anchor": "bookly_oc_sync_mode",
-        "addon": "bookly-addon-outlook-calendar",
-        "weight": 30,
-        "alt": "Synchronization mode"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Sync appointments history (past and future)",
-        "anchor": "bookly_oc_full_sync_offset_days_before",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "Use the booking wizard",
+        "anchor": "bookly_appointments_create_with_wizard",
+        "addon": "core",
+        "group": "Uus kohtumine",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Kopeerige Outlooki kalendri sündmuste pealkirjad",
-        "anchor": "bookly_oc_full_sync_titles",
-        "addon": "bookly-addon-outlook-calendar",
-        "weight": 30,
-        "alt": "Copy Outlook Calendar event titles"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Toodavate sündmuste arvu piiramine",
-        "anchor": "bookly_oc_limit_events",
-        "addon": "bookly-addon-outlook-calendar",
-        "weight": 30,
-        "alt": "Limit number of fetched events"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Ürituse pealkirja mall",
-        "anchor": "bookly_oc_event_title",
-        "addon": "bookly-addon-outlook-calendar",
-        "weight": 30,
-        "alt": "Template for event title"
-    },
-    {
-        "type": "label",
-        "page": "bookly-settings",
-        "tab": "outlook_calendar",
-        "title": "Template for event description",
-        "anchor": "bookly_oc_event_description",
-        "addon": "bookly-addon-outlook-calendar",
+        "tab": "appointments",
+        "title": "First value for newly created appointments via backend",
+        "anchor": "bookly_appointments_main_value",
+        "addon": "bookly-addon-pro",
+        "group": "Uus kohtumine",
         "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "ratings",
-        "title": "Kohtumiste reitingu kuvamine taustal",
-        "anchor": "bookly_ratings_show_at_backend",
-        "addon": "bookly-addon-ratings",
-        "weight": 30,
-        "alt": "Displaying appointments rating in the backend"
+        "tab": "appointments",
+        "title": "Displayed time slots",
+        "anchor": "bookly_appointments_displayed_time_slots",
+        "addon": "bookly-addon-pro",
+        "group": "Uus kohtumine",
+        "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "ratings",
-        "title": "Reitingu määramise aegumine",
-        "anchor": "bookly_ratings_timeout",
-        "addon": "bookly-addon-ratings",
-        "weight": 30,
-        "alt": "Timeout for rating appointment"
+        "tab": "appointments",
+        "title": "Time delimiter",
+        "anchor": "bookly_appointments_time_delimiter",
+        "addon": "bookly-addon-pro",
+        "group": "Uus kohtumine",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Statuses",
+        "anchor": "bookly_appointment_default_status",
+        "addon": "core",
+        "weight": 50
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "ratings",
-        "title": "Reitingu keskmise arvutamise periood",
-        "anchor": "bookly_ratings_period",
-        "addon": "bookly-addon-ratings",
+        "tab": "appointments",
+        "title": "Kohtumise vaikeolek",
+        "anchor": "bookly_appointment_default_status",
+        "addon": "core",
+        "group": "Statuses",
         "weight": 30,
-        "alt": "Period for calculating rating average"
+        "alt": "Default appointment status"
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "recurring_appointments",
-        "title": "Online maksed",
-        "anchor": "bookly_recurring_appointments_payment",
-        "addon": "bookly-addon-recurring-appointments",
-        "weight": 30,
-        "alt": "Online Payments"
+        "tab": "appointments",
+        "title": "Successful payment appointment status",
+        "anchor": "bookly_successful_payment_appointment_status",
+        "addon": "core",
+        "group": "Statuses",
+        "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "recurring_appointments",
-        "title": "Rühma kohtumised",
-        "anchor": "bookly_recurring_appointments_use_groups",
-        "addon": "bookly-addon-recurring-appointments",
+        "tab": "appointments",
+        "title": "Tühista kohtumise toiming",
+        "anchor": "bookly_appointment_cancel_action",
+        "addon": "bookly-addon-pro",
+        "group": "Statuses",
         "weight": 30,
-        "alt": "Group appointments"
+        "alt": "Cancel appointment action"
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "service_extras",
-        "title": "Korrutage lisad inimeste arvu järgi",
-        "anchor": "bookly_service_extras_multiply_nop",
-        "addon": "bookly-addon-service-extras",
-        "weight": 30,
-        "alt": "Multiply extras by number of persons"
+        "tab": "appointments",
+        "title": "Automatically change status of appointment",
+        "anchor": "bookly_auto_change_status",
+        "addon": "bookly-addon-pro",
+        "group": "Statuses",
+        "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "service_extras",
-        "title": "Lisad Samm",
-        "anchor": "bookly_service_extras_after_step_time",
-        "addon": "bookly-addon-service-extras",
-        "weight": 30,
-        "alt": "Extras Step"
+        "tab": "appointments",
+        "title": "Initial status",
+        "anchor": "bookly_auto_change_status_from",
+        "addon": "bookly-addon-pro",
+        "group": "Statuses",
+        "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "service_extras",
-        "title": "Näita",
-        "anchor": "bookly_service_extras_show",
-        "addon": "bookly-addon-service-extras",
+        "tab": "appointments",
+        "title": "Status to be set",
+        "anchor": "bookly_auto_change_status_to",
+        "addon": "bookly-addon-pro",
+        "group": "Statuses",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Calendar files (ICS)",
+        "anchor": "bookly_l10n_ics_customer_template",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Description for customer's calendar",
+        "anchor": "bookly_l10n_ics_customer_template",
+        "addon": "core",
+        "group": "Calendar files (ICS)",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "ICS description for staff",
+        "anchor": "bookly_ics_staff_template",
+        "addon": "core",
+        "group": "Calendar files (ICS)",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "Koodid",
+        "anchor": "bookly_appointment_end_date_method",
+        "addon": "core",
+        "weight": 50,
+        "alt": "Codes"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "appointments",
+        "title": "The value returned by {appointment_end_date} placeholder",
+        "anchor": "bookly_appointment_end_date_method",
+        "addon": "core",
+        "group": "Koodid",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Kliendid",
+        "anchor": null,
+        "addon": "core",
+        "weight": 60,
+        "alt": "Customers"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "User accounts",
+        "anchor": "bookly_cst_create_account",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Looge WordPressi kasutajakonto klientidele",
+        "anchor": "bookly_cst_create_account",
+        "addon": "bookly-addon-pro",
+        "group": "User accounts",
         "weight": 30,
-        "alt": "Show"
+        "alt": "Create WordPress user account for customers"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Uus kasutajakonto roll",
+        "anchor": "bookly_cst_new_account_role",
+        "addon": "bookly-addon-pro",
+        "group": "User accounts",
+        "weight": 30,
+        "alt": "New user account role"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Telefon",
+        "anchor": "bookly_cst_phone_default_country",
+        "addon": "core",
+        "weight": 50,
+        "alt": "Phone"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Telefonivälja vaikeriik",
+        "anchor": "bookly_cst_phone_default_country",
+        "addon": "core",
+        "group": "Telefon",
+        "weight": 30,
+        "alt": "Phone field default country"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Riigi vaikekood",
+        "anchor": "bookly_cst_default_country_code",
+        "addon": "core",
+        "group": "Telefon",
+        "weight": 30,
+        "alt": "Default country code"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Details step",
+        "anchor": "bookly_cst_remember_in_cookie",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Pidage meeles küpsiste isiklikku teavet",
+        "anchor": "bookly_cst_remember_in_cookie",
+        "addon": "core",
+        "group": "Details step",
+        "weight": 30,
+        "alt": "Remember personal information in cookies"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Luba topeltkliente",
+        "anchor": "bookly_cst_allow_duplicates",
+        "addon": "core",
+        "group": "Details step",
+        "weight": 30,
+        "alt": "Allow duplicate customers"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Enne klientide andmete värskendamist kuvage kinnitusdialoogi",
+        "anchor": "bookly_cst_show_update_details_dialog",
+        "addon": "core",
+        "group": "Details step",
+        "weight": 30,
+        "alt": "Show confirmation dialog before updating customer's data"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Verify customer's contact information at Details step",
+        "anchor": "bookly_cst_verify_customer_details",
+        "addon": "core",
+        "group": "Details step",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Muutke sünnipäev kohustuslikuks",
+        "anchor": "bookly_cst_required_birthday",
+        "addon": "bookly-addon-pro",
+        "group": "Details step",
+        "weight": 30,
+        "alt": "Make birthday mandatory"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Aadress",
+        "anchor": "bookly_cst_required_address",
+        "addon": "bookly-addon-pro",
+        "weight": 50,
+        "alt": "Address"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Muutke aadress kohustuslikuks",
+        "anchor": "bookly_cst_required_address",
+        "addon": "bookly-addon-pro",
+        "group": "Aadress",
+        "weight": 30,
+        "alt": "Make address mandatory"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Kliendi aadressiväljad",
+        "anchor": "bookly_cst_address_show_fields",
+        "addon": "bookly-addon-pro",
+        "group": "Aadress",
+        "weight": 30,
+        "alt": "Customer's address fields"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Customer address",
+        "anchor": "bookly_l10n_cst_address_template",
+        "addon": "bookly-addon-pro",
+        "group": "Aadress",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "customers",
+        "title": "Appointments limit",
+        "anchor": "bookly_cst_limit_statuses",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "custom_statuses",
+        "title": "Kohandatud olekud",
+        "anchor": null,
+        "addon": "bookly-addon-custom-statuses",
+        "weight": 60,
+        "alt": "Custom Statuses"
     },
     {
         "type": "label",
         "page": "bookly-settings",
         "tab": "custom_statuses",
-        "title": "Nimi",
-        "anchor": "bookly-custom-statuses-name",
+        "title": "Kohandatud olekud",
+        "anchor": "bookly_custom_statuses",
         "addon": "bookly-addon-custom-statuses",
         "weight": 30,
-        "alt": "Name"
+        "alt": "Custom statuses"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Maksed",
+        "anchor": null,
+        "addon": "core",
+        "weight": 60,
+        "alt": "Payments"
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "custom_statuses",
-        "title": "Vaba/hõivatud",
-        "anchor": "bookly-custom-statuses-busy",
-        "addon": "bookly-addon-custom-statuses",
+        "tab": "payments",
+        "title": "Valuuta",
+        "anchor": "bookly_pmt_currency",
+        "addon": "core",
         "weight": 30,
-        "alt": "Free/Busy"
+        "alt": "Currency"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Hinnavorming",
+        "anchor": "bookly_pmt_price_format",
+        "addon": "core",
+        "weight": 30,
+        "alt": "Price format"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Deposiidi võimalused",
+        "anchor": "bookly_deposit_allow_full_payment",
+        "addon": "bookly-addon-deposit-payments",
+        "weight": 30,
+        "alt": "Deposit options"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Hinna seaded ja kuvamine",
+        "anchor": "bookly_taxes_in_price",
+        "addon": "bookly-addon-taxes",
+        "weight": 30,
+        "alt": "Price settings and display"
     },
     {
         "type": "gateway",
@@ -2151,8 +1484,19 @@
         "tab": "payments",
         "title": "Stripe Cloud",
         "anchor": "bookly_pmt_cloud_stripe",
-        "addon": "core",
+        "addon": "cloud:stripe",
         "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_cloud_stripe_increase",
+        "addon": "cloud:stripe",
+        "group": "Stripe Cloud",
+        "weight": 30,
+        "alt": "Price correction"
     },
     {
         "type": "label",
@@ -2160,7 +1504,7 @@
         "tab": "payments",
         "title": "Maksevärava ajavahemik",
         "anchor": "bookly_cloud_stripe_timeout",
-        "addon": "core",
+        "addon": "cloud:stripe",
         "group": "Stripe Cloud",
         "weight": 30,
         "alt": "Time interval of payment gateway"
@@ -2171,7 +1515,7 @@
         "tab": "payments",
         "title": "Add custom metadata to payment",
         "anchor": "bookly_cloud_stripe_custom_metadata",
-        "addon": "core",
+        "addon": "cloud:stripe",
         "group": "Stripe Cloud",
         "weight": 30
     },
@@ -2223,7 +1567,7 @@
         "tab": "payments",
         "title": "PayPal ID",
         "anchor": "bookly_paypal_id",
-        "addon": "bookly-addon-pro",
+        "addon": "bookly-addon-paypal-payments-standard",
         "group": "PayPal",
         "weight": 30
     },
@@ -2248,6 +1592,17 @@
         "group": "PayPal",
         "weight": 30,
         "alt": "Send tax information"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_paypal_increase",
+        "addon": "bookly-addon-pro",
+        "group": "PayPal",
+        "weight": 30,
+        "alt": "Price correction"
     },
     {
         "type": "label",
@@ -2317,6 +1672,17 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_2checkout_increase",
+        "addon": "bookly-addon-2checkout",
+        "group": "2Checkout",
+        "weight": 30,
+        "alt": "Price correction"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "Maksevärava ajavahemik",
         "anchor": "bookly_2checkout_timeout",
         "addon": "bookly-addon-2checkout",
@@ -2380,6 +1746,17 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_authorize_net_increase",
+        "addon": "bookly-addon-authorize-net",
+        "group": "Authorize.Net",
+        "weight": 30,
+        "alt": "Price correction"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "Maksevärava ajavahemik",
         "anchor": "bookly_authorize_net_timeout",
         "addon": "bookly-addon-authorize-net",
@@ -2406,6 +1783,17 @@
         "group": "Mollie",
         "weight": 30,
         "alt": "API Key"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_mollie_increase",
+        "addon": "bookly-addon-mollie",
+        "group": "Mollie",
+        "weight": 30,
+        "alt": "Price correction"
     },
     {
         "type": "label",
@@ -2463,6 +1851,17 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_payson_increase",
+        "addon": "bookly-addon-payson",
+        "group": "Payson",
+        "weight": 30,
+        "alt": "Price correction"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "Maksevärava ajavahemik",
         "anchor": "bookly_payson_timeout",
         "addon": "bookly-addon-payson",
@@ -2511,6 +1910,17 @@
         "group": "PayUbiz",
         "weight": 30,
         "alt": "Merchant Salt"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_payu_biz_increase",
+        "addon": "bookly-addon-payu-biz",
+        "group": "PayUbiz",
+        "weight": 30,
+        "alt": "Price correction"
     },
     {
         "type": "label",
@@ -2601,6 +2011,17 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_payu_latam_increase",
+        "addon": "bookly-addon-payu-latam",
+        "group": "PayU Latam",
+        "weight": 30,
+        "alt": "Price correction"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "Maksevärava ajavahemik",
         "anchor": "bookly_payu_latam_timeout",
         "addon": "bookly-addon-payu-latam",
@@ -2653,7 +2074,7 @@
         "page": "bookly-settings",
         "tab": "payments",
         "title": "Notification URL",
-        "anchor": "bookly-notification-url",
+        "anchor": null,
         "addon": "bookly-addon-square",
         "group": "Square",
         "weight": 30
@@ -2668,6 +2089,17 @@
         "group": "Square",
         "weight": 30,
         "alt": "Sandbox Mode"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_cloud_square_increase",
+        "addon": "bookly-addon-square",
+        "group": "Square",
+        "weight": 30,
+        "alt": "Price correction"
     },
     {
         "type": "label",
@@ -2715,6 +2147,17 @@
         "type": "label",
         "page": "bookly-settings",
         "tab": "payments",
+        "title": "Hinnaparandus",
+        "anchor": "bookly_stripe_increase",
+        "addon": "bookly-addon-stripe",
+        "group": "Stripe",
+        "weight": 30,
+        "alt": "Price correction"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "payments",
         "title": "Maksevärava ajavahemik",
         "anchor": "bookly_stripe_timeout",
         "addon": "bookly-addon-stripe",
@@ -2723,44 +2166,1312 @@
         "alt": "Time interval of payment gateway"
     },
     {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "cart",
+        "title": "Ostukorv",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60,
+        "alt": "Cart"
+    },
+    {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "payments",
-        "title": "Valuuta",
-        "anchor": "bookly_pmt_currency",
+        "tab": "cart",
+        "title": "Veerud",
+        "anchor": "bookly_cart_show_columns",
+        "addon": "bookly-addon-pro",
+        "weight": 30,
+        "alt": "Columns"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "coupons",
+        "title": "Kupongid",
+        "anchor": null,
+        "addon": "bookly-addon-coupons",
+        "weight": 60,
+        "alt": "Coupons"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "coupons",
+        "title": "Vaikekoodi mask",
+        "anchor": "bookly_coupons_default_code_mask",
+        "addon": "bookly-addon-coupons",
+        "weight": 30,
+        "alt": "Default code mask"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Arved",
+        "anchor": null,
+        "addon": "bookly-addon-invoices",
+        "weight": 60,
+        "alt": "Invoices"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Arve tasumise päevad",
+        "anchor": "bookly_invoices_due_days",
+        "addon": "bookly-addon-invoices",
+        "weight": 30,
+        "alt": "Invoice due days"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Font",
+        "anchor": "bookly_invoices_font_name",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Invoice file name prefix",
+        "anchor": "bookly_invoices_file_prefix",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Sequential numbering",
+        "anchor": "bookly_invoices_id_fill_gaps",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Initial invoice number",
+        "anchor": "bookly_invoices_id_start_number",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Show manual adjustments",
+        "anchor": "bookly_invoices_show_adjustments",
+        "addon": "bookly-addon-invoices",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Arve mall",
+        "anchor": "bookly_invoices_header_attachment_id",
+        "addon": "bookly-addon-invoices",
+        "weight": 50,
+        "alt": "Invoice template"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Header image",
+        "anchor": "bookly_invoices_header_attachment_id",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Logo",
+        "anchor": "bookly_l10n_invoice_company_logo",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Pealkiri",
+        "anchor": "bookly_l10n_invoice_label",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30,
+        "alt": "Title"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Heading above the company details",
+        "anchor": "bookly_l10n_invoice_label_top",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Company heading",
+        "anchor": "bookly_l10n_invoice_company_label",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Company heading, right",
+        "anchor": "bookly_l10n_invoice_company_label_right",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Company details",
+        "anchor": "bookly_l10n_invoice_company_data",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Company details, right",
+        "anchor": "bookly_l10n_invoice_info_data",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Heading above the billing details",
+        "anchor": "bookly_l10n_invoice_label_bottom",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Billing heading",
+        "anchor": "bookly_l10n_invoice_bill_to_label",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Billing heading, right",
+        "anchor": "bookly_l10n_invoice_bill_to_label_right",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Billing details",
+        "anchor": "bookly_l10n_invoice_bill_to_data",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Billing details, right",
+        "anchor": "bookly_l10n_invoice_bill_to_data_right",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Closing text",
+        "anchor": "bookly_l10n_invoice_thank_you",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "invoices",
+        "title": "Footer image",
+        "anchor": "bookly_invoices_footer_attachment_id",
+        "addon": "bookly-addon-invoices",
+        "group": "Arve mall",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "service_extras",
+        "title": "Teenuse lisad",
+        "anchor": null,
+        "addon": "bookly-addon-service-extras",
+        "weight": 60,
+        "alt": "Service Extras"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "service_extras",
+        "title": "Korrutage lisad inimeste arvu järgi",
+        "anchor": "bookly_service_extras_multiply_nop",
+        "addon": "bookly-addon-service-extras",
+        "weight": 30,
+        "alt": "Multiply extras by number of persons"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "service_extras",
+        "title": "Lisad Samm",
+        "anchor": "bookly_service_extras_after_step_time",
+        "addon": "bookly-addon-service-extras",
+        "weight": 30,
+        "alt": "Extras Step"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "service_extras",
+        "title": "Näita",
+        "anchor": "bookly_service_extras_show",
+        "addon": "bookly-addon-service-extras",
+        "weight": 30,
+        "alt": "Show"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "recurring_appointments",
+        "title": "Korduvad Kohtumised",
+        "anchor": null,
+        "addon": "bookly-addon-recurring-appointments",
+        "weight": 60,
+        "alt": "Recurring Appointments"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "recurring_appointments",
+        "title": "Online maksed",
+        "anchor": "bookly_recurring_appointments_payment",
+        "addon": "bookly-addon-recurring-appointments",
+        "weight": 30,
+        "alt": "Online Payments"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "recurring_appointments",
+        "title": "Rühma kohtumised",
+        "anchor": "bookly_recurring_appointments_use_groups",
+        "addon": "bookly-addon-recurring-appointments",
+        "weight": 30,
+        "alt": "Group appointments"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "locations",
+        "title": "Asukohad",
+        "anchor": null,
+        "addon": "bookly-addon-locations",
+        "weight": 60,
+        "alt": "Locations"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "locations",
+        "title": "Asukoha kohandatud sätted",
+        "anchor": "bookly_locations_allow_services_per_location",
+        "addon": "bookly-addon-locations",
+        "weight": 30,
+        "alt": "Custom settings for location"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "ratings",
+        "title": "Hinnangud",
+        "anchor": null,
+        "addon": "bookly-addon-ratings",
+        "weight": 60,
+        "alt": "Ratings"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "ratings",
+        "title": "Kohtumiste reitingu kuvamine taustal",
+        "anchor": "bookly_ratings_show_at_backend",
+        "addon": "bookly-addon-ratings",
+        "weight": 30,
+        "alt": "Displaying appointments rating in the backend"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "ratings",
+        "title": "Reitingu määramise aegumine",
+        "anchor": "bookly_ratings_timeout",
+        "addon": "bookly-addon-ratings",
+        "weight": 30,
+        "alt": "Timeout for rating appointment"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "ratings",
+        "title": "Reitingu keskmise arvutamise periood",
+        "anchor": "bookly_ratings_period",
+        "addon": "bookly-addon-ratings",
+        "weight": 30,
+        "alt": "Period for calculating rating average"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "files",
+        "title": "Failid",
+        "anchor": null,
+        "addon": "bookly-addon-files",
+        "weight": 60,
+        "alt": "Files"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "files",
+        "title": "Üleslaadimise kataloog",
+        "anchor": "bookly_files_directory",
+        "addon": "bookly-addon-files",
+        "weight": 30,
+        "alt": "Upload directory"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "files",
+        "title": "Allowed file extensions",
+        "anchor": "bookly_files_extensions",
+        "addon": "bookly-addon-files",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Additional",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Display front-end calendar",
+        "anchor": "bookly_cal_frontend_enabled",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Display only busy slots",
+        "anchor": "bookly_cal_frontend_display_only_busy_slots",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Price calculation method for combined services",
+        "anchor": "bookly_combined_price_method",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Collaborative services",
+        "anchor": "bookly_collaborative_hide_staff",
+        "addon": "bookly-addon-collaborative-services",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Do not allow to select a specific staff member",
+        "anchor": "bookly_collaborative_hide_staff",
+        "addon": "bookly-addon-collaborative-services",
+        "group": "Collaborative services",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Events",
+        "anchor": "bookly_event_ticked_default_code_mask",
+        "addon": "bookly-addon-events",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Default ticket mask",
+        "anchor": "bookly_event_ticked_default_code_mask",
+        "addon": "bookly-addon-events",
+        "group": "Events",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Rühma broneerimine",
+        "anchor": "bookly_group_booking_nop_format",
+        "addon": "bookly-addon-group-booking",
+        "weight": 50,
+        "alt": "Group Booking"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Rühmabroneeringute teabe vorming",
+        "anchor": "bookly_group_booking_nop_format",
+        "addon": "bookly-addon-group-booking",
+        "group": "Rühma broneerimine",
+        "weight": 30,
+        "alt": "Group bookings information format"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Multiply Appointments",
+        "anchor": "bookly_multiply_appointments_quantity_max",
+        "addon": "bookly-addon-multiply-appointments",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Maksimaalne kogus",
+        "anchor": "bookly_multiply_appointments_quantity_max",
+        "addon": "bookly-addon-multiply-appointments",
+        "group": "Multiply Appointments",
+        "weight": 30,
+        "alt": "Max quantity"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Paketid",
+        "anchor": "bookly_packages_show_without_payments",
+        "addon": "bookly-addon-packages",
+        "weight": 50,
+        "alt": "Packages"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Show packages without payments in a packages list",
+        "anchor": "bookly_packages_show_without_payments",
+        "addon": "bookly-addon-packages",
+        "group": "Paketid",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Show packages with payments",
+        "anchor": "bookly_packages_show_with_payments",
+        "addon": "bookly-addon-packages",
+        "group": "Paketid",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Waiting List",
+        "anchor": "bookly_waiting_list_despite_capacity",
+        "addon": "bookly-addon-waiting-list",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "additional",
+        "title": "Add customers to the waiting list despite the capacity value",
+        "anchor": "bookly_waiting_list_despite_capacity",
+        "addon": "bookly-addon-waiting-list",
+        "group": "Waiting List",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Kalender",
+        "anchor": null,
         "addon": "core",
-        "weight": 30,
-        "alt": "Currency"
+        "weight": 60,
+        "alt": "Calendar"
     },
     {
-        "type": "label",
+        "type": "section",
         "page": "bookly-settings",
-        "tab": "payments",
-        "title": "Hinnavorming",
-        "anchor": "bookly_pmt_price_format",
+        "tab": "calendar",
+        "title": "View",
+        "anchor": "bookly_cal_show_only_business_days",
         "addon": "core",
-        "weight": 30,
-        "alt": "Price format"
+        "weight": 50
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "payments",
-        "title": "Deposiidi võimalused",
-        "anchor": "bookly_deposit_allow_full_payment",
-        "addon": "bookly-addon-deposit-payments",
-        "weight": 30,
-        "alt": "Deposit options"
+        "tab": "calendar",
+        "title": "Show only business days in the calendar",
+        "anchor": "bookly_cal_show_only_business_days",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
     },
     {
         "type": "label",
         "page": "bookly-settings",
-        "tab": "payments",
-        "title": "Hinna seaded ja kuvamine",
-        "anchor": "bookly_taxes_in_price",
-        "addon": "bookly-addon-taxes",
+        "tab": "calendar",
+        "title": "Show only business hours in the calendar",
+        "anchor": "bookly_cal_show_only_business_hours",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Show only staff members with appointments in Day view",
+        "anchor": "bookly_cal_show_only_staff_with_appointments",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Show new appointments notifications",
+        "anchor": "bookly_cal_show_new_appointments_badge",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Legacy mode",
+        "anchor": "bookly_legacy_calendar",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Scrollable calendar",
+        "anchor": "bookly_cal_scrollable_calendar",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Month view style",
+        "anchor": "bookly_cal_month_view_style",
+        "addon": "core",
+        "group": "View",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Colors",
+        "anchor": "bookly_cal_coloring_mode",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Coloring mode",
+        "anchor": "bookly_cal_coloring_mode",
+        "addon": "core",
+        "group": "Colors",
+        "weight": 30
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Appointment text",
+        "anchor": "bookly_cal_one_participant",
+        "addon": "core",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Kohtumine ühe osalejaga",
+        "anchor": "bookly_cal_one_participant",
+        "addon": "core",
+        "group": "Appointment text",
         "weight": 30,
-        "alt": "Price settings and display"
+        "alt": "Appointment with one participant"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "calendar",
+        "title": "Kohtumine paljude osalejatega",
+        "anchor": "bookly_cal_many_participants",
+        "addon": "core",
+        "group": "Appointment text",
+        "weight": 30,
+        "alt": "Appointment with many participants"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Google Kalender",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60,
+        "alt": "Google Calendar"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Connection",
+        "anchor": "bookly_gc_client_id",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Klient ID",
+        "anchor": "bookly_gc_client_id",
+        "addon": "bookly-addon-pro",
+        "group": "Connection",
+        "weight": 30,
+        "alt": "Client ID"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Kliendisaladus",
+        "anchor": "bookly_gc_client_secret",
+        "addon": "bookly-addon-pro",
+        "group": "Connection",
+        "weight": 30,
+        "alt": "Client secret"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "URI ümbersuunamine",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "group": "Connection",
+        "weight": 30,
+        "alt": "Redirect URI"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Synchronization",
+        "anchor": "bookly_gc_sync_mode",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Sünkroonimisrežiim",
+        "anchor": "bookly_gc_sync_mode",
+        "addon": "bookly-addon-pro",
+        "group": "Synchronization",
+        "weight": 30,
+        "alt": "Synchronization mode"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Import past events, days",
+        "anchor": "bookly_gc_full_sync_offset_days_before",
+        "addon": "bookly-addon-advanced-google-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Show events ahead, days",
+        "anchor": "bookly_gc_full_sync_offset_days_after",
+        "addon": "bookly-addon-advanced-google-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Google'i kalendri sündmuste pealkirjade kopeerimine",
+        "anchor": "bookly_gc_full_sync_titles",
+        "addon": "bookly-addon-advanced-google-calendar",
+        "group": "Synchronization",
+        "weight": 30,
+        "alt": "Copy Google Calendar event titles"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Overwrite the description of the original Google Calendar events",
+        "anchor": "bookly_gc_force_update_description",
+        "addon": "bookly-addon-advanced-google-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Toodavate sündmuste arvu piiramine",
+        "anchor": "bookly_gc_limit_events",
+        "addon": "bookly-addon-pro",
+        "group": "Synchronization",
+        "weight": 30,
+        "alt": "Limit number of fetched events"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Event",
+        "anchor": "bookly_gc_event_title",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Ürituse pealkirja mall",
+        "anchor": "bookly_gc_event_title",
+        "addon": "bookly-addon-pro",
+        "group": "Event",
+        "weight": 30,
+        "alt": "Template for event title"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Template for event description",
+        "anchor": "bookly_gc_event_description",
+        "addon": "bookly-addon-pro",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_calendar",
+        "title": "Appointment statuses shown in Google Calendar",
+        "anchor": "bookly_gc_statuses",
+        "addon": "bookly-addon-pro",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Outlooki Kalender",
+        "anchor": null,
+        "addon": "bookly-addon-outlook-calendar",
+        "weight": 60,
+        "alt": "Outlook Calendar"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Connection",
+        "anchor": "bookly_oc_app_id",
+        "addon": "bookly-addon-outlook-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Rakenduse ID",
+        "anchor": "bookly_oc_app_id",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Connection",
+        "weight": 30,
+        "alt": "Application ID"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Rakenduse saladus",
+        "anchor": "bookly_oc_app_secret",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Connection",
+        "weight": 30,
+        "alt": "Application secret"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "URI ümbersuunamine",
+        "anchor": null,
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Connection",
+        "weight": 30,
+        "alt": "Redirect URI"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Synchronization",
+        "anchor": "bookly_oc_sync_mode",
+        "addon": "bookly-addon-outlook-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Sünkroonimisrežiim",
+        "anchor": "bookly_oc_sync_mode",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Synchronization",
+        "weight": 30,
+        "alt": "Synchronization mode"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Sync appointments history (past and future)",
+        "anchor": "bookly_oc_full_sync_offset_days_before",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Kopeerige Outlooki kalendri sündmuste pealkirjad",
+        "anchor": "bookly_oc_full_sync_titles",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Synchronization",
+        "weight": 30,
+        "alt": "Copy Outlook Calendar event titles"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Toodavate sündmuste arvu piiramine",
+        "anchor": "bookly_oc_limit_events",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Synchronization",
+        "weight": 30,
+        "alt": "Limit number of fetched events"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Event",
+        "anchor": "bookly_oc_event_title",
+        "addon": "bookly-addon-outlook-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Ürituse pealkirja mall",
+        "anchor": "bookly_oc_event_title",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Event",
+        "weight": 30,
+        "alt": "Template for event title"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "outlook_calendar",
+        "title": "Template for event description",
+        "anchor": "bookly_oc_event_description",
+        "addon": "bookly-addon-outlook-calendar",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Apple Calendar",
+        "anchor": null,
+        "addon": "bookly-addon-apple-calendar",
+        "weight": 60
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Synchronization",
+        "anchor": "bookly_ac_sync_mode",
+        "addon": "bookly-addon-apple-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Sünkroonimisrežiim",
+        "anchor": "bookly_ac_sync_mode",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Synchronization",
+        "weight": 30,
+        "alt": "Synchronization mode"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Sync appointments history (past and future)",
+        "anchor": "bookly_ac_full_sync_offset_days_before",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Copy Apple Calendar event titles",
+        "anchor": "bookly_ac_full_sync_titles",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Synchronization",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Toodavate sündmuste arvu piiramine",
+        "anchor": "bookly_ac_limit_events",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Synchronization",
+        "weight": 30,
+        "alt": "Limit number of fetched events"
+    },
+    {
+        "type": "section",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Event",
+        "anchor": "bookly_ac_event_title",
+        "addon": "bookly-addon-apple-calendar",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Ürituse pealkirja mall",
+        "anchor": "bookly_ac_event_title",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Event",
+        "weight": 30,
+        "alt": "Template for event title"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "apple_calendar",
+        "title": "Template for event description",
+        "anchor": "bookly_ac_event_description",
+        "addon": "bookly-addon-apple-calendar",
+        "group": "Event",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Online Meetings",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "provider",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Zoom",
+        "anchor": "bookly_zoom_oauth_client_id",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Klient ID",
+        "anchor": "bookly_zoom_oauth_client_id",
+        "addon": "bookly-addon-pro",
+        "group": "Zoom",
+        "weight": 30,
+        "alt": "Client ID"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Client Secret",
+        "anchor": "bookly_zoom_oauth_client_secret",
+        "addon": "bookly-addon-pro",
+        "group": "Zoom",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Redirect URL for OAuth",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "group": "Zoom",
+        "weight": 30
+    },
+    {
+        "type": "provider",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "BigBlueButton",
+        "anchor": "bookly_bbb_server_end_point",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Server",
+        "anchor": "bookly_bbb_server_end_point",
+        "addon": "bookly-addon-pro",
+        "group": "BigBlueButton",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Shared secret",
+        "anchor": "bookly_bbb_shared_secret",
+        "addon": "bookly-addon-pro",
+        "group": "BigBlueButton",
+        "weight": 30
+    },
+    {
+        "type": "provider",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Jitsi Meet",
+        "anchor": "bookly_jitsi_server",
+        "addon": "bookly-addon-pro",
+        "weight": 50
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "online_meetings",
+        "title": "Server",
+        "anchor": "bookly_jitsi_server",
+        "addon": "bookly-addon-pro",
+        "group": "Jitsi Meet",
+        "weight": 30
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "WooCommerce",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "WooCommerce",
+        "anchor": "bookly_wc_enabled",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "Broneerimine toode",
+        "anchor": "bookly_wc_product",
+        "addon": "bookly-addon-pro",
+        "weight": 30,
+        "alt": "Booking product"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "Create a WooCommerce order from backend",
+        "anchor": "bookly_wc_create_order_via_backend",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "Create a WooCommerce order if the cost of the service is zero",
+        "anchor": "bookly_wc_create_order_at_zero_cost",
+        "addon": "bookly-addon-pro",
+        "weight": 30
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "woo_commerce",
+        "title": "Ostukorvi andmed",
+        "anchor": "bookly_l10n_wc_cart_info_name",
+        "addon": "bookly-addon-pro",
+        "weight": 30,
+        "alt": "Cart item data"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "facebook",
+        "title": "Facebook",
+        "anchor": null,
+        "addon": "bookly-addon-pro",
+        "weight": 60
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "facebook",
+        "title": "Äppi ID",
+        "anchor": "bookly_fb_app_id",
+        "addon": "bookly-addon-pro",
+        "weight": 30,
+        "alt": "App ID"
+    },
+    {
+        "type": "tab",
+        "page": "bookly-settings",
+        "tab": "google_maps",
+        "title": "Google Kaart",
+        "anchor": null,
+        "addon": "bookly-addon-google-maps-address",
+        "weight": 60,
+        "alt": "Google Maps"
+    },
+    {
+        "type": "label",
+        "page": "bookly-settings",
+        "tab": "google_maps",
+        "title": "API Võtti",
+        "anchor": "bookly_google_api_key",
+        "addon": "bookly-addon-google-maps-address",
+        "weight": 30,
+        "alt": "API Key"
     },
     {
         "type": "action",
@@ -2929,17 +3640,6 @@
         "action": "bookly-add",
         "weight": 45,
         "alt": "Add Coupon"
-    },
-    {
-        "type": "action",
-        "page": "bookly-settings",
-        "tab": "custom_statuses",
-        "title": "Lisa staatus",
-        "anchor": null,
-        "addon": "bookly-addon-custom-statuses",
-        "action": "bookly-add-status",
-        "weight": 45,
-        "alt": "Add status"
     },
     {
         "type": "tab",

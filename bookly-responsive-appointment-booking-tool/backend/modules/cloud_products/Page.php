@@ -183,7 +183,7 @@ class Page extends Lib\Base\Component
                 break;
             case Account::PRODUCT_AI:
             case Account::PRODUCT_AI_ADMIN:
-                $prefix = __( 'AI answers', 'bookly-responsive-appointment-booking-tool' );
+                $prefix = __( 'AI replies', 'bookly-responsive-appointment-booking-tool' );
                 break;
             default:
                 $prefix = __( 'Tasks', 'bookly-responsive-appointment-booking-tool' );

@@ -5,7 +5,7 @@ Donate link: https://www.booking-wp-plugin.com/
 Requires at least: 3.7
 Tested up to: 7.1
 Requires PHP: 5.3.7
-Stable tag: 29.0
+Stable tag: 29.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -13,234 +13,191 @@ Appointment booking system for WordPress — schedule appointments, manage calen
 
 == Description ==
 
-**Bookly** is a free **scheduling plugin for WordPress** that allows accepting **online bookings** on your website and automating your **reservation system**. Manage your **booking calendar**, services, client base, save time and money – all in one place. Join more than 70,000 businesses all around the world that have already automated their **online booking system**!
+**Bookly is a free appointment booking and scheduling plugin for WordPress** that lets you accept online bookings and automate appointment scheduling on your website. Join more than **70,000 businesses** using Bookly to manage appointments, organize schedules, and keep customers informed. Let customers book anytime through a mobile-friendly booking form or a natural conversation with **AI Assistant**.
 
-https://youtu.be/XkCrADjLt2s
+**Start free and build the booking setup your business needs**, from a single service provider to a team with multiple services and locations.
 
-**Bookly** is designed to grow your online sales and **make easy appointments**. This is a **one-stop shop** for **any businesses** from hair salons or photography to wealth management and transportation. You can **start** easily with the **free version of Bookly** and once your business scales you can operate **ultimate scheduling software** with the paid version available with the **Bookly Pro add-on**, and various add-ons.
+https://youtu.be/lx2H4Crb_pQ
 
-_**PLEASE NOTE** that online payments, unlimited number of staff members and services, and ability to install add-ons are_ **NOT AVAILABLE** in the **free version**. If you would like to find out more about features available with the **Bookly PRO** add-on, please check our [demo](https://demo.booking-wp-plugin.com/?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG/).
+* [Try the Free Demo](https://www.booking-wp-plugin.com/demo/free/?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG)
+* [Bookly Homepage](https://www.booking-wp-plugin.com/?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG)
+* [Compare Plans & Pro Features](https://www.booking-wp-plugin.com/pricing?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG)
+* [Explore Add-ons](https://www.booking-wp-plugin.com/add-ons?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG) — Bookly Pro required
+* [Bookly Documentation](https://www.booking-wp-plugin.com/docs/?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG)
 
-[Bookly Homepage](https://www.booking-wp-plugin.com/?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG) | [Pro Features](https://www.booking-wp-plugin.com/pricing?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG) (Bookly Pro add-on required) |
-[Add-ons](https://www.booking-wp-plugin.com/add-ons?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG) (Bookly Pro add-on required) | [Bookly Help Center](https://support.booking-wp-plugin.com/hc/en-us?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG)  | [Demo](https://www.booking-wp-plugin.com/demo/free/?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG)
+= Let customers book while you focus on your work =
 
+A customer wants a haircut, a consultation, or their next lesson. Give them a direct path from choosing your service to booking a time.
 
-## 1. Benefits for the customers
-**Online Scheduling** with Bookly couldn't be any **easier for your customers**. The **booking form** is perfectly **responsive** on any device, and all that customers need to do is pick their desired service and time, provide you with a few personal details, and voilà – it's done! Your customers will receive an email or **SMS notification** before the appointment, and it will be automatically added to your **Appointment Booking Calendar**.
+Bookly shows available appointment slots and collects the details you need. Customers can book from a phone, tablet, or computer—even outside your business hours.
 
-### 1.1 When you install Bookly on your website, your customers will be able to:
-– quickly **schedule** and **book appointment** without having to directly contact you or your employee;
-– make a booking  on **any device**, since Bookly design is fully responsive;
-– **select** the **category**, the **service**, and **employee** to perform the service;
-– **define the dates** and time that work best for them and the booking system will offer only available time slots;
-– fill in the **minimum** amount of **contact details**;
-– get an **email and SMS notification** confirming their online reservations;
-– **get SMS reminder** about an upcoming appointment.
+Adjust your booking form’s colors and wording to fit your website, and place it on your service pages or a dedicated booking page.
 
-### 1.2 Bookly Key Benefits
-  * **Saves time** – no action necessary after booking is confirmed
-  * **Friendly booking interface** – easy navigation
-  * **Minimal data** input **required**
-  * **Responsive booking form** – works on any device
-  * Never forget a booked appointment with **SMS and email notifications**
+= Offer another way to book—with AI Assistant =
 
-## 2. Benefits for the business owner
-**No coding experience** required to set up Bookly. We did our best to make it as **easy and quick** as possible to install and **start using Bookly free** scheduling software on your WordPress website. And with our **Bookly Pro add-on** and other add-ons, you will bring **online scheduling** experience for you and your customers to the **next level**.
+Some customers prefer to ask rather than click through a form. Bookly AI Assistant lets them explore your services, check availability, and book an appointment through a natural conversation on your website.
 
-You will be able to navigate the **Booking Admin Panel** like a pro, **approve** and **adjust** your appointments, and **automate your online scheduling** to concentrate on the most important part of your business – serving your customers and **grow sales**.
+It uses the services, staff, and schedules you already manage in Bookly. Offer the chat alongside your booking form so customers can choose how to book.
 
-You can change the **layout** and **modify the appearance** of the booking form to match your business, website, and branding, manage your services and the customers' list and send **email** and **SMS notifications** – all in one place.
+[Learn how to add AI Assistant to your website](https://www.booking-wp-plugin.com/docs/configuring-bookly/getting-started/ai-assistant-booking-form/).
 
-### You can use a wide range of Bookly features to configure your Appointment Scheduler and manage your bookings effectively:
-– easily and effectively manage your **Customer list** and **Appointment Calendar** online from the Admin panel;
-– add an **unlimited number of clients** to your searchable and sortable Customer list;
-– add **new customer** directly from the **calendar**;
-– setup and customize **SMS settings** right from Bookly backend;
-– **notify customers** and a service provider about approved, pending and canceled appointments via **SMS** and **Email** notifications;
-– view **calendar** in monthly/weekly/daily **format**;
-– filter, search and sort **booking list**;
-– automatically approve or cancel **appointments**.
+= Find answers and adjust settings with AI Admin Assistant =
 
-### Configure the booking form to suit your needs:
+Need to update a service or find tomorrow’s appointments? Ask AI Admin Assistant from your WordPress admin.
 
-– **customize every step** of your booking form, including editable headings, texts, and buttons;
-– translate all user interface and notifications into **40+ languages via WPML plugin**;
-– **add** as many **booking forms** on your website as you want;
-– show or hide specific fields if you don’t want them to be visible to your customers;
-– use pre-defined default values for **Category**, **Service** and **Employee** fields in your **booking form**;
-– **choose** the way your customers will see your **booking form** on the front-end (e.g., show or hide the calendar, show each day in one column, display blocked time slots);
-– display available **time slots** in the client’s **time zone**;
-– **set duration** for each **service** separately;
-– choose an individual color for each service in order to color code appointments internally in your **Appointment Booking Calendar**;
-– **organize services** into **categories** (you can add up to five services with the free version of Bookly);
+Get explanations of settings, prepare updates to services and notifications, and find information about bookings, customers, and payments. **Review changes before applying them**, with the option to undo afterward.
 
-## 2.1 Key Features
-  * **Fast online booking** with intuitively manageable forms
-  * The fully **customizable appearance** of the booking form with no coding involved
-  * **Unlimited number of booking forms** on your site
-  * **Comprehensive admin area** with an intuitive interface
-  * Monthly/weekly/daily **calendar view** for the service provider
-  * Manageable **list of your customers**
-  * Filterable, sortable and searchable **booking list** of your customers
-  * **Variable duration** for each **service** (5 min – 7 days)
-  * Services grouped into **categories**
-  * Customizable **SMS** and **email notifications settings** right from the Bookly backend
-  * **WPML integration** for multi-language support
-  * Automated **SMS Mailing Campaigns** for various marketing purposes
-  * Blocks for Elementor and Gutenberg
+[See how AI Admin Assistant works](https://www.booking-wp-plugin.com/docs/configuring-bookly/bookly-cloud/ai-admin-assistant/)
 
-### 3. Bookly Pro add-on features:
+= Keep your schedule and customer details together =
 
-**Bookly Pro** add-on allows you to use more features and settings, install other add-ons for Bookly, includes six months of customer support, and provides you with advanced capabilities for automating your **online scheduling system**. Some of them include:
+See what’s coming up with daily, weekly, and monthly calendar views. Find customer records, review appointments, and use the admin booking wizard to enter bookings received by phone or in person.
 
-  * **Unlimited** number of **staff members** with an individual working schedule and ability to manage their profiles and online booking calendar
-  * **Unlimited** number of **services** with additional settings (padding time, visibility, limitations, etc.)
-  * Ability to receive secure and flexible **online payments** on your website
-  * Online payment processing with PayPal, Stripe, 2Checkout, Authorize.Net, Mollie, Payson, PayUbiz, PayU Latam
-  * Additional **templates** for **Email notifications** (e.g., reminders about upcoming appointments, follow-up messages, birthday greetings, next day agenda, etc.)
-  * **Advanced** features for customizing your **online booking form** (show address fields, birthday fields, Facebook login, timezone switcher)
-  * **Google Calendar** integration
-  * **WooCommerce** compatibility
-  * **Importable and exportable customer list** which includes info about appointments and payments
-  * **Built-in analytics** so you will be able to see a comprehensive report about the number of bookings, customers and payments received
-  * Integration with **Zoom**, **Google Meet** and **Jitsi**
-  * **Mailchimp** integration (via add-on)
-  * Ability to export appointments via **ICalendar feed**
-  * **Ability to purchase and use** dozens of **paid add-ons for deeper customization** of your booking system (group bookings, custom fields, service **extra items**, recurring appointments, deposits, **coupons**, personal staff cabinet and user account for your clients, **automatic invoicing**, waiting list, and much **more!**)
+Your online booking forms and admin tools work with the same Bookly schedule, so you can manage appointments from your WordPress dashboard.
 
+= Keep customers reminded and your team prepared =
 
-### 4. Who can benefit from using Bookly:
+Booking confirmations tell customers their appointment is recorded. Reminders bring the date and time back to their attention before the visit. Updates help both customers and employees stay informed when plans change.
 
-Bookly for WordPress is designed to be used by **local businesses** or **individual providers** who offer different services to customers. Since the **booking form** can be **fully customized** and **personalized**, it is **successfully used** in many business segments such as **Healthcare**, **Beauty**, **Education**, **Medicine**, **Consulting** etc., as well as by individual professionals.
+Bookly offers **a wide range of preset email and SMS templates for customers and staff**, including confirmations, reminders, cancellations, appointment changes, and staff agendas.
 
-Also, Bookly is an excellent solution for **web studios** and **developers**, who are looking for ways to improve the **appointment process** for their **customers**.
+Personalize messages with booking details and practical information, such as where to arrive or how to prepare. Available templates depend on your Bookly setup. SMS is delivered through Bookly Cloud and requires a funded balance; SMS charges apply.
 
-### Online scheduling for:
+[Learn how to set up SMS notifications](https://www.booking-wp-plugin.com/docs/configuring-bookly/notifications-reminders/set-up-text-messages-sms/).
 
-  * **Salon & Beauty** (hair salons, nail salons, cosmetology centers, tanning studios, barbershops)
-  * **Health and wellness** (wellness, spa & massage, aromatherapy, baths)
-  * **Medicine** (clinics, doctors, dentists, medical centers)
-  * **Education** (education centers, tutors, language schools, private lessons)
-  * **Fitness & Gyms** (yoga classes, personal trainers, health clubs, fitness centers, dance instructors)
-  * **Professional services** (coaches, consultants, lawyers, photographers, consulting psychologist, cleaning services)
-  * or any **other services** which can be scheduled and reserved **online** using the booking system.
+= Make payment part of the booking experience =
 
-### FURTHER READING
+Give customers the convenience of paying online or choosing to pay at their appointment. Collect the full amount when they book, or use deposits to collect part of the price in advance.
 
-  * [Bookly Online Scheduling plugin](https://www.booking-wp-plugin.com/?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG) official page
-  * [Help center](https://support.booking-wp-plugin.com/hc/en-us?utm_source=WP_ORG&utm_medium=cpc&utm_campaign=wp_further_reading)
-  * [Bookly demo](https://www.booking-wp-plugin.com/demo/free/?utm_campaign=wp_furtherreading&utm_medium=cpc&utm_source=WP_ORG)
-  * [Bookly Pro add-on demo](https://demo.booking-wp-plugin.com/?utm_campaign=wp_furtherreading&utm_medium=cpc&utm_source=WP_ORG)
-  * [Add-ons for Bookly Pro](https://www.booking-wp-plugin.com/add-ons?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG)
-  * [Youtube channel](https://youtube.com/c/Bookly?utm_source=WP_ORG&utm_medium=cpc&utm_campaign=wp_further_reading)
+Bookly supports **Stripe, PayPal, Square, Mollie, Authorize.Net, and 2Checkout**, along with WooCommerce integration. Available options depend on your plan and enabled integrations.
 
-### AFTER ACTIVATION
+Stripe payments through Bookly Cloud are available to Free and Pro users.
 
-  * **Add** at least one **service** (Bookly menu > Services).
-  * **Add a staff member** linked to your service (Bookly menu > Staff members).
-  * **Customize** the appearance of your online booking form (Bookly menu > Appearance).
-  * **Publish the booking form** on your website (WordPress sidebar menu > Pages/Posts).
+= Get useful booking tools from day one =
+
+The free Bookly plugin includes:
+
+* Mobile-friendly online appointment booking.
+* Up to five services with individual prices and durations.
+* Service categories to organize your offering.
+* Daily, weekly, and monthly calendar views.
+* Appointment and customer management in WordPress.
+* Booking form color and text customization.
+* Booking forms on multiple pages.
+* An admin wizard for creating appointments.
+* Email notifications.
+* SMS notifications through Bookly Cloud.
+* Access to AI tools and other services through Bookly Cloud.
+
+= Add flexibility as your business grows =
+
+Need to take bookings for a larger team or offer more services? Bookly paid plans add [unlimited staff and services](https://www.booking-wp-plugin.com/pricing/), [individual staff schedules](https://www.booking-wp-plugin.com/docs/configuring-bookly/scheduling-capabilities/working-hours-holidays-breaks/), and [modern booking form themes and styling presets](https://www.booking-wp-plugin.com/docs/configuring-bookly/getting-started/modern-booking-forms/).
+
+Build on that foundation with options for:
+
+* **Repeat visits:** [recurring appointments](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/book-several-appointments-per-session/recurring-appointments-add-on/) and [packages](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/book-several-appointments-per-session/packages-add-on/).
+* **Classes and shared sessions:** [group bookings](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/customer-management/group-booking-add-on/).
+* **More personalized services:** [service extras](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/e-commerce/extra-products-treatments-service-extras-add-on/) and [custom booking fields](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/customization-administration/custom-fields-add-on/).
+* **Advance payments:** [deposits](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/e-commerce/deposit-payments-add-on/) and [additional payment integrations](https://www.booking-wp-plugin.com/docs/navigation/payments-pricing/).
+* **Multiple locations:** [connect staff and services to the places you operate](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/service-management/locations-add-on/).
+* **Customer and staff access:** dedicated [customer](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/customer-management/customer-cabinet-add-on/) and [staff cabinets](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/customization-administration/staff-cabinet-add-on/) for viewing and managing bookings.
+* **Full schedules:** [waiting lists](https://www.booking-wp-plugin.com/docs/add-ons-for-bookly/promo-tools/waiting-list-add-on/) for customers who want an unavailable time.
+
+Bookly add-ons require Pro. Choose individual extensions or a plan that includes the features you need.
+
+[Compare Bookly plans and features](https://www.booking-wp-plugin.com/pricing/)
+
+= Built around the services you offer =
+
+Bring online booking to your business:
+
+* [Salons, beauty, and wellness](https://www.booking-wp-plugin.com/salon-beauty-wellness/)
+* [Spa salons](https://www.booking-wp-plugin.com/spa-salons/)
+* [Fitness studios](https://www.booking-wp-plugin.com/fitness-studios/)
+* [Tutoring and lessons](https://www.booking-wp-plugin.com/tutoring-lessons/)
+* [Photographers and photo studios](https://www.booking-wp-plugin.com/photographers-and-photo-studios/)
+* [Dental clinics](https://www.booking-wp-plugin.com/dental-clinics/)
+
+Whether you work independently, manage a team, or build WordPress websites for clients, you can tailor the booking experience to the business.
+
+= Create your first booking page =
+
+1. Install and activate Bookly.
+2. Add your services, prices, and durations.
+3. Add a staff member and set their working hours.
+4. Customize your booking form and publish it on a page.
+5. Complete a test booking—you’re ready to accept appointments.
+
+Want to explore the customer experience first? [Try the free Bookly demo](https://www.booking-wp-plugin.com/demo/free/?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG).
+
+= Documentation and support =
+
+Find setup instructions and feature guides in the [Bookly Documentation](https://www.booking-wp-plugin.com/docs/).
+
+For free-plugin questions, visit the [WordPress.org support forum](https://wordpress.org/support/plugin/bookly-responsive-appointment-booking-tool/). Paid support is available according to your purchase and active support coverage.
+
+See the [changelog](https://www.booking-wp-plugin.com/change-log/) for release details.
 
 == Frequently Asked Questions ==
 
-= How can I test Bookly before installation? =
+= Is Bookly free? =
 
-You can check the functionality of Bookly by visiting our [demo page](https://www.booking-wp-plugin.com/demo/free/?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG).
+Yes. Bookly Free includes basic appointment scheduling for one staff member and up to five services, along with booking forms, calendar views, customer management, and email notifications. You can also connect Bookly Cloud to use its services under their separate terms.
 
-= Where can I try the Bookly Pro add-on? =
+= What do Bookly paid plans add? =
 
-To check out all features available with the Bookly Pro add-on, please visit [Bookly Pro demo](https://demo.booking-wp-plugin.com/?utm_source=WP_ORG&utm_medium=cpc&utm_campaign=wp_FAQ).
+Paid plans add unlimited staff and services, individual staff schedules, modern booking form themes, and more. Additional features are available through add-ons or plans that include them. [Compare plans and features](https://www.booking-wp-plugin.com/pricing/).
 
-= How to upgrade to Bookly Pro? =
+= Can I try Bookly before installing it? =
 
-Bookly Pro is a paid version which requires the Bookly Pro add-on. Purchase and download the Bookly Pro add-on [here](https://www.booking-wp-plugin.com/pricing?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG). Install it as a new plugin.
+Yes. Explore the [free demo](https://www.booking-wp-plugin.com/demo/free/) to see the customer booking experience.
 
-= What’s the price of the Bookly Pro add-on? =
+= What is the difference between AI Assistant and AI Admin Assistant? =
 
-Bookly has a free version which can be used for the unlimited period and contains most of the basic features. You can check the current price and purchase the Bookly Pro add-on [here](https://www.booking-wp-plugin.com/pricing?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG). It includes six months of customer support and lifetime free updates of the plugin. For Pro version you can also install add-ons. You can check the add-ons prices [here](https://www.booking-wp-plugin.com/pricing?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG).
+AI Assistant helps customers explore your services, check availability, and book through a natural conversation on your website.
 
-= Can I install add-ons with the free version of Bookly? =
+AI Admin Assistant helps you work with Bookly from your WordPress admin: understand settings, prepare configuration changes, and find information about appointments, customers, and payments. You review suggested changes before applying them.
 
-You can use Bookly add-ons with the Bookly Pro add-on only. To install the add-ons you need to upgrade to [Bookly Pro](https://www.booking-wp-plugin.com/pricing?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG) first.
+[AI Assistant setup](https://www.booking-wp-plugin.com/docs/configuring-bookly/getting-started/ai-assistant-booking-form/) | [AI Admin Assistant guide](https://www.booking-wp-plugin.com/docs/configuring-bookly/bookly-cloud/ai-admin-assistant/)
 
-= What add-ons do you provide for Bookly Pro? =
+= Can customers pay online with Bookly Free? =
 
-We have dozens of add-ons available for Bookly Pro only and continue adding more add-ons regularly. We have add-ons such as:
-  * ‘Deposit Payments’ allows your clients to reserve the service by paying online just the part of the price and the rest after they receive the service.
-  * ‘Special Days’ allows overriding working hours for the services you provide during holidays or any other special occasions without changing regular schedule.
-  * ‘Service Schedule’ allows setting the specific time for the service during the regular working hours of your employees or staff members to create more flexibility.
-  * ‘Bookly Locations’ allows your customers to pick the most suitable place to get the service you provide and you can associate your employees with different locations.
-  * ‘Service Extras’ allows purchasing extra items for the service you provide.
-You can check the full list of add-ons and how they work [here](https://www.booking-wp-plugin.com/demo-list/?utm_source=WP_ORG&utm_medium=cpc&utm_campaign=wp_FAQ).
-If you have Bookly Pro you can purchase add-ons [here](https://www.booking-wp-plugin.com/pricing?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG).
+Yes. Stripe payments are available through Bookly Cloud. Other payment options depend on your plan and enabled integrations.
 
-= Can I use Bookly for the hotel or rental business? =
+[Explore payment options](https://www.booking-wp-plugin.com/docs/navigation/payments-pricing/)
 
-The current version of Bookly won’t fit hotel or rental business. But other than that it can fit any business, where you or your employees provide time-based services from legal, finance industries to spa and entertainment. Our solution is designed to improve online sales and enhance the process of setting appointments.
+= Can I send appointment reminders by SMS? =
 
-= Do you offer support? =
+Yes. Bookly provides SMS notifications through Bookly Cloud, with preset templates for customers and staff. Activate SMS, fund your Cloud balance, and configure the notifications you want to send. Available templates depend on your setup, and SMS charges apply.
 
-The Bookly team strives to provide support for both free and paid Bookly versions, but we cannot always guarantee active support on the WordPress.org forums, as we prioritize users who [bought Bookly Pro](https://www.booking-wp-plugin.com/pricing?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG) add-on and have a valid support pack.
+[Read the Bookly Documentation](https://www.booking-wp-plugin.com/docs/) for setup instructions.
 
-We recommend visiting our [Help Center](https://support.booking-wp-plugin.com/hc/en-us?utm_campaign=wp_FAQ&utm_medium=cpc&utm_source=WP_ORG), [Youtube Video Tutorials](https://www.youtube.com/channel/UCO4v4UcvU43enNcHU8BN5XA/videos?utm_campaign=wp_FAQ&utm_medium=cpc&utm_source=WP_ORG), and trying [our demos](https://www.booking-wp-plugin.com/demo-list/?utm_campaign=wp_FAQ&utm_medium=cpc&utm_source=WP_ORG) to find the answers to the most common questions.
+= Can I customize the booking form? =
 
-Regular License of Bookly Pro add-on includes six months of support which is available online 24/7. After the support pack expires, it can be renewed at any time.
+Yes. Adjust colors and wording to match your website. Paid plans add modern booking form themes and styling presets.
 
-= I’ve installed Bookly. How do I get it running? =
+[Explore booking form customization](https://www.booking-wp-plugin.com/docs/configuring-bookly/getting-started/modern-booking-forms/)
 
-To start using Bookly, you’ll need to add a staff member and at least one service. To publish a booking form on your website, go to the Pages/Posts and click on the "Add Bookly booking form" button in the page editor.
+= Can I use Bookly add-ons with the free plugin? =
 
-= Where do I go to change the appearance of the booking form? =
+No. Bookly add-ons require Bookly Pro. You can purchase individual add-ons or choose a plan that includes them.
 
-Appearance section in Bookly menu is the place to start with. Change the colors, update interface texts, show/hide particular fields, and much more.
-If you want to remove fields, make sure you only check the right boxes to the booking form.
+= Where can I get help? =
 
-= Do I need to know how to code in order to install or use Bookly? =
-
-No, if your website runs on WordPress.
-You can access all Bookly capabilities from the admin area, which will be an integral part of your WordPress dashboard.
-
-= How do I set up SMS notifications? =
-
-1. In *Bookly menu –> SMS Notifications*, click on "Register" in the login form on the left side of the page;
-2. Top up your balance by one of the standard $10, $25, $50, or $100 amounts (transaction processed by PayPal);
-3. To send scheduled notifications please execute the following command hourly with your cron:
-wget -q -O - http://[your-domain]/wp-cron.php
-4. Choose notification types and build your messages using shortcodes: tick a checkbox, and an editor field will open. Write the copy, format it as you like, and add personalized data using shortcodes that you’ll see just below the text edit window.
-
-To learn more, please visit our [Help Center](https://support.booking-wp-plugin.com/hc/en-us/articles/212411289?utm_campaign=wp_FAQ&utm_medium=cpc&utm_source=WP_ORG).
-
-= I want to learn more about all Bookly features. =
-
-You can find more details about Bookly Pro features [here](https://www.booking-wp-plugin.com/pricing?utm_campaign=wp_description&utm_medium=cpc&utm_source=WP_ORG) (paid version requires the Bookly Pro add-on).
-Check out our [video tutorials](https://www.youtube.com/channel/UCO4v4UcvU43enNcHU8BN5XA?utm_campaign=wp_FAQ&utm_medium=cpc&utm_source=WP_ORG) about main Bookly features.
-
-= How do I suggest a feature for future versions of Bookly? =
-
-We've created a [discussion board](https://ideas.booking-wp-plugin.com?utm_campaign=wp_FAQ&utm_medium=cpc&utm_source=WP_ORG) specifically for that. Go ahead and vote for the features you'd like to be added or create new feature requests with a bit of context in the description.
+Visit the [Bookly Documentation](https://www.booking-wp-plugin.com/docs/) for setup guides and feature instructions. For free-plugin questions, use the [WordPress.org support forum](https://wordpress.org/support/plugin/bookly-responsive-appointment-booking-tool/). Paid support depends on your purchase and active support coverage.
 
 == Screenshots ==
 
-1. Mobile-friendly booking form
-2. Booking process for customer
-3. Booking process for customer
-4. Booking process for customer
-5. Color-coding services in Bookly Calendar
-6. Appointment List
-7. Edit appointment window
-8. Unlimited Customer List
-9. Services grouped into categories
-10. Individual settings for each service
-11. Staff member settings
-12. Staff member settings
-13. Staff member schedule
-14. Staff member days off and vacation
-15. Frontend form customization: editable texts for all elements of the form
-16. Frontend form customization: appearance of the time step
-17. Templates for Email Notifications to customers
-18. Email Notification to customer about pending appointment
-19. Bookly General settings
-20. Bookly General settings: edit the record template displayed in the Calendar
+1. Mobile-friendly booking form — Let customers select a service, staff member, and preferred availability on desktop or mobile.
+2. AI Assistant — Guide customers through service and staff selection with a natural conversation on your website.
+3. AI Admin Assistant: service setup — Ask the assistant to prepare a new service with a price and duration, then review and apply the change.
+4. AI Admin Assistant: appointment lookup — Ask about upcoming appointments and see a summary with dates, customers, services, and statuses.
+5. Appointment calendar — View your weekly schedule with color-coded services, appointment details, and filters for staff and services.
+6. Appointment management — Review booking details, customer information, and status, add internal notes, and edit or reschedule appointments.
+7. Email notifications — Manage preset notifications for customers and staff, including appointment approvals, cancellations, and status updates.
+8. Service management — Organize services into categories and manage their durations, prices, and calendar colors.
+9. Booking form options — Explore AI Assistant, the classic step-by-step form, and modern booking forms from the Appearance section.
+10. Booking form customization — Adjust colors, wording, the progress tracker, and how available time slots are displayed.
 
 == Installation ==
 

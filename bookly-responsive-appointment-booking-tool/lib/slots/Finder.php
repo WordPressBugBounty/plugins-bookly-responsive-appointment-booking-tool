@@ -665,11 +665,11 @@ class Finder
             }
         }
 
-        // Holidays.
+        // Holidays (from the day before, the generator starts there to cover night shifts).
         $holidays = Lib\Entities\Holiday::query( 'h' )
             ->select( 'IF(h.repeat_event = ' . Lib\Entities\Holiday::TYPE_YEARLY . ', DATE_FORMAT(h.date, \'%%m-%%d\'), h.date) as date, h.repeat_event, h.staff_id' )
             ->whereIn( 'h.staff_id', array_keys( $this->staff ) )
-            ->whereRaw( 'h.repeat_event = %d OR h.date >= %s', array( Lib\Entities\Holiday::TYPE_YEARLY, $this->start_dp->format( 'Y-m-d' ) ) )
+            ->whereRaw( 'h.repeat_event = %d OR h.date >= %s', array( Lib\Entities\Holiday::TYPE_YEARLY, $this->start_dp->modify( '-1 day' )->format( 'Y-m-d' ) ) )
             ->fetchArray();
 
         foreach ( $holidays as $holiday ) {
@@ -680,8 +680,8 @@ class Finder
             }
         }
 
-        // Special days.
-        $special_days = Lib\Proxy\SpecialDays::getSchedule( array_keys( $this->staff ), $this->start_dp->value(), $this->end_dp->value() ) ?: array();
+        // Special days (from the day before, the generator starts there to cover night shifts).
+        $special_days = Lib\Proxy\SpecialDays::getSchedule( array_keys( $this->staff ), $this->start_dp->modify( '-1 day' )->value(), $this->end_dp->value() ) ?: array();
         foreach ( $special_days as $day ) {
             $this->staff[ $day['staff_id'] ]->addSpecialDay( $day );
         }
@@ -786,8 +786,21 @@ class Finder
         // Cart bookings.
         $this->handleCartBookings();
 
-        // Google Calendar events.
-        foreach ( Lib\Proxy\Pro::getGoogleCalendarBookings( array_keys( $this->staff ), $this->start_dp ) ?: array() as $staff_id => $bookings ) {
+        // Google Calendar events, up to the end of the longest service starting at the end of the period
+        // (a slot near the end may run into the next days).
+        $google_end_dp = $this->end_dp->modify( '+1 day' );
+        /** @var Lib\ChainItem $chain_item */
+        foreach ( $this->userData->chain->getItems() as $chain_item ) {
+            $service = $chain_item->getService();
+            if ( $service ) {
+                $duration = ( $service->isCollaborative() ? $service->getCollaborativeDuration() : $service->getDuration() ) * ( $chain_item->getUnits() ?: 1 );
+                $service_end_dp = $this->end_dp->modify( (int) $duration + DAY_IN_SECONDS );
+                if ( $service_end_dp->gt( $google_end_dp ) ) {
+                    $google_end_dp = $service_end_dp;
+                }
+            }
+        }
+        foreach ( Lib\Proxy\Pro::getGoogleCalendarBookings( array_keys( $this->staff ), $this->start_dp, $google_end_dp ) ?: array() as $staff_id => $bookings ) {
             foreach ( $bookings as $booking ) {
                 $this->staff[ $staff_id ]->addBooking( $booking );
             }

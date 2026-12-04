@@ -148,6 +148,134 @@ class Holidays
     }
 
     /**
+     * Days off of a staff member or, with null, of the company as a list:
+     * array( array( 'date' => Y-m-d, 'repeat' => bool, 'except' => Y-m-d[] (yearly only), 'company' => bool ) ).
+     * A yearly day off keeps the date it was set on, its exceptions are the dates of the years
+     * the day is a working one.
+     *
+     * @param int|null $staff_id
+     * @return array
+     */
+    public static function getList( $staff_id )
+    {
+        $rows = Holiday::query()->where( 'staff_id', $staff_id )->sortBy( 'date' )->fetchArray();
+        $days = array();
+        $yearly = array();
+        foreach ( $rows as $row ) {
+            if ( $row['repeat_event'] == Holiday::TYPE_EXCEPTION ) {
+                continue;
+            }
+            $repeat = $row['repeat_event'] == Holiday::TYPE_YEARLY;
+            $day = array(
+                'date' => $row['date'],
+                'repeat' => $repeat,
+                'company' => $row['parent_id'] !== null || $row['staff_id'] === null,
+            );
+            if ( $repeat ) {
+                $day['except'] = array();
+                $yearly[ substr( $row['date'], 5 ) ] = count( $days );
+            }
+            $days[] = $day;
+        }
+        foreach ( $rows as $row ) {
+            if ( $row['repeat_event'] == Holiday::TYPE_EXCEPTION && isset( $yearly[ substr( $row['date'], 5 ) ] ) ) {
+                $days[ $yearly[ substr( $row['date'], 5 ) ] ]['except'][] = $row['date'];
+            }
+        }
+
+        return $days;
+    }
+
+    /**
+     * Make the days off of the company match the list (as getList() gives it) and copy what
+     * changed to every staff member: a removed row goes away together with its copies, a new
+     * one is copied the same way setCompanyDaysOff() and setCompanyWorkingDays() copy it.
+     * Rows that stay are not touched, so the copies the staff members have keep their links.
+     *
+     * A one-time day off on a day a yearly day off covers says nothing new: it is dropped,
+     * an exception of that date is dropped with it (the day stays a day off).
+     *
+     * @param array $days
+     * @return void
+     */
+    public static function setCompanyList( array $days )
+    {
+        $yearly = array();
+        foreach ( $days as $day ) {
+            if ( ! empty( $day['repeat'] ) ) {
+                $yearly[ substr( $day['date'], 5 ) ] = true;
+            }
+        }
+        $once_dates = array();
+        $wanted = array();
+        foreach ( $days as $day ) {
+            if ( empty( $day['repeat'] ) ) {
+                if ( isset( $yearly[ substr( $day['date'], 5 ) ] ) ) {
+                    $once_dates[ $day['date'] ] = true;
+                } else {
+                    $wanted[ $day['date'] . '|' . Holiday::TYPE_ONCE ] = array( $day['date'], Holiday::TYPE_ONCE );
+                }
+            }
+        }
+        foreach ( $days as $day ) {
+            if ( ! empty( $day['repeat'] ) ) {
+                $wanted[ $day['date'] . '|' . Holiday::TYPE_YEARLY ] = array( $day['date'], Holiday::TYPE_YEARLY );
+                foreach ( isset( $day['except'] ) ? (array) $day['except'] : array() as $date ) {
+                    if ( ! isset( $once_dates[ $date ] ) ) {
+                        $wanted[ $date . '|' . Holiday::TYPE_EXCEPTION ] = array( $date, Holiday::TYPE_EXCEPTION );
+                    }
+                }
+            }
+        }
+
+        $obsolete = array();
+        foreach ( Holiday::query()->select( 'id, date, repeat_event' )->where( 'staff_id', null )->fetchArray() as $row ) {
+            $key = $row['date'] . '|' . $row['repeat_event'];
+            if ( isset( $wanted[ $key ] ) ) {
+                unset( $wanted[ $key ] );
+            } else {
+                $obsolete[] = $row['id'];
+            }
+        }
+        if ( $obsolete ) {
+            self::deleteChildren( $obsolete );
+            Holiday::query()->delete()->whereIn( 'id', $obsolete )->execute();
+        }
+
+        $added = array( Holiday::TYPE_ONCE => array(), Holiday::TYPE_YEARLY => array(), Holiday::TYPE_EXCEPTION => array() );
+        foreach ( $wanted as $item ) {
+            $holiday = new Holiday();
+            $holiday
+                ->setStaffId( null )
+                ->setDate( $item[0] )
+                ->setRepeatEvent( $item[1] )
+                ->save();
+            $added[ $item[1] ][ $item[0] ] = $holiday;
+        }
+
+        $staff_ids = self::getStaffIds();
+        // Days off first: an exception is copied only to the staff members whose yearly day off covers it.
+        foreach ( array( Holiday::TYPE_ONCE => false, Holiday::TYPE_YEARLY => true ) as $type => $repeat ) {
+            if ( $added[ $type ] ) {
+                $dates = array_keys( $added[ $type ] );
+                $parents = self::getIds( $added[ $type ] );
+                foreach ( $staff_ids as $staff_id ) {
+                    // A day excluded from the staff member's yearly day off returns to it.
+                    self::deleteExceptions( $dates, $staff_id, $repeat );
+                    self::saveDaysOff( $dates, $staff_id, $repeat, $parents );
+                }
+            }
+        }
+        if ( $added[ Holiday::TYPE_EXCEPTION ] ) {
+            $dates = array_keys( $added[ Holiday::TYPE_EXCEPTION ] );
+            $parents = self::getIds( $added[ Holiday::TYPE_EXCEPTION ] );
+            foreach ( $staff_ids as $staff_id ) {
+                self::createExceptions( $dates, $staff_id, $parents );
+            }
+        }
+    }
+
+    /**
      * Save days off on given dates reusing the rows which are already there.
      *
      * @param string[] $days Format Y-m-d

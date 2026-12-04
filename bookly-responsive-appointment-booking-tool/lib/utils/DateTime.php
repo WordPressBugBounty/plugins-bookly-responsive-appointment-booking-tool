@@ -8,6 +8,8 @@ class DateTime extends Cache
 {
     const FORMAT_MOMENT_JS = 1;
     const FORMAT_JQUERY_DATEPICKER = 2;
+    // Year of a birthday whose year is not known: a leap year, so February 29 can be stored.
+    const NO_YEAR = '0004';
 
     private static $format_characters_day = array( 'd', 'D', 'j', 'l', 'N', 'S', 'w', 'z' );
     private static $format_characters_month = array( 'F', 'm', 'M', 'n' );
@@ -132,6 +134,56 @@ class DateTime extends Cache
     public static function formatDate( $iso_date )
     {
         return date_i18n( get_option( 'date_format' ), is_numeric( $iso_date ) ? $iso_date : strtotime( $iso_date, current_time( 'timestamp' ) ) );
+    }
+
+    /**
+     * ISO date of a birthday. Without the year it is kept under the year NO_YEAR.
+     *
+     * @param int|string $year 0 or '' when not known
+     * @param int|string $month
+     * @param int|string $day
+     * @return string
+     */
+    public static function birthdayYmd( $year, $month, $day )
+    {
+        return sprintf( '%s-%02d-%02d', (int) $year ? sprintf( '%04d', $year ) : self::NO_YEAR, $month, $day );
+    }
+
+    /**
+     * Whether a birthday has its year. Without the year it is kept under the year NO_YEAR,
+     * or under 0000 when saved before.
+     *
+     * @param string $iso_date
+     * @return bool
+     */
+    public static function birthdayHasYear( $iso_date )
+    {
+        $year = substr( $iso_date, 0, 4 );
+
+        return $year !== self::NO_YEAR && $year !== '0000';
+    }
+
+    /**
+     * Format a birthday by the WP date format, without the year when it is not known.
+     *
+     * @param string $iso_date
+     * @param bool $with_year false gives the month and the day only ("F j")
+     * @return string
+     */
+    public static function formatBirthday( $iso_date, $with_year = true )
+    {
+        // A date of a leap year: February 29 is formatted as well.
+        $day = strtotime( '2000' . substr( $iso_date, 4 ) );
+        if ( ! $with_year ) {
+            return date_i18n( 'F j', $day );
+        }
+        if ( self::birthdayHasYear( $iso_date ) ) {
+            return self::formatDate( $iso_date );
+        }
+        // The site format with the year and the weekday left out.
+        $format = trim( str_replace( array( 'o', 'y', 'Y', 'D', 'l' ), '', get_option( 'date_format' ) ), ' ,./-' );
+
+        return date_i18n( $format, $day );
     }
 
     /**
@@ -559,6 +611,7 @@ class DateTime extends Cache
                 'monthNamesShort' => array_values( $wp_locale->month_abbrev ),
                 'dayNames' => array_values( $wp_locale->weekday ),
                 'dayNamesShort' => array_values( $wp_locale->weekday_abbrev ),
+                'dayNamesMin' => array_values( $wp_locale->weekday_initial ),
                 'meridiem' => $wp_locale->meridiem,
             ),
             $array

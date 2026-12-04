@@ -14,6 +14,17 @@ use Bookly\Lib\AiAdmin\Knowledge;
 class Launcher extends Lib\Base\Component
 {
     /**
+     * The assistant's button is on the page. Other pages offer to ask it about their items then:
+     * without a Cloud account or the product the question only opens the locked panel.
+     *
+     * @return bool
+     */
+    public static function shown()
+    {
+        return Lib\Utils\Common::isCurrentUserAdmin() && get_option( 'bookly_ai_admin_button' );
+    }
+
+    /**
      * Enqueue the assistant for administrators, unless its button is hidden on the product's
      * page in Bookly Cloud. Without a Cloud account or the product the panel opens locked: it
      * says what is missing and links to that page.

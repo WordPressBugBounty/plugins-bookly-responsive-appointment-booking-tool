@@ -1125,6 +1125,21 @@ abstract class Common extends Lib\Base\Cache
         return array_map( function ( $item ) { return $item['product']; }, $ordered );
     }
 
+    /**
+     * Groups of the Settings tabs in the order of the menu: group => tabs.
+     *
+     * @return array
+     */
+    public static function settingsTabGroups()
+    {
+        return array(
+            'business' => array( 'general', 'company', 'business_hours', 'holidays', 'url', 'user_permissions' ),
+            'booking' => array( 'appointments', 'customers', 'custom_statuses', 'payments', 'cart', 'coupons', 'invoices', 'service_extras', 'recurring_appointments', 'locations', 'ratings', 'files', 'additional' ),
+            'calendars' => array( 'calendar', 'google_calendar', 'outlook_calendar', 'apple_calendar', 'online_meetings' ),
+            'integrations' => array( 'woo_commerce', 'facebook', 'mailchimp', 'google_maps' ),
+        );
+    }
+
     public static function getSubmenus()
     {
         if ( ! self::hasInCache( __FUNCTION__ ) ) {
@@ -1199,25 +1214,25 @@ abstract class Common extends Lib\Base\Cache
                 return $wa === $wb ? strcmp( $a['flag'], $b['flag'] ) : $wa - $wb;
             } );
 
-            // Order the Settings submenu to mirror the in-page Settings menu (single source of order).
-            // The page renders core/Pro tabs at fixed positions and every other add-on tab as an
-            // alphabetical-by-slug group where Proxy\Shared::renderMenuItem() sits (between Cart and
-            // Online Meetings). Add-ons just append their tab — the weight map below imposes the order,
-            // so a new add-on slots into the alphabetical group automatically.
+            // The Settings submenu is also the menu of the Settings page: order and groups come from
+            // settingsTabGroups(). Add-ons just append their tab; an unknown one goes to the booking
+            // group before 'additional', unknown ones sorted by slug.
             if ( isset( $submenus['bookly-settings'] ) ) {
-                $weights = array(
-                    'general' => 0, 'url' => 1, 'calendar' => 2, 'company' => 3, 'customers' => 4, 'appointments' => 5,
-                    'mailchimp' => 6, 'google_calendar' => 7, 'woo_commerce' => 8, 'facebook' => 9, 'cart' => 10,
-                    // 11 — alphabetical add-on group (rendered via Proxy\Shared on the page)
-                    'online_meetings' => 12, 'user_permissions' => 13, 'payments' => 14, 'additional' => 15,
-                    'business_hours' => 16, 'holidays' => 17,
-                );
-                usort( $submenus['bookly-settings'], function ( $a, $b ) use ( $weights ) {
-                    $wa = isset( $weights[ $a['tab'] ] ) ? $weights[ $a['tab'] ] : 11;
-                    $wb = isset( $weights[ $b['tab'] ] ) ? $weights[ $b['tab'] ] : 11;
-                    // Within the add-on group sort by tab slug — the page sorts by the English
-                    // name, not the localized label, so the slug keeps both lists aligned.
-                    return $wa === $wb ? strcmp( $a['tab'], $b['tab'] ) : $wa - $wb;
+                $weights = array();
+                foreach ( self::settingsTabGroups() as $group => $tabs ) {
+                    foreach ( $tabs as $tab ) {
+                        $weights[ $tab ] = array( $group, count( $weights ) );
+                    }
+                }
+                $fallback = array( 'booking', $weights['additional'][1] - 0.5 );
+                foreach ( $submenus['bookly-settings'] as &$item ) {
+                    $weight = isset( $weights[ $item['tab'] ] ) ? $weights[ $item['tab'] ] : $fallback;
+                    $item['group'] = $weight[0];
+                    $item['weight'] = $weight[1];
+                }
+                unset( $item );
+                usort( $submenus['bookly-settings'], function ( $a, $b ) {
+                    return $a['weight'] === $b['weight'] ? strcmp( $a['tab'], $b['tab'] ) : ( $a['weight'] < $b['weight'] ? -1 : 1 );
                 } );
             }
 

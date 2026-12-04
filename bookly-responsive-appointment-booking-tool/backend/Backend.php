@@ -115,7 +115,7 @@ abstract class Backend
                     // (otherwise html/body scroll behind it = a second scrollbar).
                     . 'html:has(body.js.bookly-fullscreen-active){padding-top:0!important;overflow:hidden!important;}'
                     . 'body.js.bookly-fullscreen-active{overflow:hidden!important;}'
-                    . 'body.js.bookly-fullscreen-active #wpcontent{margin-left:0!important;}'
+                    . 'body.js.bookly-fullscreen-active #wpcontent{margin-inline-start:0!important;}'
                     // The fullscreen overlay/scroller is #wpbody-content (NOT the page wrap):
                     // both notice areas — Bookly ones (.wrap, all_admin_notices) and relocated
                     // third-party div.notice — are its direct children, so they stay visible
@@ -146,18 +146,19 @@ abstract class Backend
                     // When also fullscreen, the scroller spans the viewport — centre the
                     // column via its padding, children stay full-width within it.
                     . 'body.js.bookly-fullscreen-active.bookly-fixed-width:not(.bookly-setup-wizard) #wpbody-content{padding-inline:max(20px,calc((100% - 1180px) / 2));}'
-                    // Fullscreen left sidebar (the Svelte nav, w-60 = 240px) is shown only at >=md
-                    // and pinned to the viewport — offset the scroller content right by it (240 + 20
-                    // gutter). Below md the sidebar is an off-canvas drawer, so no offset there.
-                    . '@media(min-width:768px){body.js.bookly-fullscreen-active:not(.bookly-setup-wizard) #wpbody-content{padding-left:260px;}}'
-                    // ...and with fixed width too: centre the 1180px column within the space to the
-                    // RIGHT of the sidebar (left = sidebar + gutter, right = matching gutter).
-                    . '@media(min-width:768px){body.js.bookly-fullscreen-active.bookly-fixed-width:not(.bookly-setup-wizard) #wpbody-content{padding-left:calc(240px + max(20px,(100% - 240px - 1180px) / 2));padding-right:max(20px,(100% - 240px - 1180px) / 2);}}'
+                    // Fullscreen sidebar (the Svelte nav, w-60 = 240px) sits on the inline-start side
+                    // (left, right in RTL), is shown only at >=md and pinned to the viewport — offset
+                    // the scroller content by it (240 + 20 gutter). Below md the sidebar is an
+                    // off-canvas drawer, so no offset there.
+                    . '@media(min-width:768px){body.js.bookly-fullscreen-active:not(.bookly-setup-wizard) #wpbody-content{padding-inline-start:260px;}}'
+                    // ...and with fixed width too: centre the 1180px column within the space next to
+                    // the sidebar (start = sidebar + gutter, end = matching gutter).
+                    . '@media(min-width:768px){body.js.bookly-fullscreen-active.bookly-fixed-width:not(.bookly-setup-wizard) #wpbody-content{padding-inline:calc(240px + max(20px,(100% - 240px - 1180px) / 2)) max(20px,(100% - 240px - 1180px) / 2);}}'
                     // Loading-window placeholder: a blank panel matching the sidebar footprint
-                    // (240px, card bg, right border), shown only in fullscreen >= md and sitting
+                    // (240px, card bg, end border), shown only in fullscreen >= md and sitting
                     // one z-index below the real Svelte <aside> (z-40), which covers it on mount.
                     . '.bookly-fs-sidebar-placeholder{display:none;}'
-                    . '@media(min-width:768px){body.js.bookly-fullscreen-active .bookly-fs-sidebar-placeholder{display:block;position:fixed;left:0;top:0;bottom:0;width:240px;z-index:39;background:#fff;border-right:1px solid #e5e7eb;}}'
+                    . '@media(min-width:768px){body.js.bookly-fullscreen-active .bookly-fs-sidebar-placeholder{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;width:240px;z-index:39;background:#fff;border-inline-end:1px solid #e5e7eb;}}'
                     // Sidebar nav scroller: hide the (ugly) scrollbar and fade whichever edges have
                     // more content beyond them. The header JS feeds the edge sizes via --bookly-fade-*
                     // (0px = no fade); a single mask covers top + bottom in any combination.
@@ -216,8 +217,11 @@ abstract class Backend
             $dynamic_position = '80.0000001' . mt_rand( 1, 1000 ); // position always is under `Settings`
             $badge_number = 0;
             $calendar_badge = 0;
+            $staff_badge = 0;
             if ( Lib\Utils\Common::isCurrentUserSupervisor() ) {
-                $badge_number = Modules\Shop\Page::getNotSeenCount();
+                // Staff members whose Google Calendar is not synchronized until the admin acts.
+                $staff_badge = count( (array) Lib\Proxy\Pro::getGoogleCalendarProblems() );
+                $badge_number = Modules\Shop\Page::getNotSeenCount() + $staff_badge;
                 if ( get_option( 'bookly_gen_badge_consider_news' ) ) {
                     $badge_number += Modules\News\Page::getNewsCount();
                 }
@@ -286,7 +290,10 @@ abstract class Backend
                 add_submenu_page( 'bookly-menu', $notifications, $notifications, $required_capability,
                     Modules\Notifications\Page::pageSlug(), function() { Modules\Notifications\Page::render(); } );
                 if ( $current_user->has_cap( $required_capability ) ) {
-                    add_submenu_page( 'bookly-menu', $staff_members, $staff_members, $required_capability,
+                    $staff_title = $staff_badge
+                        ? sprintf( '%s <span class="update-plugins count-%d"><span class="update-count">%d</span></span>', $staff_members, $staff_badge, $staff_badge )
+                        : $staff_members;
+                    add_submenu_page( 'bookly-menu', $staff_members, $staff_title, $required_capability,
                         Modules\Staff\Page::pageSlug(), function() { Modules\Staff\Page::render(); } );
                 } elseif ( $is_staff ) {
                     if ( get_option( 'bookly_gen_allow_staff_edit_profile' ) == 1 ) {

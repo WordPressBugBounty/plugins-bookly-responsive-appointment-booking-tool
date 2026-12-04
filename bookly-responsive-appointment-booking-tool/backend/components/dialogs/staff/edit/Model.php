@@ -554,40 +554,9 @@ class Model
      */
     public static function loadDaysOff( Staff $staff )
     {
-        $query = Holiday::query()->sortBy( 'date' );
-        if ( $staff->getId() ) {
-            $query->where( 'staff_id', $staff->getId() );
-        } else {
-            // A new staff member gets the days off of the company on save (Staff::save),
-            // so the form shows them and saving by difference keeps them.
-            $query->where( 'staff_id', null );
-        }
-        $rows = $query->fetchArray();
-        $days = array();
-        $yearly = array();
-        foreach ( $rows as $row ) {
-            if ( $row['repeat_event'] == Holiday::TYPE_EXCEPTION ) {
-                continue;
-            }
-            $repeat = $row['repeat_event'] == Holiday::TYPE_YEARLY;
-            $day = array(
-                'date' => $row['date'],
-                'repeat' => $repeat,
-                'company' => $row['parent_id'] !== null || $row['staff_id'] === null,
-            );
-            if ( $repeat ) {
-                $day['except'] = array();
-                $yearly[ substr( $row['date'], 5 ) ] = count( $days );
-            }
-            $days[] = $day;
-        }
-        foreach ( $rows as $row ) {
-            if ( $row['repeat_event'] == Holiday::TYPE_EXCEPTION && isset( $yearly[ substr( $row['date'], 5 ) ] ) ) {
-                $days[ $yearly[ substr( $row['date'], 5 ) ] ]['except'][] = $row['date'];
-            }
-        }
-
-        return $days;
+        // A new staff member gets the days off of the company on save (Staff::save),
+        // so the form shows them and saving by difference keeps them.
+        return Lib\Utils\Holidays::getList( $staff->getId() ?: null );
     }
 
     /**

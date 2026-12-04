@@ -342,7 +342,7 @@ class Installer extends Base\Installer
             'bookly_cal_show_only_business_days' => '1',
             'bookly_cal_show_only_business_hours' => '1',
             'bookly_cal_show_only_staff_with_appointments' => '1',
-            'bookly_cal_one_participant' => '{service_name}' . "\n" . '{client_name}' . "\n" . '{client_phone}' . "\n" . '{client_email}' . "\n" . '{total_price} {payment_type} {payment_status}' . "\n" . __( 'Status', 'bookly-responsive-appointment-booking-tool' ) . ': {status}' . "\n" . __( 'Signed up', 'bookly-responsive-appointment-booking-tool' ) . ': {signed_up}' . "\n" . __( 'Capacity', 'bookly-responsive-appointment-booking-tool' ) . ': {service_capacity}',
+            'bookly_cal_one_participant' => '{service_name}' . "\n" . '{client_name}' . "\n" . '{client_phone}' . "\n" . '{client_email}' . "\n" . '{total_price} {payment_type} {payment_status}' . "\n" . __( 'Status', 'bookly-responsive-appointment-booking-tool' ) . ': {status}',
             'bookly_cal_many_participants' => '{service_name}' . "\n" . __( 'Signed up', 'bookly-responsive-appointment-booking-tool' ) . ': {signed_up}' . "\n" . __( 'Capacity', 'bookly-responsive-appointment-booking-tool' ) . ': {service_capacity}',
             'bookly_cal_coloring_mode' => 'service',
             'bookly_cal_month_view_style' => 'classic',

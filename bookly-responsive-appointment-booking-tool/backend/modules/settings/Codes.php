@@ -48,7 +48,12 @@ class Codes
         );
         switch ( $section ) {
             case 'calendar_one_participant' :
-                $codes = array_merge( $appointment_codes, $client_codes );
+                // The calendar fills the payment codes only for a paid appointment.
+                $codes = array_merge( $appointment_codes, $client_codes, array(
+                    'total_price' => array( 'description' => __( 'Total price of booking', 'bookly-responsive-appointment-booking-tool' ), 'if' => true ),
+                    'amount_paid' => array( 'description' => __( 'Amount paid', 'bookly-responsive-appointment-booking-tool' ), 'if' => true ),
+                    'amount_due' => array( 'description' => __( 'Amount due', 'bookly-responsive-appointment-booking-tool' ), 'if' => true ),
+                ) );
                 break;
             case 'calendar_many_participants' :
             case 'ics_for_staff' :
@@ -64,6 +69,12 @@ class Codes
                         ),
                     ),
                 ) );
+                if ( $section === 'ics_for_staff' ) {
+                    // The event of the staff calendar is filled for one customer appointment (Utils\Codes::getICSCodes).
+                    foreach ( array( 'client_email', 'client_name', 'client_phone', 'status' ) as $code ) {
+                        $codes[ $code ] = $client_codes[ $code ];
+                    }
+                }
                 break;
             case 'ics_for_customer' :
                 $codes = array(

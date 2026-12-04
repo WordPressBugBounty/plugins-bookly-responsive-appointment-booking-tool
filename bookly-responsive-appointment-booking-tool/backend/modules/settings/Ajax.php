@@ -2,31 +2,50 @@
 namespace Bookly\Backend\Modules\Settings;
 
 use Bookly\Lib;
+use Bookly\Backend\Components\Settings\Schema;
 
 class Ajax extends Page
 {
     /**
-     * Ajax request for Holidays calendar
+     * Save tabs of the Svelte settings form: tabs => array( tab => values ).
+     * Every tab is checked first, and nothing is saved if any value is wrong.
+     * Each tab is saved with Page::saveTab(), so add-ons save it as with the classic form.
      */
-    public static function settingsHoliday()
+    public static function settingsSave()
     {
-        $interval = self::parameter( 'range', array() );
-        $range = new Lib\Slots\Range( Lib\Slots\DatePoint::fromStr( $interval[0] ), Lib\Slots\DatePoint::fromStr( $interval[1] )->modify( 1 ) );
-        $days = array();
-        foreach ( $range->split( DAY_IN_SECONDS ) as $r ) {
-            $days[] = $r->start()->value()->format( 'Y-m-d' );
+        $tabs = self::parameter( 'tabs' );
+        $schema = self::schemaTabs();
+        if ( ! is_array( $tabs ) || empty( $tabs ) ) {
+            wp_send_json_error( array( 'message' => __( 'Nothing to save.', 'bookly-responsive-appointment-booking-tool' ) ) );
+        }
+        $errors = array();
+        foreach ( $tabs as $tab => $values ) {
+            if ( ! isset( $schema[ $tab ] ) || ! is_array( $values ) ) {
+                wp_send_json_error( array( 'message' => __( 'Nothing to save.', 'bookly-responsive-appointment-booking-tool' ) ) );
+            }
+            $tab_errors = Schema::validate( $schema[ $tab ], $values );
+            if ( $tab_errors ) {
+                $errors[ $tab ] = $tab_errors;
+            }
+        }
+        if ( $errors ) {
+            wp_send_json_error( compact( 'errors' ) );
         }
 
-        $repeat = self::parameter( 'repeat' ) == 'true';
-        if ( self::parameter( 'holiday' ) == 'true' ) {
-            Lib\Utils\Holidays::setCompanyDaysOff( $days, $repeat );
-        } else {
-            Lib\Utils\Holidays::setCompanyWorkingDays( $days, $repeat );
+        $alert = array( 'success' => array(), 'error' => array() );
+        foreach ( $tabs as $tab => $values ) {
+            $tab_alert = self::saveTab( $tab, Schema::toParams( $schema[ $tab ], $values ) );
+            foreach ( array( 'success', 'error' ) as $type ) {
+                if ( ! empty( $tab_alert[ $type ] ) ) {
+                    $alert[ $type ] = array_merge( $alert[ $type ], $tab_alert[ $type ] );
+                }
+            }
         }
+        $alert['success'] = array_values( array_unique( $alert['success'] ) );
+        $alert['error'] = array_values( array_unique( $alert['error'] ) );
 
-        wp_send_json_success( self::_getHolidays() );
+        wp_send_json_success( array( 'alert' => $alert, 'tabs' => self::schemaData() ) );
     }
-
 
     public static function sendSmtpTest()
     {

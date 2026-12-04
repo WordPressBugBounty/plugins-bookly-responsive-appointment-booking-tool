@@ -87,13 +87,10 @@ class Ajax extends Lib\Base\Ajax
             $address = Lib\Proxy\Pro::getFullAddressByCustomerData( $row );
 
             if ( $row['birthday'] !== null ) {
+                $birthday_formatted = Lib\Utils\DateTime::formatBirthday( $row['birthday'] );
                 $birthday = date_create( $row['birthday'] );
-                if ( $birthday->format( 'Y' ) === '0000' ) {
-                    $date_format = str_replace( array( 'y', 'Y' ), '', get_option( 'date_format' ) );
-                    $birthday_formatted = date_i18n( $date_format, $birthday->getTimestamp() );
+                if ( ! Lib\Utils\DateTime::birthdayHasYear( $row['birthday'] ) ) {
                     $birthday->modify( '+ 1900 years' );
-                } else {
-                    $birthday_formatted = Lib\Utils\DateTime::formatDate( $birthday->format( 'Y-m-d' ) );
                 }
             } else {
                 $birthday_formatted = $birthday = null;

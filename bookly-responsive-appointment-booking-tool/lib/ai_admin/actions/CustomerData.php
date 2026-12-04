@@ -1,7 +1,7 @@
 <?php
 namespace Bookly\Lib\AiAdmin\Actions;
 
-use Bookly\Backend\Components\Dialogs\Customer\Edit\Proxy as DialogProxy;
+use Bookly\Backend\Components\Dialogs\Customer\Edit as CustomerDialog;
 use Bookly\Lib;
 use Bookly\Lib\AiAdmin\State;
 
@@ -370,57 +370,45 @@ abstract class CustomerData
     }
 
     /**
-     * Save a customer with the whole set of values, as the dialog's Save does: the same setters
-     * in the same order and the same add-on handling of tags and own fields (the dialog's
-     * prepareSaveCustomer with a request holding the set). Customer::save() derives the name
-     * fields from each other and tells the add-ons (Mailchimp) about the save.
+     * Save a customer with the whole set of values, as the dialog's Save does: the same model
+     * goes through Model::save(), so the add-ons handle tags, address, group and own fields the
+     * same way. Customer::save() derives the name fields from each other and tells the add-ons
+     * (Mailchimp) about the save. New tags get the first colour.
      *
      * @param int|null $id null for a new customer
      * @param array    $values see fromRow()
      * @return Lib\Entities\Customer
+     * @throws \Exception when a query failed; nothing is saved then
      */
     public static function write( $id, array $values )
     {
-        $customer = new Lib\Entities\Customer();
-        if ( $id ) {
-            $customer->load( $id );
+        $address = array();
+        foreach ( array_keys( self::$address ) as $part ) {
+            $address[ $part ] = $values[ $part ];
         }
-        $customer->setWpUserId( $values['wp_user_id'] );
-        $info_fields = array();
-        foreach ( $values['info_fields'] as $field ) {
-            $info_fields[] = array( 'id' => $field['id'], 'value' => $field['value'] );
+        $tags = array();
+        foreach ( $values['tags'] as $tag ) {
+            $tags[] = array( 'tag' => (string) $tag, 'color_id' => 0 );
         }
-        $request = new Lib\Utils\Collection( array(
-            'wp_user_id' => $values['wp_user_id'],
-            'full_name' => $values['full_name'],
-            'first_name' => $values['first_name'],
-            'last_name' => $values['last_name'],
-            'email' => $values['email'],
-            'tags' => $values['tags'] ? array_values( $values['tags'] ) : null,
-            'tagColors' => array(),
-            'info_fields' => $info_fields,
-        ) );
-        DialogProxy\Shared::prepareSaveCustomer( array( 'errors' => array() ), $request, $customer );
-        $customer
-            ->setBirthday( $values['birthday'] )
-            ->setGroupId( $values['group_id'] )
-            ->setFirstName( $values['first_name'] )
-            ->setLastName( $values['last_name'] )
-            ->setFullName( $values['full_name'] )
-            ->setPhone( $values['phone'] )
-            ->setEmail( $values['email'] )
-            ->setCountry( $values['country'] )
-            ->setState( $values['state'] )
-            ->setPostcode( $values['postcode'] )
-            ->setCity( $values['city'] )
-            ->setStreet( $values['street'] )
-            ->setStreetNumber( $values['street_number'] )
-            ->setAdditionalAddress( $values['additional_address'] )
-            ->setNotes( $values['notes'] )
-            ->setAttachmentId( $values['attachment_id'] )
-            ->save();
 
-        return $customer;
+        return CustomerDialog\Model::save( array(
+            'id' => $id,
+            'details' => array(
+                'full_name' => $values['full_name'],
+                'first_name' => $values['first_name'],
+                'last_name' => $values['last_name'],
+                'phone' => $values['phone'],
+                'email' => $values['email'],
+                'notes' => $values['notes'],
+                'attachment' => array( 'id' => $values['attachment_id'] ),
+                'wp_user_id' => $values['wp_user_id'],
+                'birthday' => $values['birthday'],
+                'group_id' => $values['group_id'],
+            ),
+            'address' => $address,
+            'tags' => $tags,
+            'info_fields' => $values['info_fields'],
+        ) );
     }
 
     /**

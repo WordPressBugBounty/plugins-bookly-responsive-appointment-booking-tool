@@ -112,9 +112,18 @@ class Ajax extends Lib\Base\Ajax
 
         $data = $query->fetchArray();
 
+        // What keeps a staff member's calendar from being synchronized until the admin acts.
+        $problems = (array) Lib\Proxy\Pro::getGoogleCalendarProblems();
+        $problem_texts = array(
+            'revoked' => __( 'Google Calendar is not synchronized: Google has revoked access', 'bookly-responsive-appointment-booking-tool' ),
+            'copied' => __( 'Google Calendar is not synchronized: the calendar was connected on another site address', 'bookly-responsive-appointment-booking-tool' ),
+            'calendar' => __( 'Google Calendar is not synchronized: Google does not find the selected calendar', 'bookly-responsive-appointment-booking-tool' ),
+        );
+
         foreach ( $data as &$row ) {
             $row['color'] = esc_attr( $row['color'] );
             $row['image'] = Lib\Utils\Common::getAttachmentUrl( $row['attachment_id'] );
+            $row['attention'] = isset( $problems[ $row['id'] ] ) ? $problem_texts[ $problems[ $row['id'] ] ] : '';
         }
 
         unset( $filter['search'], $row );

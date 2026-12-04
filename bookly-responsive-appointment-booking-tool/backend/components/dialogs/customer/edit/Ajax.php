@@ -14,122 +14,70 @@ class Ajax extends Lib\Base\Ajax
     }
 
     /**
-     * Create or edit a customer.
+     * Customer model and reference data for the customer dialog.
      */
-    public static function saveCustomer()
+    public static function getCustomerModel()
     {
-        $response = array(
-            'errors' => array(),
-        );
-
-        $request = self::getRequest();
-        // Check for errors.
-        if ( get_option( 'bookly_cst_first_last_name' ) ) {
-            if ( $request->get( 'first_name' ) == '' ) {
-                $response['errors']['first_name'] = array( 'required' );
-            }
-            if ( $request->get( 'last_name' ) == '' ) {
-                $response['errors']['last_name'] = array( 'required' );
-            }
-        } elseif ( $request->get( 'full_name' ) == '' ) {
-            $response['errors']['full_name'] = array( 'required' );
-        }
-        if ( count( $response['errors'] ) === 0 ) {
-            $customer = new Lib\Entities\Customer();
-            if ( $request->get( 'id' ) ) {
-                $customer->load( $request->get( 'id' ) );
-            }
-            $wp_user_id = $request->get( 'wp_user_id' );
-            if ( $wp_user_id && $wp_user_id !== 'create'
-                && $wp_user_id != get_current_user_id()
-                && $wp_user_id != $customer->getWpUserId()
-                && ! current_user_can( 'edit_users' )
-            ) {
-                $response['errors']['wp_user'] = __( 'You are not allowed to link this WordPress user', 'bookly-responsive-appointment-booking-tool' );
-                $response['success'] = false;
-                wp_send_json( $response );
-            }
-            $customer->setWpUserId( $wp_user_id );
-            $response = Proxy\Shared::prepareSaveCustomer( $response, $request, $customer );
-            if ( count( $response['errors'] ) === 0 ) {
-                $customer
-                    ->setBirthday( $request->get( 'birthday' ) )
-                    ->setGroupId( $request->get( 'group_id' ) )
-                    ->setFirstName( $request->get( 'first_name' ) )
-                    ->setLastName( $request->get( 'last_name' ) )
-                    ->setFullName( $request->get( 'full_name' ) )
-                    ->setPhone( $request->get( 'phone' ) ?: '' )
-                    ->setEmail( $request->get( 'email' ) ?: '' )
-                    ->setCountry( $request->get( 'country' ) )
-                    ->setState( $request->get( 'state' ) )
-                    ->setPostcode( $request->get( 'postcode' ) )
-                    ->setCity( $request->get( 'city' ) )
-                    ->setStreet( $request->get( 'street' ) )
-                    ->setStreetNumber( $request->get( 'street_number' ) )
-                    ->setAdditionalAddress( $request->get( 'additional_address' ) )
-                    ->setNotes( $request->get( 'notes' ) ?: '' )
-                    ->setAttachmentId( $request->get( 'attachment_id' ) )
-                    ->save();
-
-                $response['success'] = true;
-                $response['customer'] = array(
-                    'id' => (int) $customer->getId(),
-                    'wp_user_id' => (int) $customer->getWpUserId(),
-                    'group_id' => (int) $customer->getGroupId(),
-                    'full_name' => $customer->getFullName(),
-                    'first_name' => $customer->getFirstName(),
-                    'last_name' => $customer->getLastName(),
-                    'phone' => $customer->getPhone(),
-                    'email' => $customer->getEmail(),
-                    'notes' => $customer->getNotes(),
-                    'birthday' => $customer->getBirthday(),
-                    'info_fields' => json_decode( $customer->getInfoFields() ),
-                );
-            }
+        $customer = Lib\Entities\Customer::find( self::parameter( 'id' ) );
+        if ( ! $customer ) {
+            wp_send_json_error();
         }
 
-        if ( count( $response['errors'] ) > 0 ) {
-            $response['success'] = false;
-        }
-
-        wp_send_json( $response );
+        wp_send_json_success( array(
+            'customer' => Model::load( $customer ),
+            'meta' => Model::meta( $customer, (bool) self::parameter( 'wp_users', 1 ) ),
+        ) );
     }
 
     /**
-     * Get customer details.
+     * Model of a new customer with default values.
      */
-    public static function getCustomer()
+    public static function getCustomerDraft()
     {
-        global $wpdb;
+        wp_send_json_success( array(
+            'customer' => Model::draft(),
+            'meta' => Model::meta( new Lib\Entities\Customer(), (bool) self::parameter( 'wp_users', 1 ) ),
+        ) );
+    }
 
-        $customer_id = self::parameter( 'id' );
-        $customer = Lib\Entities\Customer::find( $customer_id )->getFields();
-
-        if ( $customer ) {
-            $customer['id'] = (int) $customer['id'];
-            $info_fields = json_decode( $customer['info_fields'], true ) ?: array();
-            $files = $info_fields
-                ? ( Lib\Proxy\Files::getFileNamesForCustomerInformationFields( $info_fields ) ?: array() )
-                : array();
-            $customer['info_fields'] = array();
-            if ( $info_fields ) {
-                foreach ( $info_fields as $field ) {
-                    $customer['info_fields'][] = array(
-                        'id' => (int) $field['id'],
-                        'value' => $field['value'],
-                    );
-                }
-            }
-
-            $wp_user = $customer['wp_user_id']
-                ? $wpdb->get_row( Dialog::getWPUsersQuery() . ( is_multisite() ? ' AND ' : ' WHERE ' ) . ' ID = ' . (int) $customer['wp_user_id'] )
-                : null;
-            $thumb = Lib\Utils\Common::getAttachmentUrl( $customer['attachment_id'], 'thumbnail' ) ?: null;
-
-            wp_send_json_success( compact( 'customer', 'wp_user', 'files', 'thumb' ) );
-        } else {
+    /**
+     * Glance at a customer for the preview card.
+     */
+    public static function getCustomerSummary()
+    {
+        $customer = Lib\Entities\Customer::find( self::parameter( 'id' ) );
+        if ( ! $customer ) {
             wp_send_json_error();
         }
+
+        wp_send_json_success( Summary::get( $customer ) );
+    }
+
+    /**
+     * Create or update customer from model.
+     */
+    public static function saveCustomerModel()
+    {
+        $model = self::parameter( 'customer' );
+        if ( ! is_array( $model ) ) {
+            wp_send_json_error();
+        }
+        $errors = Model::validate( $model );
+        if ( $errors ) {
+            wp_send_json_error( compact( 'errors' ) );
+        }
+
+        try {
+            $customer = Model::save( $model );
+        } catch ( \Exception $e ) {
+            Lib\Utils\Log::error( $e->getMessage(), $e->getFile(), $e->getLine() );
+            wp_send_json_error();
+        }
+
+        wp_send_json_success( array(
+            'customer' => Model::load( $customer ),
+            'meta' => Model::meta( $customer, (bool) self::parameter( 'wp_users', 1 ) ),
+        ) );
     }
 
     /**

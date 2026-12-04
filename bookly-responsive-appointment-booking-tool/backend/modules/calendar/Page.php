@@ -16,14 +16,174 @@ class Page extends Lib\Base\Ajax
      */
     public static function render()
     {
-        $calendar_version = get_option( 'bookly_legacy_calendar' ) ? 'legacy' : 'latest';
-
-        self::enqueueStyles( array(
-            'module' => array( 'css/' . ( $calendar_version !== 'latest' ? 'event-calendar-4.min.css' : 'event-calendar.min.css' ) => array( 'bookly-backend-globals' ) ),
-        ) );
-
+        // Opening the calendar marks its appointments as seen.
         $id = Lib\Entities\Appointment::query()->fetchVar( 'MAX(id)' );
         update_option( 'bookly_cal_last_seen_appointment', $id ?: 0 );
+
+        // The page is built for current browsers; Legacy mode keeps the former page on EventCalendar 4.
+        if ( get_option( 'bookly_legacy_calendar' ) ) {
+            self::renderLegacy();
+
+            return;
+        }
+
+        if ( Config::proActive() ) {
+            $query = Staff::query()->whereNot( 'visibility', 'archive' )->sortBy( 'position' );
+            if ( ! Common::isCurrentUserSupervisor() ) {
+                $query->where( 'wp_user_id', get_current_user_id() );
+            }
+            $staff_members = $query->find();
+        } else {
+            $staff = Staff::query()->findOne();
+            $staff_members = $staff ? array( $staff ) : array();
+        }
+
+        $staff = array();
+        $members = array();
+        foreach ( $staff_members as $member ) {
+            $members[ $member->getId() ] = $member;
+        }
+        // Staff categories: the members follow the order of their categories, as in the filter
+        $categories = count( $members ) > 1 ? Lib\Proxy\Pro::getStaffDataForDropDown() : null;
+        if ( ! $categories ) {
+            $categories = array( array( 'name' => null, 'items' => array_map( function( $member ) {
+                return array( 'id' => $member->getId() );
+            }, array_values( $members ) ) ) );
+        }
+        foreach ( $categories as $category ) {
+            foreach ( $category['items'] as $item ) {
+                if ( isset( $members[ $item['id'] ] ) ) {
+                    $member = $members[ $item['id'] ];
+                    $staff[] = array(
+                        'id' => (int) $member->getId(),
+                        'name' => $member->getFullName(),
+                        'image' => $member->getImageUrl( 'thumbnail' ) ?: null,
+                        'category' => $category['name'],
+                    );
+                }
+            }
+        }
+
+        $services = array();
+        foreach ( Common::getServiceDataForDropDown( 's.type = "simple"' ) as $category ) {
+            foreach ( $category['items'] as $service ) {
+                $services[] = array( 'id' => (int) $service['id'], 'title' => $service['title'], 'category' => $category['name'] );
+            }
+        }
+
+        $locations = array();
+        if ( Config::locationsActive() ) {
+            foreach ( (array) Lib\Proxy\Locations::getAll() as $location ) {
+                $locations[] = array( 'id' => (int) $location['id'], 'name' => $location['name'] );
+            }
+        }
+
+        // 2-way sync with external calendars runs on demand.
+        $sync = array();
+        // Without the add-on the proxy returns its first argument, so check the add-on first.
+        if ( Config::advancedGoogleCalendarActive() && Proxy\AdvancedGoogleCalendar::canSync( $staff_members ) ) {
+            $sync[] = array( 'action' => 'bookly_advanced_google_calendar_sync', 'title' => __( 'Google Calendar', 'bookly-responsive-appointment-booking-tool' ) );
+        }
+        if ( Config::outlookCalendarActive() && Proxy\OutlookCalendar::canSync( $staff_members ) ) {
+            $sync[] = array( 'action' => 'bookly_outlook_calendar_sync', 'title' => __( 'Outlook Calendar', 'bookly-responsive-appointment-booking-tool' ) );
+        }
+        if ( Config::appleCalendarActive() && Proxy\AppleCalendar::canSync( $staff_members ) ) {
+            $sync[] = array( 'action' => 'bookly_apple_calendar_sync', 'title' => __( 'Apple Calendar', 'bookly-responsive-appointment-booking-tool' ) );
+        }
+
+        self::enqueueStyles( array( 'alias' => array( 'bookly-backend-globals' ) ) );
+
+        if ( $staff ) {
+            // EventCalendar is built into calendar-page.js; the event-calendar files of this module
+            // (and the Legacy mode setting) serve the calendars outside wp-admin.
+            self::enqueueScripts( array(
+                'backend' => array( 'js/booking-wizard.js' => array( 'bookly-backend-globals' ) ),
+                'module' => array(
+                    'js/calendar-page.js' => array( 'bookly-backend-globals' ),
+                    'js/calendar.js' => array( 'bookly-calendar-page.js' ),
+                ),
+            ) );
+            wp_localize_script( 'bookly-booking-wizard.js', 'BooklyL10nBookingWizard', \Bookly\Backend\Components\Dialogs\BookingWizard\Ajax::getL10n() );
+            wp_localize_script( 'bookly-calendar.js', 'BooklyL10nCalendar', array(
+                'staff' => $staff,
+                'services' => $services,
+                'customService' => Config::proActive(),
+                'locations' => $locations,
+                'settings' => Common::getCalendarSettings(),
+                'createWithWizard' => get_option( 'bookly_appointments_create_with_wizard', '1' ) === '1',
+                'filterResourcesWithEvents' => Config::showOnlyStaffWithAppointmentsInCalendarDayView(),
+                'columnMinWidth' => (int) get_option( 'bookly_bc_clmn_min_width', '120' ),
+                'scrollable' => get_option( 'bookly_cal_scrollable_calendar', '1' ) !== '0',
+                'refreshRate' => (int) get_user_meta( get_current_user_id(), 'bookly_calendar_refresh_rate', true ),
+                'recurringActive' => Config::recurringAppointmentsActive(),
+                'packagesActive' => Config::packagesActive(),
+                'sync' => $sync,
+                'l10n' => array(
+                    'day' => __( 'Day', 'bookly-responsive-appointment-booking-tool' ),
+                    'week' => __( 'Week', 'bookly-responsive-appointment-booking-tool' ),
+                    'month' => __( 'Month', 'bookly-responsive-appointment-booking-tool' ),
+                    'list' => __( 'List', 'bookly-responsive-appointment-booking-tool' ),
+                    'previous' => __( 'Previous', 'bookly-responsive-appointment-booking-tool' ),
+                    'next' => __( 'Next', 'bookly-responsive-appointment-booking-tool' ),
+                    'grid' => __( 'Grid', 'bookly-responsive-appointment-booking-tool' ),
+                    'timeline' => __( 'Timeline', 'bookly-responsive-appointment-booking-tool' ),
+                    'allStaff' => __( 'All staff', 'bookly-responsive-appointment-booking-tool' ),
+                    'noStaff' => __( 'No staff selected', 'bookly-responsive-appointment-booking-tool' ),
+                    'staffSelected' => __( '%s staff members', 'bookly-responsive-appointment-booking-tool' ),
+                    'searchStaff' => __( 'Search staff', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'noStaffFound' => __( 'No staff members found.', 'bookly-responsive-appointment-booking-tool' ),
+                    'only' => __( 'Only', 'bookly-responsive-appointment-booking-tool' ),
+                    'allServices' => __( 'All services', 'bookly-responsive-appointment-booking-tool' ),
+                    'noServices' => __( 'No service selected', 'bookly-responsive-appointment-booking-tool' ),
+                    'servicesSelected' => __( '%s services', 'bookly-responsive-appointment-booking-tool' ),
+                    'customService' => __( 'Custom', 'bookly-responsive-appointment-booking-tool' ),
+                    'allLocations' => __( 'All locations', 'bookly-responsive-appointment-booking-tool' ),
+                    'noLocations' => __( 'No locations selected', 'bookly-responsive-appointment-booking-tool' ),
+                    'locationsSelected' => __( '%s locations', 'bookly-responsive-appointment-booking-tool' ),
+                    'noLocation' => __( 'W/o location', 'bookly-responsive-appointment-booking-tool' ),
+                    'searchServices' => __( 'Search services', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'noServicesFound' => __( 'No services found.', 'bookly-responsive-appointment-booking-tool' ),
+                    'searchLocations' => __( 'Search locations', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'noLocationsFound' => __( 'No locations found.', 'bookly-responsive-appointment-booking-tool' ),
+                    'refresh' => __( 'Refresh', 'bookly-responsive-appointment-booking-tool' ),
+                    'sync' => __( 'Sync', 'bookly-responsive-appointment-booking-tool' ),
+                    /* translators: %s: name of an external calendar, e.g. Google Calendar */
+                    'syncWith' => __( 'Synchronize with %s', 'bookly-responsive-appointment-booking-tool' ),
+                    'autoRefresh' => __( 'Auto-refresh Calendar', 'bookly-responsive-appointment-booking-tool' ),
+                    'every1' => __( 'Every 1 minute', 'bookly-responsive-appointment-booking-tool' ),
+                    'every5' => __( 'Every 5 minutes', 'bookly-responsive-appointment-booking-tool' ),
+                    'every15' => __( 'Every 15 minutes', 'bookly-responsive-appointment-booking-tool' ),
+                    'disable' => __( 'Disable', 'bookly-responsive-appointment-booking-tool' ),
+                    'newAppointment' => __( 'New appointment', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'edit' => __( 'Edit', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'reschedule' => __( 'Reschedule', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'series' => __( 'Recurring appointments', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'package' => __( 'Package', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'delete' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    'attendees' => __( 'Attendees', 'bookly-responsive-appointment-booking-tool' ) . '…',
+                    /* translators: %d: number of appointments */
+                    'appointmentsN' => __( '%d appointments', 'bookly-responsive-appointment-booking-tool' ),
+                    /* translators: %d: number of persons booked */
+                    'persons' => __( '%d persons', 'bookly-responsive-appointment-booking-tool' ),
+                    /* translators: %d: number of participants */
+                    'showAllPeople' => __( 'Show all %d…', 'bookly-responsive-appointment-booking-tool' ),
+                ),
+            ) );
+        } else {
+            self::enqueueScripts( array( 'alias' => array( 'bookly-backend-globals' ) ) );
+        }
+
+        self::renderTemplate( 'index', array( 'has_staff' => (bool) $staff ) );
+    }
+
+    /**
+     * The former calendar page on EventCalendar 4, for Settings > Calendar > Legacy mode.
+     */
+    private static function renderLegacy()
+    {
+        self::enqueueStyles( array(
+            'module' => array( 'css/event-calendar-4.min.css' => array( 'bookly-backend-globals' ) ),
+        ) );
 
         if ( Config::proActive() ) {
             if ( Common::isCurrentUserSupervisor() ) {
@@ -59,9 +219,9 @@ class Page extends Lib\Base\Ajax
             $staff_members ?
                 array(
                     'module' => array(
-                        'js/' . ( $calendar_version !== 'latest' ? 'event-calendar-4.min.js' : 'event-calendar.min.js' ) => array( 'bookly-backend-globals' ),
-                        'js/calendar-common.js' => array( 'bookly-' . ( $calendar_version !== 'latest' ? 'event-calendar-4.min.js' : 'event-calendar.min.js' ) ),
-                        'js/calendar.js' => array( 'bookly-calendar-common.js', 'bookly-dropdown.js' ),
+                        'js/event-calendar-4.min.js' => array( 'bookly-backend-globals' ),
+                        'js/calendar-common.js' => array( 'bookly-event-calendar-4.min.js' ),
+                        'js/calendar-legacy.js' => array( 'bookly-calendar-common.js', 'bookly-dropdown.js' ),
                     ),
                     'backend' => array(
                         'js/nav-scrollable.js' => array( 'bookly-backend-globals' ),
@@ -76,10 +236,10 @@ class Page extends Lib\Base\Ajax
             'alias' => array( 'bookly-backend-globals', ),
         ) );
 
-        wp_localize_script( 'bookly-calendar.js', 'BooklyL10n', array_merge(
+        wp_localize_script( 'bookly-calendar-legacy.js', 'BooklyL10n', array_merge(
             Lib\Utils\Common::getCalendarSettings(),
             array(
-                'calendar_version' => $calendar_version,
+                'calendar_version' => 'legacy',
                 'createWithWizard' => get_option( 'bookly_appointments_create_with_wizard', '1' ) === '1',
                 'clmn_min_width' => get_option( 'bookly_bc_clmn_min_width', '120' ),
                 'delete' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' ) . '…',
@@ -110,7 +270,7 @@ class Page extends Lib\Base\Ajax
         $refresh_rate = get_user_meta( get_current_user_id(), 'bookly_calendar_refresh_rate', true );
         $services_dropdown_data = Common::getServiceDataForDropDown( 's.type = "simple"' );
 
-        self::renderTemplate( 'calendar', compact( 'staff_members', 'staff_dropdown_data', 'services_dropdown_data', 'refresh_rate' ) );
+        self::renderTemplate( 'legacy', compact( 'staff_members', 'staff_dropdown_data', 'services_dropdown_data', 'refresh_rate' ) );
     }
 
     /**
@@ -182,7 +342,11 @@ class Page extends Lib\Base\Ajax
             $query->addSelect( '\'\' AS coupon_code' );
         }
 
-        return $query->fetchArray();
+        $records = $query->fetchArray();
+        // wpdb keeps its own copy of the fetched rows until the next query; on a busy calendar it is tens of megabytes.
+        $wpdb->flush();
+
+        return $records;
     }
 
     /**
@@ -190,9 +354,10 @@ class Page extends Lib\Base\Ajax
      *
      * @param Lib\Query $query
      * @param string $display_tz
+     * @param bool $structured  Instead of the ready popover HTML, give the staff name and the participants as data
      * @return array
      */
-    public static function buildAppointmentsForCalendar( Lib\Query $query, $display_tz )
+    public static function buildAppointmentsForCalendar( Lib\Query $query, $display_tz, $structured = false )
     {
         $one_participant = Lib\Utils\Codes::tokenize( '<div>' . str_replace( "\n", '</div><div>', get_option( 'bookly_cal_one_participant' ) ) . '</div>' );
         $many_participants = Lib\Utils\Codes::tokenize( '<div>' . str_replace( "\n", '</div><div>', get_option( 'bookly_cal_many_participants' ) ) . '</div>' );
@@ -251,7 +416,11 @@ class Page extends Lib\Base\Ajax
         $appointments = array();
         $wp_tz = Config::getWPTimeZone();
         $convert_tz = $display_tz !== $wp_tz;
-        foreach ( $records as $appointment ) {
+        // Each record is released once copied, so the fetched rows and the grouped appointments
+        // are not held in memory together.
+        foreach ( array_keys( $records ) as $index ) {
+            $appointment = $records[ $index ];
+            unset( $records[ $index ] );
             if ( ! isset ( $appointments[ $appointment['id'] ] ) ) {
                 if ( $convert_tz ) {
                     $appointment['start_date'] = DateTime::convertTimeZone( $appointment['start_date'], $wp_tz, $display_tz );
@@ -327,6 +496,7 @@ class Page extends Lib\Base\Ajax
             $overall_status = isset( $appointment['customers'][0] ) ? $appointment['customers'][0]['status'] : '';
 
             $codes['participants'] = array();
+            $people = array();
             $event_status = null;
             foreach ( $appointment['customers'] as $customer ) {
                 $status_color = 'secondary';
@@ -346,6 +516,14 @@ class Page extends Lib\Base\Ajax
                     } else {
                         $overall_status = '';
                     }
+                }
+                if ( $structured ) {
+                    $people[] = array(
+                        'name' => $customer['client_name'],
+                        'status' => $customer['status'],
+                        'status_label' => CustomerAppointment::statusToString( $customer['status'] ),
+                        'nop' => (int) $customer['number_of_persons'],
+                    );
                 }
                 $customer['status_color'] = $status_color;
                 $customer['nop'] = $customer['number_of_persons'] > 1 ? $customer['number_of_persons'] : '';
@@ -402,7 +580,6 @@ class Page extends Lib\Base\Ajax
                 'resourceId' => $appointment['staff_id'],
                 'allDay' => $appointment['duration'] >= DAY_IN_SECONDS,
                 'extendedProps' => array(
-                    'tooltip' => Lib\Utils\Codes::stringify( $appointment['duration'] >= DAY_IN_SECONDS ? $tooltip_all_day : $tooltip, $codes, false, array(), true ),
                     'desc' => $codes['description'],
                     'staffId' => $appointment['staff_id'],
                     'series_id' => $participants === 'one' ? (int) $appointment['series_id'] : null,
@@ -413,6 +590,12 @@ class Page extends Lib\Base\Ajax
                     'participants' => $participants
                 ),
             );
+            if ( $structured ) {
+                $appointments[ $key ]['extendedProps']['staff_name'] = $codes['staff_name'];
+                $appointments[ $key ]['extendedProps']['people'] = $people;
+            } else {
+                $appointments[ $key ]['extendedProps']['tooltip'] = Lib\Utils\Codes::stringify( $appointment['duration'] >= DAY_IN_SECONDS ? $tooltip_all_day : $tooltip, $codes, false, array(), true );
+            }
             if ( $appointment['duration'] * max( 1, $appointment['units'] ) >= DAY_IN_SECONDS && $appointment['start_time_info'] ) {
                 $appointments[ $key ]['extendedProps']['header_text'] = sprintf( '%s - %s', $appointment['start_time_info'], $appointment['end_time_info'] );
             }

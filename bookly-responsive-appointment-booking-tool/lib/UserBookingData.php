@@ -204,7 +204,7 @@ class UserBookingData
                 if ( $customer->getBirthday() ) {
                     $date = explode( '-', $customer->getBirthday() );
                     $this->setBirthday( array(
-                        'year' => $date[0],
+                        'year' => Utils\DateTime::birthdayHasYear( $customer->getBirthday() ) ? $date[0] : '',
                         'month' => isset( $date[1] ) ? (int) $date[1] : 0,
                         'day' => isset( $date[2] ) ? (int) $date[2] : 0,
                     ) );
@@ -238,9 +238,10 @@ class UserBookingData
             }
             Proxy\CustomerInformation::setFromCookies( $this );
             if ( isset( $_COOKIE['bookly-customer-birthday'] ) ) {
-                $date = explode( '-', Utils\Common::stripWpKses( $_COOKIE['bookly-customer-birthday'] ) );
+                $cookie = Utils\Common::stripWpKses( $_COOKIE['bookly-customer-birthday'] );
+                $date = explode( '-', $cookie );
                 $birthday = array(
-                    'year' => $date[0],
+                    'year' => Utils\DateTime::birthdayHasYear( $cookie ) ? $date[0] : '',
                     'month' => isset( $date[1] ) ? (int) $date[1] : 0,
                     'day' => isset( $date[2] ) ? (int) $date[2] : 0,
                 );
@@ -1759,7 +1760,7 @@ class UserBookingData
     {
         $date = '';
         if ( is_array( $this->birthday ) ) {
-            $date = sprintf( '%04d-%02d-%02d', $this->birthday['year'], $this->birthday['month'], $this->birthday['day'] );
+            $date = Utils\DateTime::birthdayYmd( $this->birthday['year'], $this->birthday['month'], $this->birthday['day'] );
         } else if ( is_string( $this->birthday ) ) {
             $date = $this->birthday;
         }

@@ -71,6 +71,7 @@ class Dialog extends Lib\Base\Component
                     'no_hours' => __( 'No working hours, so clients cannot book the staff member.', 'bookly-responsive-appointment-booking-tool' ),
                     'locations' => __( 'Locations', 'bookly-responsive-appointment-booking-tool' ),
                     'integrations' => __( 'Connected', 'bookly-responsive-appointment-booking-tool' ),
+                    'open_integrations' => __( 'Open integrations', 'bookly-responsive-appointment-booking-tool' ) . '…',
                     'vs_previous' => __( 'Compared with the previous 30 days', 'bookly-responsive-appointment-booking-tool' ),
                 ),
                 'free_limit' => __( 'The free version allows one staff member. Upgrade to Pro to add more.', 'bookly-responsive-appointment-booking-tool' ),
@@ -86,6 +87,7 @@ class Dialog extends Lib\Base\Component
                     'advanced' => __( 'Advanced', 'bookly-responsive-appointment-booking-tool' ),
                 ),
                 'has_errors' => __( 'Has errors', 'bookly-responsive-appointment-booking-tool' ),
+                'needs_attention' => __( 'Needs attention', 'bookly-responsive-appointment-booking-tool' ),
                 'back' => __( 'Back', 'bookly-responsive-appointment-booking-tool' ),
                 'save' => __( 'Save', 'bookly-responsive-appointment-booking-tool' ),
                 'create' => __( 'Create', 'bookly-responsive-appointment-booking-tool' ),
@@ -138,7 +140,9 @@ class Dialog extends Lib\Base\Component
                 ),
                 'integrations' => array(
                     'connected' => __( 'Connected', 'bookly-responsive-appointment-booking-tool' ),
+                    'access_lost' => __( 'No access', 'bookly-responsive-appointment-booking-tool' ),
                     'connect' => __( 'Connect', 'bookly-responsive-appointment-booking-tool' ),
+                    'reconnect' => __( 'Connect again', 'bookly-responsive-appointment-booking-tool' ),
                     'disconnect' => __( 'Disconnect', 'bookly-responsive-appointment-booking-tool' ),
                     'disconnect_confirm' => __( 'Disconnect now? Appointments stop syncing at once.', 'bookly-responsive-appointment-booking-tool' ),
                     'leave_unsaved' => __( 'You have unsaved changes; connecting leaves this page and they will be lost. Continue?', 'bookly-responsive-appointment-booking-tool' ),
@@ -152,6 +156,21 @@ class Dialog extends Lib\Base\Component
                         'title' => 'Google Calendar',
                         'description' => __( 'Synchronize staff member appointments with Google Calendar.', 'bookly-responsive-appointment-booking-tool' ),
                         'not_configured' => __( 'Google Calendar is not set up yet.', 'bookly-responsive-appointment-booking-tool' ),
+                        'access_lost' => __( 'Google has revoked access, so appointments are not synchronized. Connect the Google account again; the selected calendar is kept if the account can still use it.', 'bookly-responsive-appointment-booking-tool' ),
+                        'copied' => __( 'The calendar was connected on another site address, so appointments are not synchronized here. Connect the Google account again to synchronize them on this site; the selected calendar is kept if the account can still use it.', 'bookly-responsive-appointment-booking-tool' ),
+                        /* translators: %d: number of appointments */
+                        'sync_pending' => __( 'Sending appointments to Google Calendar: %d left. The nearest ones go first, the rest are sent in the background.', 'bookly-responsive-appointment-booking-tool' ),
+                        /* translators: %d: number of appointments */
+                        'sync_wait_rate' => __( 'Google Calendar has limited the number of requests for a while: %d appointments are left. Sending goes on automatically.', 'bookly-responsive-appointment-booking-tool' ),
+                        /* translators: %d: number of appointments */
+                        'sync_wait_error' => __( 'Google Calendar could not be reached: %d appointments are left. Sending is tried again automatically.', 'bookly-responsive-appointment-booking-tool' ),
+                        /* translators: %d: number of appointments */
+                        'sync_rejected' => __( 'Google Calendar did not accept %d appointments. They are sent again when they are changed, and once a day.', 'bookly-responsive-appointment-booking-tool' ),
+                        /* translators: %d: number of appointments */
+                        'sync_wait_calendar' => __( 'Google Calendar does not find the selected calendar, or this account can no longer write to it: %d appointments are left. Select another calendar or give the account access again.', 'bookly-responsive-appointment-booking-tool' ),
+                        /* translators: %d: number of appointments */
+                        'sync_wait_stalled' => __( 'Sending to Google Calendar has not moved for a while: %d appointments are left. The site may be unable to run background tasks (see Tools > Site Health).', 'bookly-responsive-appointment-booking-tool' ),
+                        'sync_push' => __( 'Send now', 'bookly-responsive-appointment-booking-tool' ),
                     ),
                     'outlook' => array(
                         'title' => 'Outlook Calendar',
@@ -233,18 +252,19 @@ class Dialog extends Lib\Base\Component
                 ),
                 'availability' => array(
                     'days_off_help' => __( 'Days when the staff member does not work.', 'bookly-responsive-appointment-booking-tool' ),
-                    'add_days_off' => __( 'Add days off…', 'bookly-responsive-appointment-booking-tool' ),
+                    'calendar_help' => __( 'Click a day or drag across several days to make them days off or working days.', 'bookly-responsive-appointment-booking-tool' ),
                     'no_days_off' => __( 'No days off.', 'bookly-responsive-appointment-booking-tool' ),
                     'every_year' => __( 'Repeat every year', 'bookly-responsive-appointment-booking-tool' ),
                     'yearly' => __( 'Every year', 'bookly-responsive-appointment-booking-tool' ),
                     'n_days' => __( '%d days', 'bookly-responsive-appointment-booking-tool' ),
                     'company' => __( 'Company day off', 'bookly-responsive-appointment-booking-tool' ),
-                    'exceptions' => __( 'Exceptions…', 'bookly-responsive-appointment-booking-tool' ),
-                    'exceptions_help' => __( 'Years the staff member works on these days.', 'bookly-responsive-appointment-booking-tool' ),
                     'except_years' => __( 'except %s', 'bookly-responsive-appointment-booking-tool' ),
                     'remove' => __( 'Delete', 'bookly-responsive-appointment-booking-tool' ),
                     // translators: %d - number of past days folded under this line
                     'past_days' => __( 'Past days (%d)', 'bookly-responsive-appointment-booking-tool' ),
+                    'prev_year' => __( 'Previous year', 'bookly-responsive-appointment-booking-tool' ),
+                    'next_year' => __( 'Next year', 'bookly-responsive-appointment-booking-tool' ),
+                    'day_off' => __( 'Day off', 'bookly-responsive-appointment-booking-tool' ),
                     'special_days_help' => __( 'Days with other working hours than the week.', 'bookly-responsive-appointment-booking-tool' ),
                     // The button opens a picker, hence the ellipsis after the original text.
                     'add_special_days' => __( 'Add special day', 'bookly-responsive-appointment-booking-tool' ) . '…',

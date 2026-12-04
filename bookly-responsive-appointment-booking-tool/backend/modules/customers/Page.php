@@ -21,6 +21,8 @@ class Page extends Lib\Base\Component
         self::enqueueScripts( array(
             'module' => array( 'js/customers.js' => array( 'bookly-backend-globals' ), ),
             'frontend' => array( 'js/intlTelInput.min.js' => array( 'bookly-backend-globals' ) ),
+            // "New appointment…" of the customer card and the appointment card opened from it.
+            'backend' => array( 'js/booking-wizard.js' => array( 'bookly-backend-globals' ) ),
         ) );
 
         $datatables = Lib\Utils\Tables::getSettings( Lib\Utils\Tables::CUSTOMERS );
@@ -49,7 +51,12 @@ class Page extends Lib\Base\Component
             'import' => __( 'Import', 'bookly-responsive-appointment-booking-tool' ) . '…',
             'datatables' => $datatables,
             'proEnabled' => Lib\Config::proActive(),
+            'createWithWizard' => get_option( 'bookly_appointments_create_with_wizard', '1' ) === '1',
+            // Lists the customer card leads to, filtered by "#customer=<id>".
+            'appointmentsUrl' => admin_url( 'admin.php?page=' . \Bookly\Backend\Modules\Appointments\Page::pageSlug() ),
+            'paymentsUrl' => admin_url( 'admin.php?page=' . \Bookly\Backend\Modules\Payments\Page::pageSlug() ),
         ) );
+        wp_localize_script( 'bookly-booking-wizard.js', 'BooklyL10nBookingWizard', \Bookly\Backend\Components\Dialogs\BookingWizard\Ajax::getL10n() );
 
         self::renderTemplate( 'index', array( 'datatable' => $datatables[ Lib\Utils\Tables::CUSTOMERS ] ) );
     }

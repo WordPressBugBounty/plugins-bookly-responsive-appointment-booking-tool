@@ -271,10 +271,16 @@ abstract class Routine
         $customers = array();
 
         if ( self::isTimeToSend( $settings->getAtHour() ) ) {
+            $day = self::$today->modify( - $settings->getOffsetHours() * HOUR_IN_SECONDS );
+            $days = array( $day->format( 'm-d' ) );
+            // Born on February 29: greeted on the 28th in a common year.
+            if ( $days[0] === '02-28' && $day->format( 'L' ) === '0' ) {
+                $days[] = '02-29';
+            }
             $rows = (array) $wpdb->get_results( sprintf(
                 'SELECT `c`.* FROM `%s` `c`
                 WHERE `c`.`birthday` IS NOT NULL
-                    AND DATE_FORMAT(`c`.`birthday`, "%%m-%%d") = "%s"
+                    AND DATE_FORMAT(`c`.`birthday`, "%%m-%%d") IN ("%s")
                     AND NOT EXISTS (
                         SELECT * FROM `%s` `sn`
                         WHERE DATE(`sn`.`created_at`) = DATE("%s")
@@ -282,7 +288,7 @@ abstract class Routine
                             AND `sn`.`ref_id` = `c`.`id`
                     )',
                 Customer::getTableName(),
-                self::$today->modify( - $settings->getOffsetHours() * HOUR_IN_SECONDS )->format( 'm-d' ),
+                implode( '","', $days ),
                 SentNotification::getTableName(),
                 self::$mysql_today,
                 $notification->getId()
