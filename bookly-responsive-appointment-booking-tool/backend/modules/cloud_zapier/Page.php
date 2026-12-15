@@ -25,9 +25,15 @@ class Page extends Lib\Base\Component
 
             wp_localize_script( 'bookly-zapier.js', 'BooklyL10n', array(
                 'areYouSure' => __( 'Are you sure?', 'bookly-responsive-appointment-booking-tool' ),
+                'settingsSaved' => __( 'Settings saved.', 'bookly-responsive-appointment-booking-tool' ),
             ) );
 
-            self::renderTemplate( 'index' );
+            $statuses = array();
+            foreach ( Lib\Entities\CustomerAppointment::getStatuses() as $status ) {
+                $statuses[] = array( $status, Lib\Entities\CustomerAppointment::statusToString( $status ) );
+            }
+
+            self::renderTemplate( 'index', compact( 'statuses' ) );
         } else {
             Lib\Utils\Common::redirect( add_query_arg(
                     array( 'page' => \Bookly\Backend\Modules\CloudProducts\Page::pageSlug() ),

@@ -55,15 +55,13 @@ abstract class Plugin extends Base\Plugin
         Backend\Components\Dialogs\Customer\Edit\Ajax::init();
         Backend\Components\Dialogs\Mailing\Campaign\Ajax::init();
         Backend\Components\Dialogs\MobileStaffCabinet\AccessEdit\Ajax::init();
+        Backend\Components\Dialogs\Notification\Edit\Ajax::init();
         Backend\Components\Dialogs\Payment\Ajax::init();
         Backend\Components\Dialogs\Service\Edit\Ajax::init();
         Backend\Components\Dialogs\Service\Order\Ajax::init();
-        Backend\Components\Dialogs\Sms\Ajax::init();
         Backend\Components\Dialogs\Staff\Edit\Ajax::init();
         Backend\Components\Dialogs\Staff\Order\Ajax::init();
         Backend\Components\Dialogs\TableSettings\Ajax::init();
-        Backend\Components\Dialogs\VoiceTest\Ajax::init();
-        Backend\Components\Dialogs\Whatsapp\Ajax::init();
         Backend\Components\Notices\Limitation\Ajax::init();
         Backend\Components\Notices\Lite\Ajax::init();
         Backend\Components\Notices\Nps\Ajax::init();

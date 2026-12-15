@@ -15,7 +15,20 @@ class Selects
      */
     public static function renderMultiple( $option_name, $label = null, $help = null, array $options = array() )
     {
-        $values  = (array) get_option( $option_name );
+        self::renderMultipleValues( $option_name, (array) get_option( $option_name ), $label, $help, $options );
+    }
+
+    /**
+     * Render multiple select (checkbox group) with the given checked values.
+     *
+     * @param string $option_name
+     * @param array  $values
+     * @param string $label
+     * @param string $help
+     * @param array  $options
+     */
+    public static function renderMultipleValues( $option_name, array $values, $label = null, $help = null, array $options = array() )
+    {
         $control = '';
         foreach ( $options as $i => $option ) {
             $control .= strtr(

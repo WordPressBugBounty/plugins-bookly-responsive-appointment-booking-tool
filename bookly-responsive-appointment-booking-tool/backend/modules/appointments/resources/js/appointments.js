@@ -94,17 +94,14 @@ jQuery(function ($) {
      */
     let savedFilter = BooklyL10n.datatables.appointments.settings.filter || {};
 
-    function tryParseSavedDate(saved, label) {
-        if (label) {
-            const preset = datePresets.find(p => p.label === label);
-            if (preset) return preset.range;
-        }
+    function tryParseSavedDate(saved, presets, key, label) {
         if (saved === 'null' && BooklyL10n.tasks.enabled) {
-            const tasksPreset = datePresets.find(p => p.range && p.range.tasks);
+            const tasksPreset = presets.find(p => p.range && p.range.tasks);
             if (tasksPreset) return tasksPreset.range;
         }
-        // Plain range string ('a - b' or the URL-hash form) — delegated to the shared parser.
-        return D.parseRange(saved);
+        // A saved preset is rebuilt for today; otherwise the saved range
+        // ('a - b' or the URL-hash form) is used as is.
+        return D.restoreRange(saved, presets, key, label);
     }
 
     if (urlParts.length > 1) {
@@ -112,7 +109,7 @@ jQuery(function ($) {
             const params = part.split('=');
             switch (params[0]) {
                 case 'appointment-date':
-                    dateValue = tryParseSavedDate(params[1], null);
+                    dateValue = tryParseSavedDate(params[1], datePresets);
                     break;
                 case 'tasks':
                     if (BooklyL10n.tasks.enabled) {
@@ -121,7 +118,7 @@ jQuery(function ($) {
                     }
                     break;
                 case 'created-date':
-                    createdDateValue = tryParseSavedDate(params[1], null);
+                    createdDateValue = tryParseSavedDate(params[1], createdDatePresets);
                     break;
                 case 'staff':    staffValue    = params[1]; break;
                 case 'customer': customerValue = params[1]; break;
@@ -133,8 +130,8 @@ jQuery(function ($) {
             }
         });
     } else {
-        dateValue        = tryParseSavedDate(savedFilter.date, savedFilter.date_label);
-        createdDateValue = tryParseSavedDate(savedFilter.created_date, savedFilter.created_date_label);
+        dateValue        = tryParseSavedDate(savedFilter.date, datePresets, savedFilter.date_preset, savedFilter.date_label);
+        createdDateValue = tryParseSavedDate(savedFilter.created_date, createdDatePresets, savedFilter.created_date_preset, savedFilter.created_date_label);
         staffValue       = savedFilter.staff || '';
         customerValue    = savedFilter.customer || '';
         serviceValue     = savedFilter.service || '';
@@ -425,15 +422,12 @@ jQuery(function ($) {
         onChange: (v) => { statusValue = v; },
     });
 
-    function activeDateLabel(value, presets) {
-        if (!value) return null;
-        for (const p of presets) {
-            if (p.range && p.range.tasks && value.tasks) return p.label;
-            if (p.range && p.range.start && value.start && p.range.start.compare(value.start) === 0 && p.range.end.compare(value.end) === 0) {
-                return p.label;
-            }
-        }
-        return null;
+    // The Staff Cabinet appointments table restores its date filters from the same
+    // saved settings by preset label, so the label is saved next to the preset key.
+    function presetLabel(value, presets) {
+        const key = D.presetKey(value, presets);
+        const preset = key ? presets.find(p => p.key === key) : null;
+        return preset ? preset.label : null;
     }
 
     let options = {
@@ -447,9 +441,11 @@ jQuery(function ($) {
                     csrf_token: BooklyL10nGlobal.csrf_token,
                     filter: {
                         date: serializeDate(dateValue),
-                        date_label: activeDateLabel(dateValue, datePresets),
+                        date_preset: D.presetKey(dateValue, datePresets),
+                        date_label: presetLabel(dateValue, datePresets),
                         created_date: serializeDate(createdDateValue),
-                        created_date_label: activeDateLabel(createdDateValue, createdDatePresets),
+                        created_date_preset: D.presetKey(createdDateValue, createdDatePresets),
+                        created_date_label: presetLabel(createdDateValue, createdDatePresets),
                         staff: staffValue,
                         customer: customerValue,
                         service: serviceValue,

@@ -25,8 +25,12 @@ class Ajax extends Lib\Base\Ajax
         // Persist the filter bar state once for the whole page (dedicated core 'dashboard'
         // key — works in free, never touches the analytics table's own settings). Only
         // this endpoint saves it — the analytics one is read-only.
+        // 'preset' names a relative period (e.g. last_30): the page rebuilds it for today
+        // on the next visit instead of reusing the saved dates.
+        $preset = (string) self::parameter( 'preset', '' );
         Lib\Utils\Tables::updateSettings( 'dashboard', null, null, array(
             'range'       => $range,
+            'preset'      => preg_match( '/^[A-Za-z0-9_]+$/', $preset ) ? $preset : '',
             'based_on'    => $based_on,
             'compared_to' => $compared_to,
             'staff'       => array_map( 'intval', (array) $staff ),

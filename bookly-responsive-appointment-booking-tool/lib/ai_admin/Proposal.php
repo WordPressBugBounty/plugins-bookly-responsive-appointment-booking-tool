@@ -393,17 +393,18 @@ abstract class Proposal
      * @param array|null $shown items of the card the owner applies: when "before" of a row differs
      *                          from the data now, the card is stale (stale_preview) — the owner
      *                          would apply something other than what they saw
-     * @return array array( 'errors' => string[], 'snapshot' => array, 'notices' => string[] )
+     * @return array array( 'errors' => string[], 'snapshot' => array, 'notices' => string[], 'refused' => bool )
+     *               refused — the data still matched the card, but saving an item was refused
      */
     public static function apply( array $changes, $shown = null )
     {
         $changes = array_values( $changes );
         $check   = self::check( $changes );
         if ( $check['errors'] ) {
-            return array( 'errors' => $check['errors'], 'snapshot' => array() );
+            return array( 'errors' => $check['errors'], 'snapshot' => array(), 'refused' => false );
         }
         if ( is_array( $shown ) && self::befores( $shown ) !== self::befores( $check['items'] ) ) {
-            return array( 'errors' => array( 'stale_preview: the data changed after the card was shown' ), 'snapshot' => array() );
+            return array( 'errors' => array( 'stale_preview: the data changed after the card was shown' ), 'snapshot' => array(), 'refused' => false );
         }
         $ids      = array();
         $snapshot = array();
@@ -411,14 +412,14 @@ abstract class Proposal
         foreach ( $changes as $i => $item ) {
             $args   = self::resolve( $item['args'], $ids );
             $result = self::action( $item['action'] )->apply( $args );
-            // An action that saves outside the site (Cloud) can be refused: nothing of the item
-            // is applied, and the items before it are undone.
+            // Saving an item can be refused (by Cloud, or by the checks of the edit dialog's model):
+            // nothing of the item is applied, and the items before it are undone.
             if ( isset( $result['error'] ) ) {
                 foreach ( array_reverse( $snapshot ) as $done ) {
                     self::action( $done['action'] )->undo( $done['snapshot'] );
                 }
 
-                return array( 'errors' => array( $result['error'] ), 'snapshot' => array() );
+                return array( 'errors' => array( $result['error'] ), 'snapshot' => array(), 'refused' => true );
             }
             if ( isset( $result['created_id'] ) ) {
                 $ids[ $i + 1 ] = $result['created_id'];
@@ -433,7 +434,7 @@ abstract class Proposal
             $snapshot[] = array( 'action' => $item['action'], 'snapshot' => $result );
         }
 
-        return array( 'errors' => array(), 'snapshot' => $snapshot, 'notices' => array_values( array_unique( $notices ) ) );
+        return array( 'errors' => array(), 'snapshot' => $snapshot, 'notices' => array_values( array_unique( $notices ) ), 'refused' => false );
     }
 
     /**

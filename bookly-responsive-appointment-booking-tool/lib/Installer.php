@@ -375,6 +375,7 @@ class Installer extends Base\Installer
             'bookly_email_sender' => get_option( 'admin_email' ),
             'bookly_email_sender_name' => get_option( 'blogname' ),
             'bookly_email_send_as' => 'html',
+            'bookly_email_layout' => 'card',
             'bookly_email_reply_to_customers' => '1',
             // General.
             'bookly_gen_delete_data_on_uninstall' => '0',
@@ -420,6 +421,7 @@ class Installer extends Base\Installer
             'bookly_cloud_stripe_timeout' => '0',
             'bookly_cloud_token' => '',
             'bookly_cloud_zapier_api_key' => '',
+            'bookly_cloud_zapier_hidden_statuses' => array(),
             'bookly_ai_admin_button' => '1',
             'bookly_advertisement' => array(),
             // Business hours.

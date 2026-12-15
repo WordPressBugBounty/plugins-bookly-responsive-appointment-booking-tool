@@ -51,7 +51,7 @@ class Summary
     protected static function services( Staff $staff )
     {
         $rows = Lib\Entities\StaffService::query( 'ss' )
-            ->select( 's.title, s.color' )
+            ->select( 'ss.service_id, s.title, s.color' )
             ->innerJoin( 'Service', 's', 's.id = ss.service_id' )
             ->leftJoin( 'Category', 'c', 'c.id = s.category_id' )
             ->where( 'ss.staff_id', $staff->getId() )
@@ -59,7 +59,13 @@ class Summary
             ->sortBy( 'c.position, s.position' )
             ->fetchArray();
 
-        return $rows;
+        // The unique key does not cover rows without a location, so a service may be stored twice.
+        $services = array();
+        foreach ( $rows as $row ) {
+            $services[ $row['service_id'] ] = array( 'title' => $row['title'], 'color' => $row['color'] );
+        }
+
+        return array_values( $services );
     }
 
     /**

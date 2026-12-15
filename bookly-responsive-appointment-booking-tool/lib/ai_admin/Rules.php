@@ -12,7 +12,7 @@ namespace Bookly\Lib\AiAdmin;
 abstract class Rules
 {
     /** Plugin version the knowledge base was built for. */
-    const PLUGIN_VERSION = '29.1';
+    const PLUGIN_VERSION = '29.2';
 
     /**
      * Options and entity fields, keyed "option:<name>" or "field:<entity>.<field>".
@@ -333,7 +333,7 @@ abstract class Rules
             ),
             'option:bookly_ac_limit_events' => array(
                 'read' => array( 'admin' ),
-                'edit' => array(),
+                'edit' => array( 'admin' ),
                 'save' => 'set_option',
                 'warnings' => array(
                     array(
@@ -1168,14 +1168,6 @@ abstract class Rules
                         'while' => array(
                             'ref' => 'option:bookly_pmt_local',
                             'is' => '0'
-                        )
-                    ),
-                    array(
-                        'id' => 'option:bookly_authorize_net_enabled#3',
-                        'when' => 'disable',
-                        'while' => array(
-                            'ref' => 'option:bookly_authorize_net_timeout',
-                            'not' => '0'
                         )
                     )
                 ),
@@ -2581,6 +2573,10 @@ abstract class Rules
                     array(
                         'id' => 'option:bookly_cloud_square_timeout#2',
                         'when' => 'decrease'
+                    ),
+                    array(
+                        'id' => 'option:bookly_cloud_square_timeout#3',
+                        'when' => 'enable'
                     )
                 ),
                 'type' => 'enum',
@@ -2713,6 +2709,10 @@ abstract class Rules
                     array(
                         'id' => 'option:bookly_cloud_stripe_timeout#2',
                         'when' => 'decrease'
+                    ),
+                    array(
+                        'id' => 'option:bookly_cloud_stripe_timeout#3',
+                        'when' => 'enable'
                     )
                 ),
                 'type' => 'enum',
@@ -2733,6 +2733,50 @@ abstract class Rules
                 'path' => array( 'Settings', 'Payments', 'Stripe Cloud' ),
                 'page' => 'settings',
                 'tab' => 'payments'
+            ),
+            'option:bookly_cloud_zapier_hidden_statuses' => array(
+                'read' => array( 'admin' ),
+                'edit' => array( 'admin' ),
+                'save' => 'set_option',
+                'handler' => 'direct',
+                'warnings' => array(
+                    array(
+                        'id' => 'option:bookly_cloud_zapier_hidden_statuses#1',
+                        'when' => 'always'
+                    )
+                ),
+                'type' => 'list',
+                'values' => array(
+                    'pairs' => array(
+                        array(
+                            'value' => 'pending',
+                            'label' => 'Pending'
+                        ),
+                        array(
+                            'value' => 'approved',
+                            'label' => 'Approved'
+                        ),
+                        array(
+                            'value' => 'cancelled',
+                            'label' => 'Cancelled'
+                        ),
+                        array(
+                            'value' => 'rejected',
+                            'label' => 'Rejected'
+                        ),
+                        array(
+                            'value' => 'waitlisted',
+                            'label' => 'On waiting list'
+                        ),
+                        array(
+                            'value' => 'done',
+                            'label' => 'Done'
+                        )
+                    )
+                ),
+                'label' => 'Appointment statuses sent to Zapier',
+                'path' => array( 'Bookly Cloud', 'Zapier' ),
+                'page' => 'cloud_zapier'
             ),
             'option:bookly_co_address' => array(
                 'read' => array( 'admin' ),
@@ -3583,6 +3627,49 @@ abstract class Rules
                 'path' => array( 'Settings', 'General' ),
                 'page' => 'settings',
                 'tab' => 'general'
+            ),
+            'option:bookly_email_layout' => array(
+                'read' => array( 'admin' ),
+                'edit' => array( 'admin' ),
+                'save' => 'set_option',
+                'handler' => 'direct',
+                'warnings' => array(
+                    array(
+                        'id' => 'option:bookly_email_layout#1',
+                        'when' => 'always',
+                        'while' => array(
+                            'ref' => 'option:bookly_email_send_as',
+                            'is' => 'text'
+                        )
+                    ),
+                    array(
+                        'id' => 'option:bookly_email_layout#2',
+                        'when' => array(
+                            'from' => 'none'
+                        )
+                    )
+                ),
+                'type' => 'enum',
+                'values' => array(
+                    'pairs' => array(
+                        array(
+                            'value' => 'none',
+                            'label' => 'None'
+                        ),
+                        array(
+                            'value' => 'simple',
+                            'label' => 'Simple'
+                        ),
+                        array(
+                            'value' => 'card',
+                            'label' => 'Card'
+                        )
+                    )
+                ),
+                'label' => 'Email design',
+                'path' => array( 'Email Notifications', 'Settings' ),
+                'page' => 'notifications',
+                'tab' => 'settings'
             ),
             'option:bookly_email_logs_expire' => array(
                 'read' => array( 'admin' ),
@@ -6684,6 +6771,10 @@ abstract class Rules
                     array(
                         'id' => 'option:bookly_mollie_timeout#2',
                         'when' => 'decrease'
+                    ),
+                    array(
+                        'id' => 'option:bookly_mollie_timeout#3',
+                        'when' => 'enable'
                     )
                 ),
                 'type' => 'enum',
@@ -7261,6 +7352,10 @@ abstract class Rules
                     ),
                     array(
                         'id' => 'option:bookly_paypal_timeout#2',
+                        'when' => 'enable'
+                    ),
+                    array(
+                        'id' => 'option:bookly_paypal_timeout#3',
                         'when' => 'always',
                         'while' => array(
                             'ref' => 'option:bookly_paypal_enabled',
@@ -7411,6 +7506,10 @@ abstract class Rules
                             'ref' => 'option:bookly_payson_enabled',
                             'is' => '0'
                         )
+                    ),
+                    array(
+                        'id' => 'option:bookly_payson_timeout#3',
+                        'when' => 'enable'
                     )
                 ),
                 'constraints' => array(
@@ -8470,6 +8569,10 @@ abstract class Rules
                     array(
                         'id' => 'option:bookly_stripe_timeout#2',
                         'when' => 'decrease'
+                    ),
+                    array(
+                        'id' => 'option:bookly_stripe_timeout#3',
+                        'when' => 'enable'
                     )
                 ),
                 'type' => 'enum',
@@ -11819,7 +11922,7 @@ abstract class Rules
                 'edit' => array( 'admin' ),
                 'save' => 'set_notification',
                 'type' => 'bool',
-                'label' => 'State',
+                'label' => 'Active',
                 'path' => array( 'Email Notifications', 'Notifications', 'Edit email notification' ),
                 'page' => 'bookly-notifications',
                 'tab' => 'notifications'
@@ -12002,7 +12105,7 @@ abstract class Rules
                 'read' => array( 'admin' ),
                 'edit' => array(),
                 'type' => 'object',
-                'label' => 'Notification settings',
+                'label' => 'When',
                 'path' => array( 'Email Notifications', 'Notifications', 'Edit email notification' ),
                 'page' => 'bookly-notifications',
                 'tab' => 'notifications'
@@ -12885,10 +12988,10 @@ abstract class Rules
                         'id' => 'admin_by_type',
                         'when' => array(
                             'ref' => 'field:notification.type',
-                            'in' => array( 'new_booking_combined', 'customer_birthday', 'customer_new_wp_user', 'staff_new_wp_user', 'verify_email' )
+                            'in' => array( 'new_booking_combined', 'customer_birthday', 'customer_new_wp_user', 'staff_new_wp_user', 'verify_email', 'verify_phone' )
                         ),
                         'in' => array( 0 ),
-                        'message' => 'Administrators are not recipients of client- or login-only types (combined booking, birthday greeting, WordPress logins, email verification).'
+                        'message' => 'Administrators are not recipients of client- or login-only types (combined booking, birthday greeting, WordPress logins, email / phone verification).'
                     )
                 ),
                 'type' => 'bool',
@@ -12906,10 +13009,10 @@ abstract class Rules
                         'id' => 'custom_by_type',
                         'when' => array(
                             'ref' => 'field:notification.type',
-                            'in' => array( 'customer_new_wp_user', 'staff_new_wp_user', 'verify_email' )
+                            'in' => array( 'customer_new_wp_user', 'staff_new_wp_user', 'verify_email', 'verify_phone' )
                         ),
                         'in' => array( 0 ),
-                        'message' => 'Custom addresses are not available for WordPress login and email verification types.'
+                        'message' => 'Custom addresses are not available for WordPress login and email / phone verification types.'
                     )
                 ),
                 'type' => 'bool',
@@ -12974,10 +13077,10 @@ abstract class Rules
                         'id' => 'staff_by_type',
                         'when' => array(
                             'ref' => 'field:notification.type',
-                            'in' => array( 'new_booking_combined', 'customer_birthday', 'customer_new_wp_user', 'verify_email' )
+                            'in' => array( 'new_booking_combined', 'customer_birthday', 'customer_new_wp_user', 'verify_email', 'verify_phone' )
                         ),
                         'in' => array( 0 ),
-                        'message' => 'Staff is not a recipient of client-only types (combined booking, birthday greeting, client WordPress login, email verification).'
+                        'message' => 'Staff is not a recipient of client-only types (combined booking, birthday greeting, client WordPress login, email / phone verification).'
                     )
                 ),
                 'type' => 'bool',
@@ -15465,7 +15568,7 @@ abstract class Rules
                     array(
                         'id' => 'email_format',
                         'format' => 'email',
-                        'message' => 'The email, if given, must be a valid address.'
+                        'message' => 'The assistant sets one valid address; the Edit staff member dialog also accepts several, separated by commas.'
                     )
                 ),
                 'type' => 'string',
@@ -17159,9 +17262,9 @@ abstract class Rules
             'get_payment' => 'One payment as its dialog shows it: method, status, total, tax, paid, additional payments by link (child_paid), what is still due, the order\'s appointments with their statuses, the manual adjustments with their index and whether the dialog would show the Complete payment button and the Tax field. `adjustments` is the shape set_payment_adjustment takes (index, reason, amount, tax). Amounts are in the site currency; the payment does not store a currency. payment_id (integer) — Id from find_payments. Never a customer name.',
             'get_cloud_account' => 'The Bookly Cloud account of this site as the Account, Billing and Products pages show it: whether the site is signed in, email, balance (US dollars), country, Auto-Recharge, support, weekly summary, invoice details and the products with their subscriptions. `weekly_summary`, `auto_recharge_limit` and `invoice` are the shapes set_cloud_account and set_cloud_invoice_details take. `auto_recharge`, `auto_recharge_limit` and `intervals` are present only while Auto-Recharge is on: no `auto_recharge` in the answer means Auto-Recharge is OFF (a fact, not unknown) and there is no cap to read or set; no `intervals` means the same — it is the list of periods (hours) the cap can take, so it exists only where the cap section is on the page. `voice.language` is the language of the voice that reads all phone-call notifications (the shape set_cloud_voice_settings takes: one of the 26 codes), `null` when Cloud returned none; no `voice` in the answer means the Voice product is not active on the account, so there is no language to read or set. A subscription\'s `usage` is the text of the Products page ("Tasks: 4 / 300", "Messages: 120 / 500" for WhatsApp, "AI answers: 120 / 500" for the AI products, in the trial "Tasks: unlimited in trial") or null. Not signed in — only `signed_in: false`: nothing of the account can be read or changed; products that work through the sign-in (SMS, WhatsApp, Voice, Stripe Cloud, the AI chat and the Admin assistant) do not work, while Cloud Cron, Zapier and the mobile app keep working with the keys stored on the site.',
             'list_notifications' => 'Notifications of one channel as the table lists them (email — Email Notifications → Notifications, sms — SMS Notifications → Notifications, voice — Voice Notifications → Notifications, whatsapp — WhatsApp Notifications → Notifications): id, name, active (1 Enabled, 0 Disabled), type with its title and `kind` (instant — sent at the event, scheduled — sent only while cron runs). `gateway` is email (default), sms, voice or whatsapp. `allowed` is what the dialog of that channel offers on this site: `types` — every type with its recipients, attachments and `timing_options` (values of settings.option the type may use; [] — no send time), `statuses` — values of Appointment status, `invoices` — whether Attach invoice exists (Invoices add-on active; always false for sms). The two channels offer different types: sms has no verify_email but verify_phone, its reminder, last appointment and agenda types need no Pro, and no sms type has attachments. voice offers the sms set (verify_phone yes, no staff_new_wp_user) and whatsapp the same without verify_phone (with staff_new_wp_user), neither has attachments. Notifications of a type this site does not offer are not listed (the table does not list them) and cannot be changed. One notification in full — get_notification; the codes its text may use — get_notification_codes. The WhatsApp message templates — list_whatsapp_templates. Voice and WhatsApp send only while the site is signed in to Bookly Cloud with the product active (get_cloud_account); the list itself is read from the site and exists regardless. gateway? (email|sms|voice|whatsapp) — Channel of the notifications to list.',
-            'get_notification' => 'One notification (email, sms, voice or whatsapp) in the shape set_notification takes: `gateway`, name, active, subject, message (as stored), the recipient flags (1/0), custom_recipients as a list (email addresses, or phone numbers for sms, voice and whatsapp), the attachment flags and `settings` with every key the dialog stores (keys the type does not use hold their stored or default value and have no effect). Plus read-only `title` and `kind`. `settings.services.ids` and `settings.payment_statuses` are the current lists the action changes with add / remove; `payment_statuses` matters only for the Events new-ticket type, on every other type it holds the default Completed and is ignored ([[notification.payment_statuses]]). An sms, voice or whatsapp notification has no `subject` and no `attach_ics` / `attach_invoice` in the answer: such a message has no subject and no attachments, so their absence is not "empty" and cannot be set. A voice notification\'s `message` is the text the robot reads. A whatsapp notification has NO `message` in the answer — the stored value is only the position of the template in the Cloud list at the moment of saving (W-1), not a text — its message is `settings.whatsapp`: `template` (Meta name), `language`, `header` and `body` (the values of the variables {{1}}, {{2}}… in ascending order of the number; [] when the template has none), the shape the `whatsapp` argument of set_notification takes. `template_status` (whatsapp only) is the status of that template now in the Cloud list (APPROVED, PENDING, REJECTED, …) or `missing` when no template of that name and language is in the list; absent while the site is not signed in to Bookly Cloud with WhatsApp active. Only APPROVED templates send. notification_id (integer) — Id from list_notifications (either channel).',
+            'get_notification' => 'One notification (email, sms, voice or whatsapp) in the shape set_notification takes: `gateway`, name, active, subject, message (as stored), the recipient flags (1/0), custom_recipients as a list (email addresses, or phone numbers for sms, voice and whatsapp), the attachment flags and `settings` with every key the dialog stores (keys the type does not use hold their stored or default value and have no effect). Plus read-only `title` and `kind`. `settings.services.ids` and `settings.payment_statuses` are the current lists the action changes with add / remove; `payment_statuses` matters only for the Events new-ticket type, on every other type it holds the default Completed and is ignored ([[notification.payment_statuses]]). An sms, voice or whatsapp notification has no `subject` and no `attach_ics` / `attach_invoice` in the answer: such a message has no subject and no attachments, so their absence is not "empty" and cannot be set. A voice notification\'s `message` is the text the robot reads. A whatsapp notification has NO `message` in the answer — the stored value is only the key of the template in the Cloud list (its Meta template id; a list position in notifications saved before), not a text — its message is `settings.whatsapp`: `template` (Meta name), `language`, `header` and `body` (the values of the variables {{1}}, {{2}}… in ascending order of the number; [] when the template has none), the shape the `whatsapp` argument of set_notification takes. `template_status` (whatsapp only) is the status of that template now in the Cloud list (APPROVED, PENDING, REJECTED, …) or `missing` when no template of that name and language is in the list; absent while the site is not signed in to Bookly Cloud with WhatsApp active. Only APPROVED templates send. notification_id (integer) — Id from list_notifications (either channel).',
             'get_notification_codes' => 'Codes ({name}) the text of a notification of this type may use on this site, with the description of each; `if` — the code may stand in {#if code} conditions. The set depends on the channel (`gateway`: email by default, sms, voice or whatsapp — voice and whatsapp use exactly the sms set; for whatsapp these are the codes a template variable may hold), the type and the active add-ons; image and logo codes exist only for email and work only when emails go out as HTML (bookly_email_send_as); {cancel_appointment} is email only (prints the bare URL in text). An sms text has none of the email-only codes: {company_logo}, {category_image}, {service_image}, {staff_photo}, {cancel_appointment}. `loops` — lists a text may iterate with {#each} and the codes of one item (written item.code). A code not in this answer is printed as nothing, so set_notification refuses it. type (string) — Type from list_notifications.allowed.types of the same gateway. gateway? (email|sms|voice|whatsapp) — Channel whose codes are listed. voice and whatsapp answer as sms.',
-            'list_whatsapp_templates' => 'The WhatsApp message templates of the owner\'s Meta (WhatsApp Business) account as the Template list of the WhatsApp notification dialog shows them: `name`, `language` (Meta code, e.g. en_US), `status` (APPROVED, PENDING, IN_APPEAL, REJECTED, PENDING_DELETION, DELETED, DISABLED, PAUSED, LIMIT_EXCEEDED), the text of `header` (absent when the template has no text header) and `body`, the numbers of the variables in them (`header_variables`, `body_variables`: the distinct {{N}}, ascending — one value per number is what set_notification takes, in this order) and `usable`. A template is identified by its name AND language together (one name exists in several languages) — never by its position in this list: the order is Meta\'s and changes when templates are added or removed. Only `usable: true` templates can be put into a notification: status APPROVED and only text variables numbered {{1}}, {{2}}… in the text header and the body; a template with a media header (image, document, video), a URL button with a variable, or named variables {{name}} is `usable: false` and `reason` (absent when usable) says why (the notification dialog would let it be chosen, but Meta refuses what it receives). Templates are created, changed and approved only in Meta (WhatsApp Manager) — Bookly cannot do it and neither can the assistant. An empty `templates` list means the Meta account has none or the credentials of Bookly Cloud → WhatsApp → Settings are wrong or empty; they are not readable here (the access token is a secret). Not signed in to Bookly Cloud — {signed_in: false}; signed in but the WhatsApp product is not active — {product_active: false}; an error of Bookly Cloud or Meta — {error: "<message as it came>"}.',
+            'list_whatsapp_templates' => 'The WhatsApp message templates of the owner\'s Meta (WhatsApp Business) account as the Template list of the WhatsApp notification dialog shows them: `name`, `language` (Meta code, e.g. en_US), `status` (APPROVED, PENDING, IN_APPEAL, REJECTED, PENDING_DELETION, DELETED, DISABLED, PAUSED, LIMIT_EXCEEDED), the text of `header` (absent when the template has no text header) and `body`, the numbers of the variables in them (`header_variables`, `body_variables`: the distinct {{N}}, ascending — one value per number is what set_notification takes, in this order) and `usable`. A template is identified by its name AND language together (one name exists in several languages) — never by its position in this list: the order is Meta\'s and changes when templates are added or removed. Only `usable: true` templates can be put into a notification: status APPROVED and only text variables numbered {{1}}, {{2}}… in the text header and the body; a template with a media header (image, document, video), a URL button with a variable, or named variables {{name}} is `usable: false` and `reason` (absent when usable) says why (the notification dialog offers only APPROVED templates, but lets an approved one of these kinds be chosen, and Meta refuses what it receives). Templates are created, changed and approved only in Meta (WhatsApp Manager) — Bookly cannot do it and neither can the assistant. An empty `templates` list means the Meta account has none or the credentials of Bookly Cloud → WhatsApp → Settings are wrong or empty; they are not readable here (the access token is a secret). Not signed in to Bookly Cloud — {signed_in: false}; signed in but the WhatsApp product is not active — {product_active: false}; an error of Bookly Cloud or Meta — {error: "<message as it came>"}.',
             'list_sms_campaigns' => 'SMS campaigns as the Campaigns tab lists them, newest first: id, name, `status` (ready — saved without sending, no date; scheduled — has a send date; sending; completed; stopped), send_at (site time, null = Manual), the audience (preset key or custom), the number of recipients and, once sending has started, the results. `draft: true` marks the campaigns that set_sms_campaign may change — ready ones; a scheduled, sending, completed or stopped campaign is only read. The number of recipients of a ready preset campaign is counted as of now — the rule is applied again when the campaign is sent. Not signed in to Bookly Cloud — {signed_in: false}: the Campaigns tab does not open.',
             'get_sms_campaign' => 'One SMS campaign in the shape set_sms_campaign takes: name, text and `audience` (a preset {type: preset, key, params} or an own list {type: custom, filter}; a custom audience of an old campaign has `filter: null` — it is only a list). Plus the read-only state: `status`, send_at, and `recipients` — their number, the first 50 as the dialog\'s preview and, with `find`, the people whose name or phone contains that text (at most 50). For a preset `recipients.added_by_hand` lists the people added to the rule\'s result by hand and `recipients.excluded` the phone numbers taken out of it; for an own list the saved list is the recipients, the same changes are already part of it. The text is as stored, with {codes}. A campaign that has started (sending, completed, stopped) also has `results` — {queued, sent, failed}, its recipients are fixed; no `results` means nothing was queued yet. No `matches` means `find` was not given; no `added_by_hand` / `excluded` means the campaign is an own list (the changes by hand are part of its saved list) or nobody was added / taken out. `audience.params` holds the keys of that preset only (none for a custom audience). campaign_id (integer) — Id from list_sms_campaigns. find? (string) — Part of a name or a phone number to look for among the recipients; answers `matches`.',
             'list_sms_audiences' => 'What the New campaign dialog offers: the eight preset audiences (key, title, `phrase` with the {limits} the owner can change, the default limits, the ranges of each limit, how many people each gives with the defaults, and the ready-made text the dialog starts with), the own-list filter (what it can choose from) and the codes a campaign text may use. The preset counts are as of now. The keys of `defaults` and `limits` depend on the preset — each preset lists only its own. Use it before proposing a campaign: pick the preset by the owner\'s words, keep the defaults unless the owner names a limit.',

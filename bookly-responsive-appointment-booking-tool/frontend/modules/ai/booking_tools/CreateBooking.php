@@ -218,7 +218,7 @@ class CreateBooking implements ToolInterface
 
         // No payment system switched on, or a customer group that skips payment (what
         // Payment\Request::getGateway() answers with a NullGateway) - nothing to charge.
-        if ( Lib\Config::paymentStepDisabled() || BookingProxy\CustomerGroups::getSkipPayment( $customer ) ) {
+        if ( ( Lib\Config::paymentStepDisabled() && ! Lib\Config::wooCommerceEnabled() ) || BookingProxy\CustomerGroups::getSkipPayment( $customer ) ) {
             return self::book( $customer, $service, $staff, $draft, $end_date );
         }
 

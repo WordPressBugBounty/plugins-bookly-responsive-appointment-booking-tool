@@ -152,7 +152,7 @@ class Concepts
         // see CreateBooking::execute(). Any other gateway may need the card, even when
         // the gateways of a particular service or staff member leave only paying locally.
         $types = Checkout::enabledGatewayTypes();
-        if ( Lib\Config::paymentStepDisabled() || ! $types ) {
+        if ( ( Lib\Config::paymentStepDisabled() && ! Lib\Config::wooCommerceEnabled() ) || ! $types ) {
             $this->payment = self::PAYMENT_NONE;
         } else {
             if ( $types === array( Lib\Entities\Payment::TYPE_LOCAL ) ) {

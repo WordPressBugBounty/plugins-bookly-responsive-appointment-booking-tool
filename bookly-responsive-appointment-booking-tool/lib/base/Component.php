@@ -185,17 +185,43 @@ abstract class Component extends Cache
     {
         static $parameters;
         if ( $parameters === null ) {
-            $parameters = isset( $_REQUEST['json_data'] ) ?
-                array_map( function ( $value ) {
-                    return $value !== '' ? $value : null;
-                }, json_decode( stripslashes_deep( $_REQUEST['json_data'] ), true ) ?: array() ) :
-                stripslashes_deep( $_REQUEST );
+            $parameters = self::getUnfilteredRequest()->getAll();
             if ( ! current_user_can( 'unfiltered_html' ) ) {
                 $parameters = Lib\Utils\Common::arrayMapRecursive( function ( $value ) {
-                    return is_string( $value ) ? wp_kses( stripslashes( $value ), 'post' ) : $value;
+                    return is_string( $value ) ? wp_kses( $value, 'post' ) : $value;
                 }, $parameters );
             }
             $parameters = new Lib\Utils\Collection( $parameters );
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * Request parameter as sent, without the HTML filter applied for users who may not post
+     * unfiltered HTML. Only for plain text that is never output as HTML.
+     *
+     * @param string $name
+     * @param mixed $default
+     * @return mixed
+     */
+    protected static function unfilteredParameter( $name, $default = null )
+    {
+        return self::getUnfilteredRequest()->get( $name, $default );
+    }
+
+    /**
+     * @return Lib\Utils\Collection
+     */
+    private static function getUnfilteredRequest()
+    {
+        static $parameters;
+        if ( $parameters === null ) {
+            $parameters = new Lib\Utils\Collection( isset( $_REQUEST['json_data'] ) ?
+                array_map( function ( $value ) {
+                    return $value !== '' ? $value : null;
+                }, json_decode( stripslashes_deep( $_REQUEST['json_data'] ), true ) ?: array() ) :
+                stripslashes_deep( $_REQUEST ) );
         }
 
         return $parameters;

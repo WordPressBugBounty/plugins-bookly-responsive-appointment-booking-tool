@@ -53,6 +53,44 @@ class Zapier extends Product
     }
 
     /**
+     * Appointment statuses not sent to Zapier. The hidden statuses are stored, so a status added later is sent until it is unchecked.
+     *
+     * @return array
+     */
+    public static function hiddenStatuses()
+    {
+        $hidden = get_option( 'bookly_cloud_zapier_hidden_statuses', array() );
+
+        return is_array( $hidden ) ? array_values( array_map( 'strval', $hidden ) ) : array();
+    }
+
+    /**
+     * Statuses sent to Zapier.
+     *
+     * @return array
+     */
+    public static function shownStatuses()
+    {
+        return array_values( array_diff( \Bookly\Lib\Entities\CustomerAppointment::getStatuses(), self::hiddenStatuses() ) );
+    }
+
+    /**
+     * Save the statuses sent to Zapier.
+     *
+     * @param array $shown
+     */
+    public static function setShownStatuses( array $shown )
+    {
+        $known = \Bookly\Lib\Entities\CustomerAppointment::getStatuses();
+        // Hidden statuses of an add-on that is off now are not on the page: they stay hidden.
+        $hidden = array_merge(
+            array_diff( $known, array_map( 'strval', $shown ) ),
+            array_diff( self::hiddenStatuses(), $known )
+        );
+        update_option( 'bookly_cloud_zapier_hidden_statuses', array_values( array_unique( $hidden ) ) );
+    }
+
+    /**
      * @inheritDoc
      */
     protected function setupListeners()

@@ -107,9 +107,9 @@ class Codes extends Assets\Item\Codes
         $this->agenda_date = Utils\DateTime::formatDate( current_time( 'mysql' ) );
         $this->amount_due = '';
         $this->amount_paid = '';
-        $this->appointment_end = $appointment->getStartDate();
+        $this->appointment_end = $appointment->getEndDate();
         $this->appointment_id = $appointment->getId();
-        $this->appointment_start = $appointment->getEndDate();
+        $this->appointment_start = $appointment->getStartDate();
         $this->appointment_token = '';
         $this->booking_number = Config::groupBookingActive() ? $appointment->getId() . '-' . $this->item->getCA()->getId() : $this->item->getCA()->getId();
         $this->cancellation_reason = 'Some Reason';

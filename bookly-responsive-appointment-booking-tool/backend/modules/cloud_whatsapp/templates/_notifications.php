@@ -21,4 +21,4 @@ use Bookly\Backend\Components\Dialogs;
 
     <div id="bookly-whatsapp_notifications-datatables"></div>
 
-<?php Dialogs\Whatsapp\Dialog::render() ?>
+<?php Dialogs\Notification\Edit\Dialog::render( 'whatsapp' ) ?>

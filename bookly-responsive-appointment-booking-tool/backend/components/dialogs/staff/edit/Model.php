@@ -186,7 +186,7 @@ class Model
             if ( isset( $details['full_name'] ) && trim( (string) $details['full_name'] ) === '' ) {
                 $errors['details.full_name'] = __( 'Enter a name', 'bookly-responsive-appointment-booking-tool' );
             }
-            if ( isset( $details['email'] ) && $details['email'] !== '' && ! is_email( $details['email'] ) ) {
+            if ( isset( $details['email'] ) && ! self::validEmails( $details['email'] ) ) {
                 $errors['details.email'] = __( 'Invalid email', 'bookly-responsive-appointment-booking-tool' );
             }
             if ( isset( $details['visibility'] ) && ! in_array( $details['visibility'], self::visibilities( $model ), true ) ) {
@@ -335,8 +335,15 @@ class Model
                 ->leftJoin( 'Category', 'c', 'c.id = s.category_id' )
                 ->where( 'ss.staff_id', $staff->getId() )
                 ->where( 'ss.location_id', $location_id )
-                ->sortBy( 'c.position, s.position' );
+                ->sortBy( 'c.position, s.position, ss.id' );
+            $seen = array();
             foreach ( $query->fetchArray() as $stored ) {
+                // The unique key does not cover rows without a location, so a service may be
+                // stored twice; the first row is the one saveServices() updates.
+                if ( isset( $seen[ $stored['service_id'] ] ) ) {
+                    continue;
+                }
+                $seen[ $stored['service_id'] ] = true;
                 $row = array( 'service_id' => (int) $stored['service_id'], 'price' => (string) $stored['price'] );
                 $rows[] = Proxy\Shared::prepareStaffServiceModel( $row, $stored, $staff, $location_id );
             }
@@ -386,6 +393,14 @@ class Model
             $staff_service->setPrice( $row['price'] );
             $staff_service = Proxy\Shared::applyStaffServiceModel( $staff_service, $row );
             $staff_service->save();
+            // Other rows of the same service at this location are duplicates.
+            Lib\Entities\StaffService::query()
+                ->delete()
+                ->where( 'staff_id', $staff->getId() )
+                ->where( 'service_id', $service_id )
+                ->where( 'location_id', $location_id )
+                ->whereNot( 'id', $staff_service->getId() )
+                ->execute();
         }
     }
 
@@ -665,6 +680,27 @@ class Model
     protected static function isDate( $date )
     {
         return is_string( $date ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) && strtotime( $date ) !== false;
+    }
+
+    /**
+     * Empty, one address or several separated by commas (staff notifications go to all of them).
+     *
+     * @param mixed $value
+     * @return bool
+     */
+    protected static function validEmails( $value )
+    {
+        $value = trim( (string) $value );
+        if ( $value === '' ) {
+            return true;
+        }
+        foreach ( explode( ',', $value ) as $email ) {
+            if ( ! is_email( trim( $email ) ) ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

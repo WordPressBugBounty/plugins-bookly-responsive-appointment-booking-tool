@@ -29,6 +29,6 @@ use Bookly\Backend\Components\Notices\PromoBanner\Banner as PromoBanner;
             <?php Buttons::renderSubmit( null, 'bookly-js-save', __( 'Save', 'bookly-responsive-appointment-booking-tool' ) ) ?>
         </div>
     </div>
-    <?php Dialogs\Notifications\Dialog::render() ?>
+    <?php Dialogs\Notification\Edit\Dialog::render( 'email' ) ?>
     <?php Dialogs\TableSettings\Dialog::render() ?>
 </div>

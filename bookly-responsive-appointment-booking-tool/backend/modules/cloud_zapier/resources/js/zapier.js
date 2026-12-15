@@ -25,4 +25,22 @@ jQuery(function($) {
             });
         }
     });
+
+    $('#bookly_cloud_zapier_statuses').on('change', 'input[type=checkbox]', function () {
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'bookly_cloud_zapier_save_statuses',
+                csrf_token: BooklyL10nGlobal.csrf_token,
+                statuses: $('#bookly_cloud_zapier_statuses input:checked').map(function () { return this.value; }).get()
+            },
+            dataType: 'json',
+            success: function (response) {
+                if (response.success) {
+                    booklyAlert({success: [BooklyL10n.settingsSaved]});
+                }
+            }
+        });
+    });
 });

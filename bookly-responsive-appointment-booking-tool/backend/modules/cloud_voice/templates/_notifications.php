@@ -1,5 +1,4 @@
 <?php defined( 'ABSPATH' ) || exit; // Exit if accessed directly
-use Bookly\Backend\Components\Controls\Buttons;
 use Bookly\Backend\Components\Dialogs;
 ?>
     <input type="hidden" name="form-notifications">
@@ -29,9 +28,4 @@ use Bookly\Backend\Components\Dialogs;
 
     <div id="bookly-voice_notifications-datatables"></div>
 
-    <div class="bookly:mt-3">
-        <?php Buttons::renderDefault( 'bookly-js-test-voice-notifications', null, __( 'Test voice notifications', 'bookly-responsive-appointment-booking-tool' ), array(), true ) ?>
-    </div>
-
-<?php Dialogs\Voice\Dialog::render() ?>
-<?php Dialogs\VoiceTest\Dialog::render() ?>
+<?php Dialogs\Notification\Edit\Dialog::render( 'voice' ) ?>

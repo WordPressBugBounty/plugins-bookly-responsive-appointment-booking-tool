@@ -1139,6 +1139,9 @@
 .bookly-css-root .bookly\:h-32 {
   height: calc(var(--bookly-spacing) * 32) !important;
 }
+.bookly-css-root .bookly\:h-96 {
+  height: calc(var(--bookly-spacing) * 96) !important;
+}
 .bookly-css-root .bookly\:h-\[1\.15rem\] {
   height: 1.15rem !important;
 }
@@ -1792,6 +1795,12 @@
 }
 .bookly-css-root .bookly\:grid-cols-\[auto_1fr_auto\] {
   grid-template-columns: auto 1fr auto !important;
+}
+.bookly-css-root .bookly\:grid-cols-\[auto_minmax\(0\,1fr\)_auto_minmax\(0\,1fr\)\] {
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) !important;
+}
+.bookly-css-root .bookly\:grid-cols-\[minmax\(0\,1fr\)_auto_minmax\(0\,1fr\)\] {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
 }
 .bookly-css-root .bookly\:grid-cols-\[minmax\(0\,16rem\)\] {
   grid-template-columns: minmax(0, 16rem) !important;
@@ -3254,6 +3263,9 @@
 .bookly-css-root .bookly\:pl-4 {
   padding-left: calc(var(--bookly-spacing) * 4) !important;
 }
+.bookly-css-root .bookly\:pl-5 {
+  padding-left: calc(var(--bookly-spacing) * 5) !important;
+}
 .bookly-css-root .bookly\:pl-7 {
   padding-left: calc(var(--bookly-spacing) * 7) !important;
 }
@@ -4030,6 +4042,9 @@
 }
 .bookly-css-root .bookly\:\[writing-mode\:vertical-rl\] {
   writing-mode: vertical-rl !important;
+}
+.bookly-css-root .bookly\:not-first\:mt-1:not(*:first-child) {
+  margin-top: var(--bookly-spacing) !important;
 }
 .bookly-css-root .bookly\:not-hover\:max-h-16:not(*:hover) {
   max-height: calc(var(--bookly-spacing) * 16) !important;

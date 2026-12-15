@@ -39,8 +39,8 @@ abstract class Codes
             'else_if' => __( 'Otherwise (when the condition on %s is not met)', 'bookly-responsive-appointment-booking-tool' ),
             /* translators: %s: code of a list */
             'else_each' => __( 'Otherwise (when %s is empty)', 'bookly-responsive-appointment-booking-tool' ),
-            /* translators: %s: code */
-            'unknown' => __( 'Unknown code %s: it will be removed from the text.', 'bookly-responsive-appointment-booking-tool' ),
+            /* translators: %s: list of codes, e.g. "{client_name}, {service_name}" */
+            'unknown' => __( 'Not available here, these codes print nothing when sent: %s', 'bookly-responsive-appointment-booking-tool' ),
             /* translators: %s: opening tag */
             'unclosed' => __( '%s is not closed: the text after it may be lost.', 'bookly-responsive-appointment-booking-tool' ),
             /* translators: %s: closing tag */

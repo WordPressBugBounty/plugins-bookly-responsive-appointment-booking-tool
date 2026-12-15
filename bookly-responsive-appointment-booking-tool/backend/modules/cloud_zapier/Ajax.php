@@ -20,4 +20,14 @@ class Ajax extends Lib\Base\Ajax
             wp_send_json_error( array( 'message' => current( $api->getErrors() ) ) );
         }
     }
+
+    /**
+     * Save the appointment statuses sent to Zapier.
+     */
+    public static function cloudZapierSaveStatuses()
+    {
+        Lib\Cloud\Zapier::setShownStatuses( (array) self::parameter( 'statuses', array() ) );
+
+        wp_send_json_success();
+    }
 }

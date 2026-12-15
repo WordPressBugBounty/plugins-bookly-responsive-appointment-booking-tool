@@ -230,7 +230,6 @@ class Ajax extends Lib\Base\Ajax
                     'items'   => $card['items'],
                     // Cards saved before the grouping have none: the browser shows the rows then.
                     'groups'  => isset( $card['groups'] ) ? $card['groups'] : null,
-                    'errors'  => isset( $card['errors'] ) ? $card['errors'] : array(),
                 );
             } elseif ( $message->getRole() === Lib\Entities\AiMessage::ROLE_TOOL && $message->getToolName() === Tools\OfferChoices::NAME ) {
                 $item['type']    = 'choices';
@@ -261,11 +260,20 @@ class Ajax extends Lib\Base\Ajax
         }
         $result = Proposal::apply( $data['changes'], $data['items'] );
         if ( $result['errors'] ) {
-            $data['status'] = 'failed';
-            $data['errors'] = $result['errors'];
+            $data['status']  = 'failed';
+            $data['errors']  = $result['errors'];
             $card->setContent( wp_json_encode( $data ) )->save();
-            self::note( $card->getConversationId(), 'The user pressed Apply, but the check failed (settings changed meanwhile): ' . implode( '; ', $result['errors'] ) );
-            wp_send_json_error( array( 'error' => 'ERROR_CHECK_FAILED', 'errors' => $result['errors'] ) );
+            self::note( $card->getConversationId(), ( $result['refused']
+                ? 'The user pressed Apply, but saving was refused, nothing is applied: '
+                : 'The user pressed Apply, but the check failed (settings changed meanwhile), nothing is applied: ' )
+                . implode( '; ', $result['errors'] ) );
+            // The card says only "Not applied", in the site's language: the reason comes from the
+            // model, in the language of the conversation, without waiting for the user to write.
+            $response = array( 'error' => 'ERROR_CHECK_FAILED' );
+            if ( self::continueTurn( $card->getConversationId() ) ) {
+                $response['processing'] = true;
+            }
+            wp_send_json_error( $response );
         }
         $data['status']   = 'applied';
         $data['snapshot'] = $result['snapshot'];
@@ -283,17 +291,31 @@ class Ajax extends Lib\Base\Ajax
         }
         // A card that is one part of the request: the model goes on with the next part without
         // waiting for the user to write. Not while a turn is running — the note rides with it.
-        if ( ! empty( $data['continues'] ) ) {
-            $conversation = Lib\Entities\AiConversation::find( $card->getConversationId() );
-            if ( $conversation->getStatus() !== Lib\Entities\AiConversation::STATUS_PROCESSING ) {
-                $conversation->setStatus( Lib\Entities\AiConversation::STATUS_PROCESSING )->save();
-                self::pinSiteLine( $conversation->getId() );
-                self::startTurn( $conversation );
-                $response['processing'] = true;
-            }
+        if ( ! empty( $data['continues'] ) && self::continueTurn( $card->getConversationId() ) ) {
+            $response['processing'] = true;
         }
 
         wp_send_json_success( $response );
+    }
+
+    /**
+     * Start a turn of the model after a card event, unless a turn is already running — then the
+     * event's note rides with it.
+     *
+     * @param int $conversation_id
+     * @return bool whether a turn was started
+     */
+    private static function continueTurn( $conversation_id )
+    {
+        $conversation = Lib\Entities\AiConversation::find( $conversation_id );
+        if ( $conversation->getStatus() === Lib\Entities\AiConversation::STATUS_PROCESSING ) {
+            return false;
+        }
+        $conversation->setStatus( Lib\Entities\AiConversation::STATUS_PROCESSING )->save();
+        self::pinSiteLine( $conversation->getId() );
+        self::startTurn( $conversation );
+
+        return true;
     }
 
     /**

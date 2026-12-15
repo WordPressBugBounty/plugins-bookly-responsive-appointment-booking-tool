@@ -1,4 +1,4 @@
-const booklyJsVersion="29.1";
+const booklyJsVersion="29.2";
 /*!*/
 var bookly = (function ($) {
 	'use strict';
@@ -20816,15 +20816,11 @@ var bookly = (function ($) {
 	      } else if (slots_per_column > 10) {
 	        slots_per_column = 10;
 	      }
-	      var hammertime = $('.bookly-time-step', $container).hammer({
-	        swipe_velocity: 0.1
-	      });
-	      hammertime.on('swipeleft', function () {
+	      onHorizontalSwipe($('.bookly-time-step', $container)[0], function () {
 	        if ($time_next_button.is(':visible')) {
 	          $time_next_button.trigger('click');
 	        }
-	      });
-	      hammertime.on('swiperight', function () {
+	      }, function () {
 	        if ($time_prev_button.is(':visible')) {
 	          $time_prev_button.trigger('click');
 	        }
@@ -21162,6 +21158,66 @@ var bookly = (function ($) {
 	    stepService({
 	      form_id: params.form_id
 	    });
+	  });
+	}
+
+	/**
+	 * Call onLeft / onRight when a horizontal swipe ends on the element (touch, pen or mouse).
+	 * A swipe is a mostly horizontal move of at least 10px that is fast at the end (0.3 px/ms).
+	 */
+	function onHorizontalSwipe(el, onLeft, onRight) {
+	  if (!el || !window.PointerEvent) {
+	    return;
+	  }
+	  var minDistance = 10,
+	    minVelocity = 0.3,
+	    sampleInterval = 50,
+	    start = null,
+	    sample = null,
+	    last = null;
+
+	  // Let the browser scroll the page vertically, horizontal moves are ours.
+	  el.style.touchAction = 'pan-y';
+	  el.style.userSelect = 'none';
+	  el.addEventListener('pointerdown', function (e) {
+	    if (!e.isPrimary || e.pointerType === 'mouse' && e.button !== 0) {
+	      return;
+	    }
+	    start = sample = last = {
+	      x: e.clientX,
+	      y: e.clientY,
+	      t: e.timeStamp
+	    };
+	  });
+	  el.addEventListener('pointermove', function (e) {
+	    if (!start || !e.isPrimary) {
+	      return;
+	    }
+	    // Keep a point from the last 50-100ms to measure the speed at the end of the move.
+	    if (e.timeStamp - sample.t >= sampleInterval) {
+	      sample = last;
+	    }
+	    last = {
+	      x: e.clientX,
+	      y: e.clientY,
+	      t: e.timeStamp
+	    };
+	  });
+	  el.addEventListener('pointerup', function (e) {
+	    if (!start || !e.isPrimary) {
+	      return;
+	    }
+	    var dx = e.clientX - start.x,
+	      dy = e.clientY - start.y,
+	      dt = Math.max(e.timeStamp - sample.t, 1),
+	      velocity = Math.abs(e.clientX - sample.x) / dt;
+	    start = null;
+	    if (Math.abs(dx) >= minDistance && Math.abs(dx) > Math.abs(dy) && velocity >= minVelocity) {
+	      dx < 0 ? onLeft() : onRight();
+	    }
+	  });
+	  el.addEventListener('pointercancel', function () {
+	    start = null;
 	  });
 	}
 
@@ -24216,11 +24272,6 @@ var bookly = (function ($) {
 	  });
 	}
 
-	// Forms on one page ask for their form_id one after another: the first answer
-	// sets the browser cookie the form sessions are bound to, and parallel requests
-	// from a browser without it would each set a different one.
-	let formIdQueue = null;
-
 	/**
 	 * Main Bookly function.
 	 *
@@ -24236,8 +24287,12 @@ var bookly = (function ($) {
 	      form_data: options.form_data
 	    }
 	  });
-	  formIdQueue = formIdQueue ? formIdQueue.then(send, send) : send();
-	  formIdQueue.then(response => {
+	  // One queue per page for all booking forms (the modern form uses it too): a browser without
+	  // the visitor cookie must get it from the first request, parallel ones would each set their own.
+	  const queue = window.booklyFormSessionQueue;
+	  const request = queue ? queue.then(send, send) : send();
+	  window.booklyFormSessionQueue = request;
+	  request.then(response => {
 	    if (response.success) {
 	      var _context;
 	      let $container = $('#bookly-form-container-' + options.form_id);

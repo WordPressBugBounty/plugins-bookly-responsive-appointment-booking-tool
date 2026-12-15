@@ -26,7 +26,6 @@ class Page extends Lib\Base\Component
         $datatables = Lib\Utils\Tables::getSettings( array( Lib\Utils\Tables::EMAIL_NOTIFICATIONS, Lib\Utils\Tables::EMAIL_LOGS ) );
 
         wp_localize_script( 'bookly-email-notifications.js', 'BooklyL10n', array(
-            'sentSuccessfully' => __( 'Sent successfully.', 'bookly-responsive-appointment-booking-tool' ),
             'settingsSaved' => __( 'Settings saved.', 'bookly-responsive-appointment-booking-tool' ),
             'areYouSure' => __( 'Are you sure?', 'bookly-responsive-appointment-booking-tool' ),
             'cron_notice' => Lib\Config::proActive() ? \Bookly\Backend\Components\Notices\Cron\Notice::getText() : null,

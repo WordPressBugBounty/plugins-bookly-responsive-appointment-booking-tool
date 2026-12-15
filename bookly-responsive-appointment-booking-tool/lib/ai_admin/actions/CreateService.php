@@ -125,8 +125,9 @@ class CreateService extends ServiceAction implements ActionInterface
         $draft['general']['title'] = $args['title'];
         $model = array( 'id' => 0, 'type' => $args['type'], 'general' => $draft['general'] );
         $errors = ServiceModel::validate( $model );
-        // The service and size of a package come with later items (set_service_sub_services, set_service).
-        unset( $errors['package.service_id'], $errors['package.size'] );
+        // The steps of a compound / collaborative service and the service and size of a package come
+        // with later items (set_service_sub_services, set_service).
+        unset( $errors['sub_services'], $errors['package.service_id'], $errors['package.size'] );
         if ( $errors ) {
             return array( 'error' => 'service_model: ' . implode( '; ', $errors ) );
         }

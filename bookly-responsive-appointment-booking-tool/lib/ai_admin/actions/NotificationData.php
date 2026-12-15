@@ -7,6 +7,7 @@ use Bookly\Lib\DataHolders\Notification\Settings;
 use Bookly\Lib\Entities\CustomerAppointment;
 use Bookly\Lib\Entities\Notification;
 use Bookly\Backend\Modules\Notifications\Lib\Codes as NotificationCodes;
+use Bookly\Backend\Components\Dialogs\Notification\Edit\Types as NotificationTypes;
 
 /**
  * A notification as its dialog shows it — the shape get_notification returns and the notification
@@ -48,28 +49,8 @@ abstract class NotificationData
     }
 
     /**
-     * Dialog of a channel; its templates/_types.php is the list of types the channel offers.
-     *
-     * @param string $gateway
-     * @return string
-     */
-    protected static function dialog( $gateway )
-    {
-        switch ( $gateway ) {
-            case 'sms':
-                return '\Bookly\Backend\Components\Dialogs\Sms\Dialog';
-            case 'voice':
-                return '\Bookly\Backend\Components\Dialogs\Voice\Dialog';
-            case 'whatsapp':
-                return '\Bookly\Backend\Components\Dialogs\Whatsapp\Dialog';
-        }
-
-        return '\Bookly\Backend\Components\Dialogs\Notifications\Dialog';
-    }
-
-    /**
-     * Types the dialog of a channel offers on this site, in its order: the options its Type list
-     * renders (recipients, attachments and the send time of each).
+     * Types the dialog of a channel offers on this site, in its order, with the recipients,
+     * attachments and the send time of each.
      *
      * @param string $gateway
      * @return array type => array( type, title, kind, recipients, attach, timing_options )
@@ -77,30 +58,27 @@ abstract class NotificationData
     public static function allowedTypes( $gateway )
     {
         if ( ! isset( self::$types[ $gateway ] ) ) {
-            $class = self::dialog( $gateway );
-            $html  = call_user_func( array( $class, 'renderTemplate' ), '_types', array(), false );
             $types = array();
-            preg_match_all( '/<option value="([^"]+)" data-set="([^"]*)" data-recipients=\'([^\']*)\' data-icon="[^"]*" data-attach=\'([^\']*)\'>/', $html, $matches, PREG_SET_ORDER );
-            foreach ( $matches as $m ) {
-                switch ( $m[2] ) {
-                    case 'bidirectional full':
+            foreach ( NotificationTypes::get( $gateway ) as $type => $data ) {
+                switch ( $data['timing'] ) {
+                    case NotificationTypes::TIMING_RELATIVE:
                         $timing = array( 1, 2 );
                         break;
-                    case 'bidirectional at-time':
+                    case NotificationTypes::TIMING_AT_TIME:
                         $timing = array( 2 );
                         break;
-                    case 'before':
+                    case NotificationTypes::TIMING_BEFORE:
                         $timing = array( 3 );
                         break;
                     default:
                         $timing = array();
                 }
-                $types[ $m[1] ] = array(
-                    'type' => $m[1],
-                    'title' => Notification::getTitle( $m[1] ),
-                    'kind' => self::kind( $m[1] ),
-                    'recipients' => (array) json_decode( $m[3], true ),
-                    'attach' => (array) json_decode( $m[4], true ),
+                $types[ $type ] = array(
+                    'type' => $type,
+                    'title' => $data['title'],
+                    'kind' => self::kind( $type ),
+                    'recipients' => $data['recipients'],
+                    'attach' => $data['attach'],
                     'timing_options' => $timing,
                 );
             }

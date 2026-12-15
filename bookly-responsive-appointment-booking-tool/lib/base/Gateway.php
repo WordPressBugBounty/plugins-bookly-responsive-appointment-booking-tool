@@ -148,6 +148,7 @@ abstract class Gateway
             } else {
                 switch ( $this->payment->getStatus() ) {
                     case Entities\Payment::STATUS_PENDING:
+                    case Entities\Payment::STATUS_REJECTED:
                         $status = $this->retrieveStatus();
                         break;
                     case Entities\Payment::STATUS_COMPLETED:

@@ -554,8 +554,17 @@ class Ajax extends Lib\Base\Ajax
         try {
             $gateway = $request->getGateway();
             if ( $request->get( 'bookly_event' ) === Lib\Base\Gateway::EVENT_CANCEL ) {
-                $status = Lib\Base\Gateway::STATUS_FAILED;
-                $gateway->fail();
+                // The order token travels in return URLs: only a still-pending online payment is rolled back,
+                // as in the booking form. Anything else is left as it is.
+                if ( $request->isRollbackAllowed() ) {
+                    $status = Lib\Base\Gateway::STATUS_FAILED;
+                    $gateway->fail();
+                } else {
+                    $payment = $gateway->getPayment();
+                    $status = $payment && $payment->getStatus() === Lib\Entities\Payment::STATUS_COMPLETED
+                        ? Lib\Base\Gateway::STATUS_COMPLETED
+                        : Lib\Base\Gateway::STATUS_FAILED;
+                }
             } else {
                 $status = $gateway->retrieve();
             }

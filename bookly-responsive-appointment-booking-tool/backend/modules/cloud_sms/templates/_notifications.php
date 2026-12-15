@@ -32,4 +32,4 @@ use Bookly\Backend\Components\Dialogs;
     </div>
 
     <div id="bookly-sms_notifications-datatables"></div>
-<?php Dialogs\Sms\Dialog::render() ?>
+<?php Dialogs\Notification\Edit\Dialog::render( 'sms' ) ?>

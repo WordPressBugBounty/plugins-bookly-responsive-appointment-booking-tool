@@ -517,7 +517,9 @@ class Page extends Lib\Base\Ajax
                         $overall_status = '';
                     }
                 }
-                if ( $structured ) {
+                // An appointment without customers (e.g. one from Google Calendar) still comes
+                // with one empty row from the join: it is nobody to list.
+                if ( $structured && $customer['status'] !== null ) {
                     $people[] = array(
                         'name' => $customer['client_name'],
                         'status' => $customer['status'],

@@ -44,8 +44,9 @@ abstract class CodesCatalog
             }
             if ( isset( $code['loop']['codes'] ) ) {
                 $code['loop']['codes'] = self::withSamples( $code['loop']['codes'], $samples );
-            } elseif ( ! isset( $code['sample'] ) && isset( $samples[ $name ] ) && $samples[ $name ] !== '' ) {
-                $code['sample'] = $samples[ $name ];
+            } elseif ( ! isset( $code['sample'] ) && array_key_exists( $name, $samples ) ) {
+                // An empty sample is a value too: the site has it empty, an email prints nothing.
+                $code['sample'] = (string) $samples[ $name ];
             }
         }
 
@@ -135,6 +136,10 @@ abstract class CodesCatalog
             'company_website' => get_option( 'bookly_co_website' ),
             'company_address' => get_option( 'bookly_co_address' ),
             'site_address' => site_url(),
+            'company_logo' => self::image( Common::getAttachmentUrl( get_option( 'bookly_co_logo_attachment_id' ), 'full' ), get_option( 'bookly_co_name' ) ),
+            'service_image' => self::image( '', '' ),
+            'category_image' => self::image( '', '' ),
+            'staff_photo' => self::image( '', '' ),
         );
 
         /** @var Entities\Service $service */
@@ -151,10 +156,12 @@ abstract class CodesCatalog
                 'appointment_end_date' => DateTime::formatDate( $end->format( 'Y-m-d' ) ),
                 'appointment_end_time' => DateTime::formatTime( $end->format( 'H:i:s' ) ),
             );
+            $samples['service_image'] = self::image( $service->getImageUrl(), $service->getTranslatedTitle() );
             $category = $service->getCategoryId() ? Entities\Category::find( $service->getCategoryId() ) : null;
             if ( $category ) {
                 $samples['category_name'] = $category->getTranslatedName();
                 $samples['category_info'] = $category->getInfo();
+                $samples['category_image'] = self::image( $category->getImageUrl(), $category->getTranslatedName() );
             }
         }
 
@@ -167,8 +174,24 @@ abstract class CodesCatalog
                 'staff_phone' => $staff->getPhone(),
                 'staff_info' => $staff->getInfo(),
             );
+            $samples['staff_photo'] = self::image( $staff->getImageUrl(), $staff->getTranslatedName() );
         }
 
         return $samples;
+    }
+
+    /**
+     * Image code sample: the image as an email prints it, or a grey square where the site has none.
+     *
+     * @param string $url
+     * @param string $alt
+     * @return string
+     */
+    protected static function image( $url, $alt )
+    {
+        return Common::getImageTag(
+            $url ?: 'data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#e4e4e7"/></svg>' ),
+            $alt
+        );
     }
 }

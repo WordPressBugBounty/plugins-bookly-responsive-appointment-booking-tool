@@ -6,28 +6,15 @@ use Bookly\Lib;
 class Ajax extends Lib\Base\Ajax
 {
     /**
-     * Test email notifications.
-     */
-    public static function testEmailNotifications()
-    {
-        $to_email      = self::parameter( 'to_email' );
-        $sender_name   = self::parameter( 'bookly_email_sender_name' );
-        $sender_email  = self::parameter( 'bookly_email_sender' );
-        $send_as       = self::parameter( 'bookly_email_send_as' );
-        $notification_ids   = (array) self::parameter( 'notification_ids' );
-        $reply_to_customers = self::parameter( 'bookly_email_reply_to_customers' );
-
-        Lib\Notifications\Test\Sender::send( $to_email, $sender_name, $sender_email, $send_as, $reply_to_customers, $notification_ids, 'email' );
-
-        wp_send_json_success();
-    }
-
-    /**
      * Save general settings for notifications.
      */
     public static function saveGeneralSettingsForNotifications()
     {
         update_option( 'bookly_email_send_as', self::parameter( 'bookly_email_send_as' ) );
+        $layout = self::parameter( 'bookly_email_layout' );
+        if ( array_key_exists( $layout, Lib\Utils\EmailLayout::options() ) ) {
+            update_option( 'bookly_email_layout', $layout );
+        }
         update_option( 'bookly_email_reply_to_customers', self::parameter( 'bookly_email_reply_to_customers' ) );
         update_option( 'bookly_email_sender', self::parameter( 'bookly_email_sender' ) );
         update_option( 'bookly_email_sender_name', self::parameter( 'bookly_email_sender_name' ) );

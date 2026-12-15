@@ -2,6 +2,9 @@
 use Bookly\Backend\Components\PageHeader\Renderer as PageHeaderRenderer;
 use Bookly\Backend\Components\Dialogs;
 use Bookly\Backend\Components\Settings\Inputs;
+use Bookly\Backend\Components\Settings\Selects;
+use Bookly\Lib\Cloud\Zapier;
+/** @var array $statuses */
 use Bookly\Backend\Components\Controls\Buttons;
 ?>
 <div id="bookly-tbs" class="wrap bookly-css-root bookly-main-page-wrap">
@@ -32,6 +35,11 @@ use Bookly\Backend\Components\Controls\Buttons;
             <div class="form-row">
                 <div class="col-lg-6 col-xs-12">
                     <?php Buttons::renderDefault( 'bookly-zapier-generate-new-api-key', null, __( 'Generate new API Key', 'bookly-responsive-appointment-booking-tool' ), array(), true ) ?>
+                </div>
+            </div>
+            <div class="form-row mt-3">
+                <div class="col-lg-6 col-xs-12">
+                    <?php Selects::renderMultipleValues( 'bookly_cloud_zapier_statuses', Zapier::shownStatuses(), __( 'Appointment statuses sent to Zapier', 'bookly-responsive-appointment-booking-tool' ), __( 'Zapier receives an appointment only while its status is checked. Appointments Zapier has already received are not changed.', 'bookly-responsive-appointment-booking-tool' ), $statuses ) ?>
                 </div>
             </div>
         </div>

@@ -3,6 +3,12 @@ namespace Bookly\Lib;
 
 class Updater extends Base\Updater
 {
+    function update_29_2()
+    {
+        add_option( 'bookly_email_layout', 'none' );
+        add_option( 'bookly_cloud_zapier_hidden_statuses', array() );
+    }
+
     function update_28_9()
     {
         delete_option( 'bookly_cloud_notify_low_balance' );

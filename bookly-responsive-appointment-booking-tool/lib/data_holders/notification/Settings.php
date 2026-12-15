@@ -107,7 +107,8 @@ class Settings
             'components' => array(),
         );
         foreach ( array( 'header', 'body' ) as $part ) {
-            if ( isset( $data[ $part ] ) ) {
+            // A part with no values (the template has no variables there) is left out of the message.
+            if ( ! empty( $data[ $part ] ) ) {
                 $component = array(
                     'type' => $part,
                     'parameters' => array(),

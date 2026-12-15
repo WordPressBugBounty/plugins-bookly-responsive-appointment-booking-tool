@@ -1,86 +1,31 @@
 jQuery(function ($) {
     'use strict';
-    const { today, getLocalTimeZone, parseDate } = window.BooklyDatatables.calendarDate;
+    const D = window.BooklyDatatables;
 
     const table = 'payments';
     const urlParts = document.URL.split('#');
     const filterOpts = BooklyL10n.filterOptions;
     const fl = BooklyL10n.filters;
 
-    const tz = getLocalTimeZone();
-    const t = today(tz);
-    const startOfMonth = (d) => d.set({ day: 1 });
-    const endOfMonth   = (d) => d.set({ day: 1 }).add({ months: 1 }).subtract({ days: 1 });
-    // ISO-неделя (Mon..Sun). 0=Sun → 6, 1=Mon → 0, ...
-    function startOfWeek(d) {
-        const dow = d.toDate(tz).getDay();
-        const offset = (dow + 6) % 7;
-        return d.subtract({ days: offset });
-    }
-    const endOfWeek   = (d) => startOfWeek(d).add({ days: 6 });
-    const startOfYear = (d) => d.set({ month: 1, day: 1 });
-    const endOfYear   = (d) => d.set({ month: 12, day: 31 });
-    const ymd = (d) => d.year + '-' + String(d.month).padStart(2, '0') + '-' + String(d.day).padStart(2, '0');
+    // Payment date — past-only set, same as the Appointments creation date filter.
+    const createdDatePresets = D.datePresets({
+        keys: ['today', 'yesterday', 'last_7', 'last_30', 'last_90', 'thisWeek', 'thisMonth', 'lastMonth', 'yearToDate'],
+        labels: BooklyL10n.dateRange,
+    });
 
-    /**
-     * Date presets — соответствуют Appointments createdDatePresets (past-only набор).
-     * Используется в фильтре Date (дата создания платежа).
-     */
-    const createdDatePresets = [
-        { label: BooklyL10n.dateRange.today,       range: { start: t,                                        end: t                                           } },
-        { label: BooklyL10n.dateRange.yesterday,   range: { start: t.subtract({ days: 1 }),                  end: t.subtract({ days: 1 })                     } },
-        { label: BooklyL10n.dateRange.last_7,      range: { start: t.subtract({ days: 7 }),                  end: t                                           } },
-        { label: BooklyL10n.dateRange.last_30,     range: { start: t.subtract({ days: 30 }),                 end: t                                           } },
-        { label: BooklyL10n.dateRange.last_90,     range: { start: t.subtract({ days: 90 }),                 end: t                                           } },
-        { label: BooklyL10n.dateRange.thisWeek,    range: { start: startOfWeek(t),                           end: endOfWeek(t)                                } },
-        { label: BooklyL10n.dateRange.thisMonth,   range: { start: startOfMonth(t),                          end: endOfMonth(t)                               } },
-        { label: BooklyL10n.dateRange.lastMonth,   range: { start: startOfMonth(t.subtract({ months: 1 })),  end: endOfMonth(t.subtract({ months: 1 }))       } },
-        { label: BooklyL10n.dateRange.yearToDate,  range: { start: startOfYear(t),                           end: t                                           } },
-    ];
+    // Appointment date — future-leaning set with a past tail for reporting.
+    const apptDatePresets = D.datePresets({
+        keys: ['today', 'tomorrow', 'thisWeek', 'next_7', 'next_30', 'thisMonth', 'nextMonth', 'thisYear', 'yesterday', 'last_7', 'last_30', 'lastMonth'],
+        labels: BooklyL10n.dateRange,
+    });
 
-    /**
-     * Appointment date presets — соответствуют Appointments datePresets (future-leaning).
-     * Используется в фильтре Appointment date.
-     */
-    const apptDatePresets = [
-        { label: BooklyL10n.dateRange.today,      range: { start: t,                                        end: t                                            } },
-        { label: BooklyL10n.dateRange.tomorrow,   range: { start: t.add({ days: 1 }),                       end: t.add({ days: 1 })                           } },
-        { label: BooklyL10n.dateRange.thisWeek,   range: { start: startOfWeek(t),                           end: endOfWeek(t)                                 } },
-        { label: BooklyL10n.dateRange.next_7,     range: { start: t,                                        end: t.add({ days: 7 })                           } },
-        { label: BooklyL10n.dateRange.next_30,    range: { start: t,                                        end: t.add({ days: 30 })                          } },
-        { label: BooklyL10n.dateRange.thisMonth,  range: { start: startOfMonth(t),                          end: endOfMonth(t)                                } },
-        { label: BooklyL10n.dateRange.nextMonth,  range: { start: startOfMonth(t.add({ months: 1 })),       end: endOfMonth(t.add({ months: 1 }))             } },
-        { label: BooklyL10n.dateRange.thisYear,   range: { start: startOfYear(t),                           end: endOfYear(t)                                 } },
-        // past-хвост для отчётности
-        { label: BooklyL10n.dateRange.yesterday,  range: { start: t.subtract({ days: 1 }),                  end: t.subtract({ days: 1 })                      } },
-        { label: BooklyL10n.dateRange.last_7,     range: { start: t.subtract({ days: 7 }),                  end: t                                            } },
-        { label: BooklyL10n.dateRange.last_30,    range: { start: t.subtract({ days: 30 }),                 end: t                                            } },
-        { label: BooklyL10n.dateRange.lastMonth,  range: { start: startOfMonth(t.subtract({ months: 1 })),  end: endOfMonth(t.subtract({ months: 1 }))        } },
-    ];
-
-    function serializeDate(value) {
-        if (!value) return 'any';
-        if (value.tasks) return 'null';
-        if (value.start && value.end) return ymd(value.start) + ' - ' + ymd(value.end);
-        return 'any';
-    }
-
-    function parseSavedDate(saved, presets) {
-        if (typeof saved !== 'string' || saved === 'any') return undefined;
-        if (saved === 'null') {
-            const tasksPreset = presets.find(p => p.range && p.range.tasks);
-            return tasksPreset ? tasksPreset.range : undefined;
-        }
-        const parts = saved.split(' - ');
-        if (parts.length === 2) {
-            try { return { start: parseDate(parts[0].trim()), end: parseDate(parts[1].trim()) }; }
-            catch (e) { return undefined; }
-        }
-        return undefined;
+    // A saved preset is rebuilt for today; otherwise the saved range is used as is.
+    function parseSavedDate(saved, presets, key) {
+        return D.restoreRange(saved, presets, key);
     }
 
     // Default state.
-    let createdDateValue = createdDatePresets.find(p => p.label === BooklyL10n.dateRange.last_30)?.range;
+    let createdDateValue = createdDatePresets.find(p => p.key === 'last_30')?.range;
     let apptDateValue = undefined;
     let typeValue = [];
     let customerValue = '';
@@ -105,9 +50,9 @@ jQuery(function ($) {
         });
     } else {
         if (savedFilter.created_at !== undefined) {
-            createdDateValue = parseSavedDate(savedFilter.created_at, createdDatePresets);
+            createdDateValue = parseSavedDate(savedFilter.created_at, createdDatePresets, savedFilter.created_at_preset);
         }
-        if (savedFilter.start_date !== undefined) apptDateValue = parseSavedDate(savedFilter.start_date, apptDatePresets);
+        if (savedFilter.start_date !== undefined) apptDateValue = parseSavedDate(savedFilter.start_date, apptDatePresets, savedFilter.start_date_preset);
         if (Array.isArray(savedFilter.type) && savedFilter.type.length > 0) typeValue = savedFilter.type;
         customerValue = savedFilter.customer || '';
         staffValue = savedFilter.staff || '';
@@ -307,8 +252,10 @@ jQuery(function ($) {
 
     function getFilter() {
         return {
-            created_at: serializeDate(createdDateValue),
-            start_date: serializeDate(apptDateValue),
+            created_at: D.serializeRange(createdDateValue),
+            created_at_preset: D.presetKey(createdDateValue, createdDatePresets),
+            start_date: D.serializeRange(apptDateValue),
+            start_date_preset: D.presetKey(apptDateValue, apptDatePresets),
             type: typeValue,
             customer: customerValue,
             staff: staffValue,

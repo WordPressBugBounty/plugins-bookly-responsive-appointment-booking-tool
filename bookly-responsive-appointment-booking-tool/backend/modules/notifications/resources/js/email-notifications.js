@@ -25,6 +25,11 @@ jQuery(function ($) {
                     switch (tab) {
                         case 'settings':
                             $footer.prop('hidden', false);
+                            // Email design applies to HTML emails only.
+                            const $settings = $('#bookly-email-settings-form'),
+                                toggleLayout = () => $('#bookly-email-layout-row', $settings).toggle($('[name=bookly_email_send_as]:checked', $settings).val() === 'html');
+                            $settings.on('change', '[name=bookly_email_send_as]', toggleLayout);
+                            toggleLayout();
                             $('.bookly-js-save', $footer)
                             .on('click', function (e) {
                                 e.preventDefault();

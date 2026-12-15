@@ -322,6 +322,15 @@ class UserBookingData
         $this->session['verification_verified_recipient'] = $this->verification_verified_recipient;
         $this->session['verification_attempt_count'] = $this->verification_attempt_count;
         $this->session['order_id'] = $this->order_id;
+        if ( ! isset( $this->session['owner'] ) ) {
+            // An object that was not loaded (e.g. on form reset) must not drop the browser binding
+            // of the stored session. The owner is taken only from the stored session, never from
+            // the current request, so saving never hands the session to another browser.
+            $stored = FormSession::loadSession( $this->form_id );
+            if ( isset( $stored['owner'] ) ) {
+                $this->session['owner'] = $stored['owner'];
+            }
+        }
 
         FormSession::saveSession( $this->form_id, $this->session );
     }

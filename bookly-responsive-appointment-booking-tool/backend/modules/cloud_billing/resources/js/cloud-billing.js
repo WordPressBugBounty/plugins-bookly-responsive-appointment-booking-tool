@@ -2,43 +2,19 @@ jQuery(function ($) {
     'use strict';
 
     const purchasesTable = 'cloud_purchases';
-    const { today, getLocalTimeZone, parseDate } = window.BooklyDatatables.calendarDate;
-    const tz = getLocalTimeZone();
-    const t = today(tz);
-    const startOfMonth = d => d.set({ day: 1 });
-    const endOfMonth = d => d.set({ day: 1 }).add({ months: 1 }).subtract({ days: 1 });
-    const ymd = d => d.year + '-' + String(d.month).padStart(2, '0') + '-' + String(d.day).padStart(2, '0');
+    const D = window.BooklyDatatables;
+    const datePresets = D.datePresets({
+        keys: ['yesterday', 'today', 'last_7', 'last_30', 'thisMonth', 'lastMonth'],
+        labels: BooklyL10n.dateRange,
+    });
 
     /**
-     * Serialize selected range to the backend wire format ('YYYY-MM-DD - YYYY-MM-DD' or 'any').
+     * Restore the saved preset (rebuilt for today) or range from user_meta.
      */
-    function serializeDate(value) {
-        if (!value || !value.start || !value.end) return 'any';
-        return ymd(value.start) + ' - ' + ymd(value.end);
-    }
-
-    /**
-     * Restore previously saved range from user_meta.
-     */
-    let dateValue;
     const savedFilter = BooklyL10n.datatables[purchasesTable].settings.filter || {};
-    if (savedFilter.range && savedFilter.range !== 'any') {
-        const parts = String(savedFilter.range).split(' - ');
-        if (parts.length === 2) {
-            try {
-                dateValue = { start: parseDate(parts[0].trim()), end: parseDate(parts[1].trim()) };
-            } catch (e) { /* invalid format — leave undefined */ }
-        }
-    }
-
-    const datePresets = [
-        { label: BooklyL10n.dateRange.yesterday, range: { start: t.subtract({ days: 1 }),  end: t.subtract({ days: 1 }) } },
-        { label: BooklyL10n.dateRange.today,     range: { start: t,                        end: t                       } },
-        { label: BooklyL10n.dateRange.last_7,    range: { start: t.subtract({ days: 7 }),  end: t                       } },
-        { label: BooklyL10n.dateRange.last_30,   range: { start: t.subtract({ days: 30 }), end: t                       } },
-        { label: BooklyL10n.dateRange.thisMonth, range: { start: startOfMonth(t),                                  end: endOfMonth(t)                                 } },
-        { label: BooklyL10n.dateRange.lastMonth, range: { start: startOfMonth(t.subtract({ months: 1 })),          end: endOfMonth(t.subtract({ months: 1 }))         } },
-    ];
+    let dateValue = savedFilter.range
+        ? D.restoreRange(String(savedFilter.range), datePresets, savedFilter.range_preset)
+        : undefined;
 
     const defaultBadgeClass = 'bookly:bg-gray-100 bookly:text-gray-700 bookly:border-gray-200';
     const purchaseStatusBadgeClass = {
@@ -117,7 +93,7 @@ jQuery(function ($) {
                     return $.extend({}, d, {
                         action: 'bookly_get_purchases_list',
                         csrf_token: BooklyL10nGlobal.csrf_token,
-                        filter: { range: serializeDate(dateValue) },
+                        filter: { range: D.serializeRange(dateValue), range_preset: D.presetKey(dateValue, datePresets) },
                     });
                 }
             },

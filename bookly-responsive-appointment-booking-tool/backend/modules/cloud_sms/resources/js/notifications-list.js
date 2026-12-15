@@ -3,9 +3,6 @@ jQuery(function ($) {
 
     window.BooklyNotificationsList = function () {
         const table = BooklyL10n.gateway + '_notifications';
-        const $modalTestEmail = $('#bookly-test-email-notifications-modal');
-        const $btnTestEmail = $('#bookly-js-test-email-notifications');
-        const $testNotificationsList = $('#bookly-js-test-notifications-list', $modalTestEmail);
 
         const stateBadgeClass = {
             1: 'bookly:bg-green-100 bookly:text-green-800 bookly:border-green-200', // enabled
@@ -167,67 +164,6 @@ jQuery(function ($) {
                 $(this).removeClass('border-light rounded-top bg-light');
                 $(this).addClass('border rounded mb-3 toggle');
             }
-        });
-
-        $btnTestEmail.on('click', function () { $modalTestEmail.booklyModal(); });
-
-        const $check = $('<div/>', { class: 'bookly-dropdown-item my-0 pl-3' }).append(
-            $('<div>', { class: 'custom-control custom-checkbox' }).append(
-                $('<input>', { class: 'custom-control-input', type: 'checkbox' }),
-                $('<label>', { class: 'custom-control-label text-wrap w-100' })
-            )
-        );
-
-        $modalTestEmail
-            .on('change', '#bookly-check-all-entities', function () {
-                $(':checkbox', $testNotificationsList).prop('checked', this.checked);
-                $(':checkbox:first-child', $testNotificationsList).trigger('change');
-            })
-            .on('click', '[for=bookly-check-all-entities]', function (e) { e.stopPropagation(); })
-            .on('click', '.btn-success', function () {
-                const ladda = Ladda.create(this);
-                const data = $(this).closest('form').serializeArray();
-                ladda.start();
-                $(':checked', $testNotificationsList).each(function () {
-                    data.push({ name: 'notification_ids[]', value: $(this).data('notification-id') });
-                });
-                data.push({ name: 'action', value: 'bookly_test_email_notifications' });
-                $.ajax({
-                    url: ajaxurl,
-                    method: 'POST',
-                    data: data,
-                    dataType: 'json',
-                    success: function (response) {
-                        ladda.stop();
-                        if (response.success) {
-                            booklyAlert({ success: [BooklyL10n.sentSuccessfully] });
-                            $modalTestEmail.booklyModal('hide');
-                        }
-                    }
-                });
-            })
-            .on('shown.bs.modal', function () {
-                const $send = $(this).find('.btn-success');
-                let active = 0;
-                $send.prop('disabled', true);
-                $testNotificationsList.html('');
-                bt.getRows().forEach(function (notification) {
-                    const $cloneCheck = $check.clone();
-                    $('label', $cloneCheck).html(notification.name).attr('for', 'bookly-n-' + notification.id)
-                        .on('click', function (e) { e.stopPropagation(); });
-                    $(':checkbox', $cloneCheck)
-                        .prop('checked', notification.active == '1')
-                        .attr('id', 'bookly-n-' + notification.id)
-                        .data('notification-id', notification.id);
-                    $testNotificationsList.append($cloneCheck);
-                    if (notification.active == '1') active++;
-                });
-                $('.bookly-js-count', $modalTestEmail).html(active);
-                $send.prop('disabled', false);
-            });
-
-        $testNotificationsList.on('change', ':checkbox', function () {
-            $('.bookly-js-count', $modalTestEmail).html($(':checked', $testNotificationsList).length);
         });
     };
 });

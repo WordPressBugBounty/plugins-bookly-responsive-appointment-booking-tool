@@ -87,7 +87,7 @@ class Launcher extends Lib\Base\Component
                     'applied'            => __( 'Applied', 'bookly-responsive-appointment-booking-tool' ),
                     'undone'             => __( 'Undone', 'bookly-responsive-appointment-booking-tool' ),
                     'replaced'           => __( 'Replaced by a newer proposal', 'bookly-responsive-appointment-booking-tool' ),
-                    'failed'             => __( 'Not applied: the settings changed meanwhile', 'bookly-responsive-appointment-booking-tool' ),
+                    'failed'             => __( 'Not applied', 'bookly-responsive-appointment-booking-tool' ),
                     'error'              => __( 'Something went wrong. Try again in a moment.', 'bookly-responsive-appointment-booking-tool' ),
                     'errorQuotaExceeded' => __( 'The assistant\'s limit is reached. Try again later.', 'bookly-responsive-appointment-booking-tool' ),
                     // The booking chat's texts (Appearance → AI assistant), with its defaults.

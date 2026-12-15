@@ -56,8 +56,6 @@ abstract class Reminder
                     $codes,
                     $attachments,
                     $reply_to,
-                    null,
-                    null,
                     array( 'name' => __( 'Admins', 'bookly-responsive-appointment-booking-tool' ) ),
                     $queue
                 ) ) {
@@ -127,8 +125,6 @@ abstract class Reminder
                     $codes,
                     $attachments,
                     $reply_to,
-                    null,
-                    null,
                     array( 'name' => __( 'Custom', 'bookly-responsive-appointment-booking-tool' ) ),
                     $queue
                 ) ) {
@@ -200,8 +196,6 @@ abstract class Reminder
                 $codes,
                 $attachments,
                 null,
-                null,
-                null,
                 array( 'name' => $customer->getFullName() ),
                 $queue
             );
@@ -261,8 +255,6 @@ abstract class Reminder
                 $codes,
                 $attachments,
                 $reply_to,
-                null,
-                null,
                 array( 'name' => $staff->getFullName() ),
                 $queue
             );
@@ -296,8 +288,6 @@ abstract class Reminder
      * @param Codes $codes
      * @param Attachments $attachments
      * @param array $reply_to
-     * @param string $force_send_as
-     * @param array $force_from
      * @param array $queue_data
      * @param NotificationList|null $queue
      * @return bool
@@ -309,8 +299,6 @@ abstract class Reminder
         Codes $codes,
         $attachments = null,
         $reply_to = null,
-        $force_send_as = null,
-        $force_from = null,
         $queue_data = array(),
         $queue = null
     )
@@ -319,8 +307,8 @@ abstract class Reminder
             return false;
         }
 
-        $send_as = $force_send_as ?: get_option( 'bookly_email_send_as', self::SEND_AS_HTML );
-        $from = $force_from ?: array(
+        $send_as = get_option( 'bookly_email_send_as', self::SEND_AS_HTML );
+        $from = array(
             'name' => get_option( 'bookly_email_sender_name' ),
             'email' => get_option( 'bookly_email_sender' ),
         );
@@ -335,7 +323,7 @@ abstract class Reminder
         }
         $subject = $codes->replace( $subject );
         if ( $send_as == self::SEND_AS_HTML ) {
-            $message = wpautop( $codes->replace( $message, 'html' ) );
+            $message = Utils\EmailLayout::wrap( wpautop( $codes->replace( $message, 'html' ) ) );
         } else {
             $message = $codes->replace( $message );
         }

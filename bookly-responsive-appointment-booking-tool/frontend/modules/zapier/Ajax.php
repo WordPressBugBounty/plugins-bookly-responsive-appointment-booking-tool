@@ -248,6 +248,11 @@ class Ajax extends Lib\Base\Ajax
         ->sortBy( 'updated_at' )
         ->order( 'DESC' );
 
+        $hidden = Lib\Cloud\Zapier::hiddenStatuses();
+        if ( $hidden ) {
+            $query->whereRaw( 'ca.status IS NULL OR ca.status NOT IN (' . implode( ',', array_fill( 0, count( $hidden ), '%s' ) ) . ')', $hidden );
+        }
+
         if ( Lib\Config::proActive() ) {
             $query->addSelect( 'c.country AS client_country, c.state AS client_state, c.postcode AS client_postcode, c.city AS client_city, c.street AS client_street, c.street_number AS client_street_number, c.additional_address AS client_additional_address' );
         } else {

@@ -36,43 +36,23 @@ jQuery(function ($) {
     }
 
     const L = BooklyDashboardFiltersL10n;
-    const cd = BooklyDatatables.calendarDate;
-    const tz = cd.getLocalTimeZone();
-    const t = cd.today(tz);
-    const startOfMonth = (d) => d.set({ day: 1 });
-    const endOfMonth   = (d) => d.set({ day: 1 }).add({ months: 1 }).subtract({ days: 1 });
-    // ISO week (Mon..Sun). 0=Sun → 6, 1=Mon → 0, ...
-    function startOfWeek(d) {
-        const dow = d.toDate(tz).getDay();
-        return d.subtract({ days: (dow + 6) % 7 });
-    }
-    const endOfWeek   = (d) => startOfWeek(d).add({ days: 6 });
-    const startOfYear = (d) => d.set({ month: 1, day: 1 });
+    const D = BooklyDatatables;
 
     // Past-leaning reporting set — mirrors the Appointments page "creation date" presets
     // (no tasks: the dashboard is reporting-only).
-    const presets = [
-        { label: L.dateRange.today,      range: { start: t,                                       end: t } },
-        { label: L.dateRange.yesterday,  range: { start: t.subtract({ days: 1 }),                 end: t.subtract({ days: 1 }) } },
-        { label: L.dateRange.last_7,     range: { start: t.subtract({ days: 7 }),                 end: t } },
-        { label: L.dateRange.last_30,    range: { start: t.subtract({ days: 30 }),                end: t } },
-        { label: L.dateRange.last_90,    range: { start: t.subtract({ days: 90 }),                end: t } },
-        { label: L.dateRange.thisWeek,   range: { start: startOfWeek(t),                          end: endOfWeek(t) } },
-        { label: L.dateRange.thisMonth,  range: { start: startOfMonth(t),                         end: endOfMonth(t) } },
-        { label: L.dateRange.lastMonth,  range: { start: startOfMonth(t.subtract({ months: 1 })), end: endOfMonth(t.subtract({ months: 1 })) } },
-        { label: L.dateRange.yearToDate, range: { start: startOfYear(t),                          end: t } }
-    ];
+    const presets = D.datePresets({
+        keys: ['today', 'yesterday', 'last_7', 'last_30', 'last_90', 'thisWeek', 'thisMonth', 'lastMonth', 'yearToDate'],
+        labels: L.dateRange,
+    });
 
-    function parseRange(str) {
-        if (!str || str.indexOf(' - ') === -1) return undefined;
-        const p = str.split(' - ');
-        try { return { start: cd.parseDate(p[0].trim()), end: cd.parseDate(p[1].trim()) }; } catch (e) { return undefined; }
-    }
+    // A saved preset is rebuilt for today; a custom range is restored as saved.
+    const initialRange = D.restoreRange(L.initial.range, presets, L.initial.preset);
 
     // Single source of truth for the whole dashboard's filter state. Seeded from the saved
-    // state (restored server-side in BooklyDashboardFiltersL10n.initial) so F5 keeps filters.
+    // state (BooklyDashboardFiltersL10n.initial) so F5 keeps filters.
     const state = {
-        range: L.initial.range,
+        range: initialRange ? D.serializeRange(initialRange) : L.initial.range,
+        preset: D.presetKey(initialRange, presets) || '',
         basedOn: L.initial.basedOn,
         comparedTo: L.initial.comparedTo,
         staff: L.initial.staff || [],
@@ -114,6 +94,7 @@ jQuery(function ($) {
         // KPI + chart (also persists the filter state server-side).
         const main = requestData('bookly_get_dashboard_data');
         main.append('compared_to', state.comparedTo);
+        main.append('preset',      state.preset);
         fetch(ajaxurl, { method: 'POST', body: main })
             .then(res => res.json())
             .then(json => {
@@ -167,10 +148,11 @@ jQuery(function ($) {
         filters: [
             {
                 type: 'dateRange', name: 'date', label: L.labels.period, presets: presets,
-                initialValue: parseRange(state.range),
+                initialValue: initialRange,
                 permanent: true,   // mandatory — the dashboard always needs a period
                 onChange: function (v) {
-                    state.range = (v && v.start && v.end) ? (v.start.toString() + ' - ' + v.end.toString()) : '';
+                    state.range = (v && v.start && v.end) ? D.serializeRange(v) : '';
+                    state.preset = D.presetKey(v, presets) || '';
                     loadData();
                 }
             },

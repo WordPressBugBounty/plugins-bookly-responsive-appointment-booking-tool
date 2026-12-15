@@ -121,7 +121,7 @@ abstract class Tables
             case self::EMAIL_LOGS:
                 $columns = array(
                     'id' => esc_html__( 'ID', 'bookly-responsive-appointment-booking-tool' ),
-                    'to' => esc_html_x( 'To', 'email recipient', 'bookly-responsive-appointment-booking-tool' ),
+                    'to' => esc_html_x( 'To', 'message recipient', 'bookly-responsive-appointment-booking-tool' ),
                     'subject' => esc_html__( 'Subject', 'bookly-responsive-appointment-booking-tool' ),
                     'created_at' => esc_html__( 'Created', 'bookly-responsive-appointment-booking-tool' ),
                 );

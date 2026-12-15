@@ -59,6 +59,7 @@ class Page extends Lib\Base\Component
             'serviceOptions' => $service_options,
             'initial' => array(
                 'range' => $init_range,
+                'preset' => isset( $saved['preset'] ) ? $saved['preset'] : '',
                 'basedOn' => $init_based_on,
                 'comparedTo' => $init_compared_to,
                 'staff' => $init_staff,
